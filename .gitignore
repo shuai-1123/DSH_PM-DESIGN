@@ -18,3 +18,5 @@ source-baseline.json
 *.key
 
 vendor/pm-design/apps/web/share-builtin.json
+
+__pycache__/

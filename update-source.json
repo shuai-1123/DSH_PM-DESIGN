@@ -1,3 +1,5 @@
 {
-  "repository": "shuai-1123/DSH_PM-DESIGN"
+  "repository": "shuai-1123/DSH_PM-DESIGN",
+  "manifestUrl": "https://pmhub.fun/dsh/updates/latest.json",
+  "downloadBaseUrl": "https://pmhub.fun/dsh/downloads/"
 }

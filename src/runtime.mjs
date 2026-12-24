@@ -14,7 +14,7 @@ export function dataDirectory(env=process.env){
 export function childEnvironment({dataDir,port,root=pluginRoot}){
   // Do not inherit original PM Design paths, tokens, cloud gateway or model keys.
   const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!/^PM_DESIGN_|^(PORT|HOST|JWT_SECRET|SHARE_PUBLISH_SECRET)$/.test(key)&&!/^(OPENAI|ANTHROPIC|DEEPSEEK|DASHSCOPE|GEMINI|AZURE_OPENAI|XIAOP)_/.test(key)));
-  return {...env,ELECTRON_RUN_AS_NODE:'1',NODE_ENV:'production',PM_DESIGN_ROOT:path.join(root,'runtime'),PM_DESIGN_DATA_DIR:dataDir,PM_DESIGN_SKILLS_DIR:path.join(root,'runtime/skills'),PM_DESIGN_WEB_DIST:path.join(root,'runtime/web'),PM_DESIGN_HARNESS_MODE:'1',PORT:String(port),HOST:'127.0.0.1'};
+  return {...env,...(process.env.PM_DESIGN_DSH_SHARE_GATEWAY?{PM_DESIGN_DSH_SHARE_GATEWAY:process.env.PM_DESIGN_DSH_SHARE_GATEWAY}:{}),ELECTRON_RUN_AS_NODE:'1',NODE_ENV:'production',PM_DESIGN_ROOT:path.join(root,'runtime'),PM_DESIGN_DATA_DIR:dataDir,PM_DESIGN_SKILLS_DIR:path.join(root,'runtime/skills'),PM_DESIGN_WEB_DIST:path.join(root,'runtime/web'),PM_DESIGN_HARNESS_MODE:'1',PORT:String(port),HOST:'127.0.0.1'};
 }
 async function freePort(preferred=0){return new Promise((resolve,reject)=>{const s=createServer();s.on('error',reject);s.listen(preferred,'127.0.0.1',()=>{const port=s.address().port;s.close(error=>error?reject(error):resolve(port));});});}
 export class BusinessRuntime {

@@ -36,7 +36,7 @@
 
 启动问题请完全重启 DSH，仍异常时运行 Windows-self-check.cmd。service.log 是本地服务日志，tool-timings.jsonl 记录工具耗时和数据量，不写正文、提示词或令牌；日志有大小轮换限制。pm_design_task_metrics 可查看当前 Harness 会话的插件耗时，不代表模型思考时间。
 
-本版在隔离环境完成真实 DeepSeek/Harness 字段新增前后对比、浏览器和接口验证。Windows x64 包已校验，Windows 实机尚未验证；生产分享服务器未执行真实发布验收，分享流程使用原服务源码的隔离实例验证。
+本版已通过 GitHub Windows x64/Edge 环境的安装包运行、MCP、字段回填、自动同步和真实公开下载升级验收；DSH 界面另在隔离环境验证。生产分享服务器未执行真实发布验收，分享流程使用原服务源码的隔离实例验证。
 
 ## 原型回填
 

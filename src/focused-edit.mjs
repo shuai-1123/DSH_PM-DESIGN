@@ -1,8 +1,9 @@
 import {prototypeHtmlDocuments,replaceHtmlDocument} from '../runtime/mcp/prototype-documents.mjs';
 import {randomUUID,createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
 const require=createRequire(new URL('../runtime/package.json',import.meta.url));
-const {parse}=await import(require.resolve('parse5'));
+const {parse}=await import(pathToFileURL(require.resolve('parse5')).href);
 const digest=text=>createHash('sha256').update(text).digest('hex');
 const unpack=value=>{if(value.isError)throw new Error(value.content?.map(x=>x.text||'').join('\n')||'PM Design 工具失败');return JSON.parse(value.content.find(x=>x.type==='text').text);};
 const result=value=>({content:[{type:'text',text:JSON.stringify(value)}]});

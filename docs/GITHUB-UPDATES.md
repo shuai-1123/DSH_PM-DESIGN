@@ -4,9 +4,9 @@
 
 ## 发布
 
-1. 将 package.json 与 src/client.mjs 的版本统一为稳定版本，例如 0.1.16。
+1. 将 package.json 与 src/client.mjs 的版本统一为稳定版本，例如 0.1.17。
 2. 完成构建和测试，生成 Windows x64 完整包。
-3. 创建同版本正式 Release，标签为 v0.1.16，上传 `pm-design-harness-0.1.16-win32-x64.zip` 及其 `.sha256` 附件。不要只上传 GitHub 自动生成的源码 ZIP。
+3. 创建同版本正式 Release，标签为 v0.1.17，上传 `pm-design-harness-0.1.17-win32-x64.zip` 及其 `.sha256` 附件。不要只上传 GitHub 自动生成的源码 ZIP。
 4. GitHub API 的该附件必须提供 `digest: sha256:...`。客户端只接受当前仓库、当前平台、比本版更新的正式版本，拒绝缺失校验值、草稿和预发布包。
 
 发布源码不等于发布安装包；首个正式 Release 发布前，更新入口会显示未发布原因。

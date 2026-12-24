@@ -1,4 +1,4 @@
-# PM Design for DSH 0.1.16
+# PM Design for DSH 0.1.17
 
 独立 DSH 插件：Harness 原生聊天负责 AI，右侧项目卡片、原型和 PRD 工作区负责设计资料。默认本地存储，点击分享才上传已保存的项目快照；支持独立放大窗口和影响范围导航。
 

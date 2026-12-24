@@ -9,7 +9,7 @@ for(const modern of [false,true])test(`Harness ${modern?'retained':'legacy'} han
  const react={createElement:(type,props,...children)=>({type,props:props||{},children}),useSyncExternalStore:(_subscribe,snapshot)=>snapshot(),useState:initial=>{const id=cursor++;if(!(id in states))states[id]=initial;return [states[id],value=>{states[id]=typeof value==='function'?value(states[id]):value;}];},useRef:()=>({current:null}),useEffect:callback=>{callback();}};
  const classes=new Map();const body={classList:{toggle:(key,value)=>classes.set(key,value),remove:(...keys)=>keys.forEach(key=>classes.delete(key))}};const document={body,head:{append(){}},documentElement:{style:{setProperty(){},removeProperty(){}}},createElement:()=>({dataset:{},remove(){}})};
  const window={__ModuleLoader__:{load:entry=>{module=entry.factory(()=>react);}},addEventListener:(key,callback)=>events.set(key,callback),removeEventListener:()=>{}};
- window.__PM_DESIGN_RUNTIME__={url:'http://127.0.0.1:19000',workspacePath:'/private/tmp/pm-agent-workspace',version:'0.1.16'};
+ window.__PM_DESIGN_RUNTIME__={url:'http://127.0.0.1:19000',workspacePath:'/private/tmp/pm-agent-workspace',version:'0.1.17'};
  const sandbox={window,document,crypto:{randomUUID:()=> 'fixture-channel'},location:{origin:'http://harness.test'},localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},fetch:()=>{throw new Error('No legacy HTTP discovery endpoint');},URL,Map,Set,JSON,console,AbortController,setTimeout,clearTimeout,requestAnimationFrame:callback=>callback()};
  vm.runInNewContext(fs.readFileSync(new URL('../src/client.mjs',import.meta.url),'utf8'),sandbox);
  const ctx={

@@ -15,7 +15,7 @@ for endpoint,method in [('publish','POST'),('assets','POST'),('dsh-probe-no-user
  except urllib.error.HTTPError as error:code=error.code;body=json.load(error)
  if code!=401 or not body.get('error'):raise SystemExit('Upstream did not enforce user login; no routes installed')
 secret=json.dumps(key)
-block='''(dsh_plugin_routes) {
+block=r'''(dsh_plugin_routes) {
  handle /api/dsh-share/* {
   request_body {
    max_size 96MB
@@ -47,10 +47,18 @@ block='''(dsh_plugin_routes) {
   }
  }
  handle /dsh/* {
-  uri strip_prefix /dsh
-  root * /opt/pm-design-dsh-distribution/public
-  header Cache-Control "no-cache"
-  file_server
+  route {
+   @dsh_binary path_regexp dsh_binary ^/dsh/downloads/([0-9]+\.[0-9]+\.[0-9]+)/([A-Za-z0-9._-]+)$
+   handle @dsh_binary {
+    redir https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v{re.dsh_binary.1}/{re.dsh_binary.2} 302
+   }
+   handle {
+    uri strip_prefix /dsh
+    root * /opt/pm-design-dsh-distribution/public
+    header Cache-Control "no-cache"
+    file_server
+   }
+  }
  }
 }
 '''.replace('CREDENTIAL',secret)

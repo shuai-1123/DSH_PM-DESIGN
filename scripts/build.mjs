@@ -14,6 +14,7 @@ edit('apps/web/src/components/PrototypeStudioPage.tsx',text=>text.replace('useSt
 edit('apps/web/src/components/AddScopeDialog.tsx',text=>text.replace(/^  \{ id: "(?:background|flowchart|mindmap|board)",.*\n/gm,'').replace('useState<StudioAddPageKind>("background")','useState<StudioAddPageKind>("scope")').replace('const [title, setTitle] = useState("需求背景");','const [title, setTitle] = useState("");').replace('    setKind("background");','    setKind("scope");').replace('    setTitle("需求背景");','    setTitle("");'));
 const {adaptLocalShare}=await import('./local-share-adapt.mjs');
 adaptLocalShare(root);
+const {adaptSharePublisher}=await import('./share-publisher-adapt.mjs');adaptSharePublisher(root);
 const {adaptDirectShare}=await import('./share-direct-adapt.mjs');adaptDirectShare(root);
 const {adaptHarnessViewport}=await import('./viewport-adapt.mjs');
 adaptHarnessViewport(root);

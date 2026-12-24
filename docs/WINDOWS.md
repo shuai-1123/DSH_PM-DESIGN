@@ -50,3 +50,8 @@
 顶部「检查更新」读取 `shuai-1123/DSH_PM-DESIGN` 的最新正式 GitHub Release。确认下载后核对 GitHub 提供的 SHA256，完整解压校验成功才安排更新。完全退出 DSH，等待约 3 秒后重新打开；旧版插件留在安装目录旁的 `.backup-时间戳` 目录。本地项目数据位于 DSH 数据目录，不随插件替换。
 
 本版在线整包更新只支持 Windows x64，本地安装目录须有写权限。GitHub 连接失败、没有正式 Release、缺少当前平台附件或校验失败时会显示原因，保持现有插件。发布流程见 GitHub 仓库的 docs/GITHUB-UPDATES.md。
+
+
+## 公开发布包的分享配置
+
+公开安装包不包含分享发布密钥。管理员可在插件数据目录创建 `share-publisher.json`，字段为 `serverBaseUrl`（原服务器 `https://pmhub.fun`）和 `publishKey`（由分享服务器管理员提供）。凭据由本机服务读取并转发发布请求，不编译进前端或上传到 GitHub。不要把此文件放进插件目录。未配置时点击分享会明确提示，本地项目仍可使用。

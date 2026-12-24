@@ -28,4 +28,4 @@ npm test
 
 `runtime`、依赖、数据库、模型凭据和历史测试附件不纳入 Git。安装包通过 Releases 单独分发；Windows 构建见 `scripts/build-windows.mjs`，在线更新约定见 [docs/GITHUB-UPDATES.md](docs/GITHUB-UPDATES.md)。
 
-分享发布凭据不在源码仓库中。需要启用分享时，在构建环境设置 `PM_DESIGN_SHARE_PUBLISH_KEY`；可选 `PM_DESIGN_SHARE_SERVER` 覆盖服务器地址。构建生成的 `vendor/pm-design/apps/web/share-builtin.json` 已被 Git 忽略。未配置凭据时可以构建与本地使用，远程分享不可用。
+公开安装包不包含分享发布凭据。需要分享时，由管理员在用户 DSH 数据目录配置 `share-publisher.json`（`serverBaseUrl` 和 `publishKey`）；凭据只由本机服务读取，不通过构建环境编译进前端。未配置时本地设计功能正常，点击分享会显示配置提示。

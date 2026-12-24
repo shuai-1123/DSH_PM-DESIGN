@@ -1,3 +1,4 @@
+import {sharePublisherFetch} from '../../../../../src/share-publisher-client';
 import {getAuthCloudBase} from "./api";
 import {shareAccountAuthorization,assertShareAccountUnchanged,shareFailureMessage,verifyCloudShareIdentity,diagnoseShareFailure} from "./shareIdentity";
 /** 远程分享：安装包内置服务器地址与发布密钥（所有用户一致，设置页不可改） */
@@ -209,14 +210,14 @@ export async function publishShareSnapshot(opts: {
   assertShareAccountUnchanged(authorization);
   let uploadAttachments:Record<string,{filename:string;mime:string;contentBase64:string;assetKey?:string}>={...(opts.attachments||{})};
   if(Object.keys(uploadAttachments).length){
-    const capabilities=await fetch(`${base}/api/share/asset-capabilities`,{signal:AbortSignal.timeout(15000)});
+    const capabilities=await sharePublisherFetch(`${base}/api/share/asset-capabilities`,{signal:AbortSignal.timeout(15000)});
     if(!capabilities.ok&&capabilities.status!==404)throw Error('无法确认分享服务器的附件能力，请稍后重试');
     const supported=capabilities.ok&&(await capabilities.json()).independentAttachments===true;
     if(supported){
       const entries=Object.entries(uploadAttachments);let cursor=0;
       const upload=async()=>{while(cursor<entries.length){const [id,attachment]=entries[cursor++];
         assertShareAccountUnchanged(authorization);
-        const response=await fetch(`${base}/api/share/assets`,{method:'POST',headers:{'Content-Type':'application/json','X-Share-Publish-Key':opts.publishKey,Authorization:authorization},body:JSON.stringify(attachment),signal:AbortSignal.timeout(120000)});
+        const response=await sharePublisherFetch(`${base}/api/share/assets`,{method:'POST',headers:{'Content-Type':'application/json','X-Share-Publish-Key':opts.publishKey,Authorization:authorization},body:JSON.stringify(attachment),signal:AbortSignal.timeout(120000)});
         const result=await response.json().catch(()=>({}));if(!response.ok||!result.assetKey)throw Error(await diagnoseShareFailure(response.status,result,`附件 ${attachment.filename} 上传失败`,identity));
         uploadAttachments[id]={...attachment,contentBase64:'',assetKey:result.assetKey};
       }};
@@ -227,7 +228,7 @@ export async function publishShareSnapshot(opts: {
   let res: Response;
   assertShareAccountUnchanged(authorization);
   try {
-    res = await fetch(url, {
+    res = await sharePublisherFetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -284,7 +285,7 @@ export async function revokeRemoteShareSnapshot(opts: {
 }) {
   const base = opts.baseUrl.replace(/\/$/, "");
   const authorization=shareAccountAuthorization();
-  const res = await fetch(
+  const res = await sharePublisherFetch(
     `${base}/api/share/${encodeURIComponent(opts.token)}`,
     {
       method: "DELETE",

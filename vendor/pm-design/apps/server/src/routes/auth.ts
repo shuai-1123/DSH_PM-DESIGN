@@ -1,3 +1,4 @@
+import {registerSharePublisherRoutes} from '../../../../../../src/share-publisher-server.mjs';
 import {registerPreviewWindowRoutes} from '../../../../../../src/preview-window-server.mjs';
 import {getMemberRole as previewMemberRole,requireProjectRole as previewProjectRole} from '../auth.js';
 import {readCreatedProject} from '../../../../../../src/refresh-journal.mjs';
@@ -279,3 +280,5 @@ authRouter.get('/local-plugin-session/created',authMiddleware,(req,res)=>{
 
 // HARNESS_PREVIEW_WINDOW
 registerPreviewWindowRoutes(authRouter,{authMiddleware,requireProjectRole:previewProjectRole,getMemberRole:previewMemberRole,isLoopbackRequest,currentSession:()=>localPluginSession});
+
+registerSharePublisherRoutes(authRouter,authMiddleware);

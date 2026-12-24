@@ -4,7 +4,7 @@ export function adaptLocalShare(root){
  const shareFile=path.join(vendor,'apps/web/share-builtin.json');const example=path.join(vendor,'apps/web/share-builtin.example.json');
  const config=JSON.parse(fs.readFileSync(fs.existsSync(shareFile)?shareFile:example,'utf8'));
  if(process.env.PM_DESIGN_SHARE_SERVER)config.serverBaseUrl=process.env.PM_DESIGN_SHARE_SERVER;
- if(process.env.PM_DESIGN_SHARE_PUBLISH_KEY)config.publishKey=process.env.PM_DESIGN_SHARE_PUBLISH_KEY;
+ config.publishKey=''; // Never compile a publisher credential into public packages.
  // Credentials stay in an ignored local config or build environment, never in Git.
  fs.writeFileSync(shareFile,JSON.stringify(config,null,2));
  edit('apps/web/src/api.ts',text=>{

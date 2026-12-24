@@ -14,9 +14,11 @@ jobs:
       - name: Download public release and verify SHA256
         shell: pwsh
         run: |
-          $base = "https://github.com/shuai-1123/DSH_PM-DESIGN/releases/download/v0.1.16"
-          Invoke-WebRequest "$base/pm-design-harness-0.1.16-win32-x64.zip" -OutFile package.zip
-          Invoke-WebRequest "$base/pm-design-harness-0.1.16-win32-x64.zip.sha256" -OutFile package.sha256
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $name = "pm-design-harness-$version-win32-x64.zip"
+          $base = "https://github.com/shuai-1123/DSH_PM-DESIGN/releases/download/v$version"
+          Invoke-WebRequest "$base/$name" -OutFile package.zip
+          Invoke-WebRequest "$base/$name.sha256" -OutFile package.sha256
           $expected = ((Get-Content package.sha256) -split '\s+')[0]
           if ((Get-FileHash package.zip -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw 'SHA256 mismatch' }
           Expand-Archive package.zip -DestinationPath installed

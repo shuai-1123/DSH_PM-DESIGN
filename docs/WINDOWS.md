@@ -1,10 +1,14 @@
-# PM Design DSH 插件 · Windows x64 · 0.1.17
+# PM Design DSH 插件 · Windows x64 · 0.1.18
+
+本版分享已实现登录即用，用户无需创建密钥配置文件。分享仍上传到原 pmhub.fun 服务；发布凭据只在服务器代理配置中保存。
+
+在线更新清单已迁移到 https://pmhub.fun/dsh/updates/latest.json ，Windows 安装包由原站点的 /dsh/downloads/ 目录分发。无需 GitHub 账号，即使源码仓库私有也可以更新。
 
 ## 安装和更新
 
 1. 解压完整 ZIP，保留 package.json、src、dist、runtime 等目录。
-2. 在 DSH 的 Plugins → Add plugin 中选择含 package.json 的文件夹。初次升级到 0.1.17 仍需安装一次完整包，后续可在线更新，不删除插件数据目录。
-3. 完全退出并重启 DSH，打开 PM Design，顶部应显示 PM Design 0.1.17。无需安装 Node.js 或另一个 PM Design 应用。
+2. 已安装 0.1.17 的用户可直接点击「检查更新」升级到本版。首次安装时，在 DSH 的 Plugins → Add plugin 中选择含 package.json 的文件夹，不删除插件数据目录。
+3. 完全退出并重启 DSH，打开 PM Design，顶部应显示 PM Design 0.1.18。无需安装 Node.js 或另一个 PM Design 应用。
 
 ## 安装即用的范围
 
@@ -43,15 +47,17 @@
 完整原型只在预检时提交一次。正式保存使用 projectId 与 previewId，直接提交插件保留的已校验候选，避免长正文重复生成导致不一致。若再次提供正文仍会严格检查；有意修改正文必须重新预检。工作室多文档原型按真实文档定位与替换，不修改外层页面索引；其他文档保持原样。
 
 
-## 入口与在线更新（0.1.17）
+## 入口与在线更新（0.1.18）
 
 会话顶部点击「设计」展开或收起右侧工作区；收起时右侧保留「设计」标签。展开/收起状态和宽度自动保存。没有活动会话时使用顶部备用按钮。
 
-顶部「检查更新」读取 `shuai-1123/DSH_PM-DESIGN` 的最新正式 GitHub Release。确认下载后核对 GitHub 提供的 SHA256，完整解压校验成功才安排更新。完全退出 DSH，等待约 3 秒后重新打开；旧版插件留在安装目录旁的 `.backup-时间戳` 目录。本地项目数据位于 DSH 数据目录，不随插件替换。
+顶部「检查更新」读取原站点 https://pmhub.fun/dsh/updates/latest.json 的正式版本清单。确认下载后核对 GitHub 提供的 SHA256，完整解压校验成功才安排更新。完全退出 DSH，等待约 3 秒后重新打开；旧版插件留在安装目录旁的 `.backup-时间戳` 目录。本地项目数据位于 DSH 数据目录，不随插件替换。
 
 本版在线整包更新只支持 Windows x64，本地安装目录须有写权限。GitHub 连接失败、没有正式 Release、缺少当前平台附件或校验失败时会显示原因，保持现有插件。发布流程见 GitHub 仓库的 docs/GITHUB-UPDATES.md。
 
 
-## 公开发布包的分享配置
+## 登录后直接分享
 
-公开安装包不包含分享发布密钥。管理员可在插件数据目录创建 `share-publisher.json`，字段为 `serverBaseUrl`（原服务器 `https://pmhub.fun`）和 `publishKey`（由分享服务器管理员提供）。凭据由本机服务读取并转发发布请求，不编译进前端或上传到 GitHub。不要把此文件放进插件目录。未配置时点击分享会明确提示，本地项目仍可使用。
+用户完成 PM Design 登录后点击分享，即可将当前已保存的原型、PRD 和引用附件上传到原分享服务，并复用同一项目的稳定链接。无需创建 share-publisher.json。
+
+原服务器通过现有 Caddy 专用路径补充发布凭据，原分享服务继续验证用户登录与项目归属；安装包和 GitHub 不包含密钥。不支持的接口不会通过专用代理开放。

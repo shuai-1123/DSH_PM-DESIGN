@@ -1,6 +1,10 @@
-# PM Design for DSH 0.1.17
+# PM Design for DSH 0.1.18
 
-[下载 Windows 安装包](https://github.com/shuai-1123/DSH_PM-DESIGN/releases/tag/v0.1.17) · [Windows 完整验收记录](https://github.com/shuai-1123/DSH_PM-DESIGN/actions/runs/51625437224)
+登录后点击分享即可生成原 pmhub.fun 服务的链接，无需配置密钥。服务器仅新增现有 Caddy 的专用代理规则，未新增服务进程，原 PM Design 源码保持不变。
+
+0.1.18 起从 https://pmhub.fun/dsh/updates/latest.json 检查更新，安装包由原站点独立目录分发。GitHub 源码仓库改为私有不影响新版用户更新；0.1.17 用户应先通过现有 GitHub 入口升级本版，再切换仓库可见性。
+
+[下载 Windows 安装包](https://pmhub.fun/dsh/downloads/0.1.18/pm-design-harness-0.1.18-win32-x64.zip)
 
 独立 DSH 插件：Harness 原生聊天负责 AI，右侧项目卡片、原型和 PRD 工作区负责设计资料。默认本地存储，点击分享才上传已保存的项目快照；支持独立放大窗口和影响范围导航。
 
@@ -13,7 +17,7 @@ MCP、Node.js 和运行依赖已内置；DSH 启用插件后自动连接，无�
 
 入口为会话顶部「设计」按钮及右侧收纳标签。展开状态与工作区宽度在当前浏览器/DSH 客户端中保存，收起不会销毁编辑页面。
 
-在线更新使用 GitHub Releases，发布仓库由 `update-source.json` 固定为 `shuai-1123/DSH_PM-DESIGN`。Windows x64 用户点击工作区顶部「检查更新」即可检查正式版本；下载校验完成后完全退出 DSH，等待约 3 秒再启动。项目数据库保存在插件外部，不随代码替换；旧插件目录保留为备份。首个 Release 未发布时会明确提示，不能把源码仓库当成已上线更新服务。
+Windows x64 用户点击工作区顶部「检查更新」即可检查原站点的发布清单；下载校验完成后完全退出 DSH，等待约 3 秒再启动。项目数据库保存在插件外部，不随代码替换；旧插件目录保留为备份。GitHub 仓库可保持私有，发布脚本在原站点单独分发安装包，客户端和服务器均无需保存 GitHub 访问令牌。
 
 ## 源码构建
 
@@ -30,4 +34,4 @@ npm test
 
 `runtime`、依赖、数据库、模型凭据和历史测试附件不纳入 Git。安装包通过 Releases 单独分发；Windows 构建见 `scripts/build-windows.mjs`，在线更新约定见 [docs/GITHUB-UPDATES.md](docs/GITHUB-UPDATES.md)。
 
-公开安装包不包含分享发布凭据。需要分享时，由管理员在用户 DSH 数据目录配置 `share-publisher.json`（`serverBaseUrl` 和 `publishKey`）；凭据只由本机服务读取，不通过构建环境编译进前端。未配置时本地设计功能正常，点击分享会显示配置提示。
+公开安装包不包含发布密钥；分享使用现有服务器专用代理，无需用户配置。

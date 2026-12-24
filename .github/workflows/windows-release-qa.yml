@@ -1,0 +1,35 @@
+name: Windows Release QA
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  windows-release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download public release and verify SHA256
+        shell: pwsh
+        run: |
+          $base = "https://github.com/shuai-1123/DSH_PM-DESIGN/releases/download/v0.1.16"
+          Invoke-WebRequest "$base/pm-design-harness-0.1.16-win32-x64.zip" -OutFile package.zip
+          Invoke-WebRequest "$base/pm-design-harness-0.1.16-win32-x64.zip.sha256" -OutFile package.sha256
+          $expected = ((Get-Content package.sha256) -split '\s+')[0]
+          if ((Get-FileHash package.zip -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw 'SHA256 mismatch' }
+          Expand-Archive package.zip -DestinationPath installed
+      - name: Test bundled runtime, MCP, Edge and online replacement
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path installed/pm-design-harness-win-x64).Path
+          & "$root/runtime/bin/node.exe" "$root/src/windows-check.mjs"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$root/runtime/bin/node.exe" scripts/windows-release-qa.mjs "$root" windows-qa-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-release-qa
+          path: windows-qa-results/

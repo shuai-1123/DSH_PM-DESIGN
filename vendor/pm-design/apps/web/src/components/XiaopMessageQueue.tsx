@@ -1,0 +1,13 @@
+import {useLayoutEffect,useRef} from 'react';
+type QueueItem={id:string;text:string;context:{attachments?:unknown[]}};
+type Props={items:QueueItem[];paused:boolean;onToggle:()=>void;onEdit:(id:string,text:string)=>void;onMove:(id:string,offset:number)=>void;onRemove:(id:string)=>void};
+function Icon({kind}:{kind:'up'|'down'|'remove'|'pause'|'play'}){return <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{kind==='up'?<path d="m5 11 5-5 5 5M10 6v9"/>:kind==='down'?<path d="m5 9 5 5 5-5M10 5v9"/>:kind==='remove'?<path d="m6 6 8 8m0-8-8 8"/>:kind==='pause'?<path d="M7 5v10m6-10v10"/>:<path d="m7 4 8 6-8 6Z"/>}</svg>;}
+function QueueRow({item,index,total,onEdit,onMove,onRemove}:Pick<Props,'onEdit'|'onMove'|'onRemove'>&{item:QueueItem;index:number;total:number}){
+ const field=useRef<HTMLTextAreaElement>(null);
+ useLayoutEffect(()=>{const node=field.current;if(node){node.style.height='0px';node.style.height=Math.min(96,Math.max(28,node.scrollHeight))+'px';}},[item.text]);
+ return <div className="xiaop-queue-row" role="listitem"><span className="xiaop-queue-number" aria-label={`第 ${index+1} 条`}>{index+1}</span><div className="xiaop-queue-content"><textarea ref={field} rows={1} aria-label={`排队消息 ${index+1}`} placeholder="输入待发送内容" value={item.text} onChange={e=>onEdit(item.id,e.target.value)}/>{item.context.attachments?.length?<small>含 {item.context.attachments.length} 个附件</small>:null}</div><div className="xiaop-queue-actions"><button type="button" title="上移" aria-label={`上移第 ${index+1} 条消息`} disabled={index===0} onClick={()=>onMove(item.id,-1)}><Icon kind="up"/></button><button type="button" title="下移" aria-label={`下移第 ${index+1} 条消息`} disabled={index===total-1} onClick={()=>onMove(item.id,1)}><Icon kind="down"/></button><button type="button" title="删除" aria-label={`删除第 ${index+1} 条消息`} onClick={()=>onRemove(item.id)}><Icon kind="remove"/></button></div></div>;
+}
+export function XiaopMessageQueue({items,paused,onToggle,onEdit,onMove,onRemove}:Props){
+ if(!items.length)return null;
+ return <section className={`xiaop-message-queue${paused?' is-paused':''}`} aria-label="消息队列"><header className="xiaop-queue-heading"><div><strong>待发送 <span>{items.length}</span></strong><small>{paused?'队列已暂停':'当前回复结束后依次发送'}</small></div><button type="button" className="xiaop-queue-toggle" onClick={onToggle}><Icon kind={paused?'play':'pause'}/>{paused?'继续队列':'暂停队列'}</button></header><div className="xiaop-queue-list" role="list" aria-label="排队消息">{items.map((item,index)=><QueueRow key={item.id} item={item} index={index} total={items.length} onEdit={onEdit} onMove={onMove} onRemove={onRemove}/>)}</div></section>;
+}

@@ -1,0 +1,468 @@
+.xiaop-page{padding:24px 32px;gap:16px;box-sizing:border-box}.xiaop-page>.workspace-page-header{flex-shrink:0}.xiaop-context{display:flex;gap:20px;align-items:center;flex-wrap:wrap;font-size:13px}.xiaop-context label{display:flex;gap:8px;align-items:center}.xiaop-context select{max-width:320px;padding:8px 28px 8px 12px;border:1px solid var(--line);border-radius:8px;background:white}.xiaop-messages{flex:1;min-height:0;overflow:auto;padding:12px 0;overscroll-behavior:contain}.xiaop-welcome{text-align:center;padding:40px 16px;color:var(--muted)}.xiaop-welcome h2{color:var(--ink)}.xiaop-avatar{margin:auto;display:grid;place-items:center;width:52px;height:52px;background:var(--accent);color:white;border-radius:16px;font-size:28px}.xiaop-welcome>div:last-child{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}.xiaop-message{margin:0 0 20px;padding:18px 22px;background:white;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere;min-width:0}.xiaop-message>strong{display:block;margin-bottom:10px;font-size:13px;color:var(--muted)}.xiaop-message.is-user{background:#edf3ff;margin-left:48px}.xiaop-message pre{max-width:100%;overflow:auto}.xiaop-composer{width:100%;min-width:0;margin:0;flex-shrink:0}.xiaop-composer textarea{width:100%;min-height:90px;max-height:180px;resize:vertical;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit}.xiaop-composer footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}.xiaop-composer footer span{font-size:12px;color:var(--muted)}.xiaop-composer [role=alert]{color:#b42318}.xiaop-saved{display:flex;flex-direction:column;gap:8px;font-size:13px;margin-bottom:20px}@media(max-width:700px){.xiaop-page{padding:16px}.xiaop-context{gap:10px}.xiaop-context select{max-width:220px}.xiaop-message.is-user{margin-left:16px}.xiaop-welcome{padding:20px 0}}
+.xiaop-draft{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}.xiaop-draft>header{display:flex;gap:12px;align-items:center;margin-bottom:12px}.xiaop-draft>header span{font-size:12px;color:var(--muted)}.xiaop-prototype{box-sizing:border-box;width:100%;min-height:320px;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}.xiaop-draft-actions{margin-top:16px}.xiaop-draft-actions form{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.xiaop-draft-actions label{display:grid;gap:6px;font-size:13px}.xiaop-draft-actions input{padding:10px;border:1px solid var(--line);border-radius:8px;max-width:100%}.xiaop-project-card{display:flex;align-items:center;gap:16px;margin:16px 0;padding:20px;border:1px solid #bed2ff;border-radius:14px;background:#edf3ff;color:var(--ink);text-decoration:none}.xiaop-project-card .xiaop-avatar{margin:0;font-size:20px;flex-shrink:0}.xiaop-project-card>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.xiaop-project-card small{display:block;color:var(--muted);margin-top:6px;line-height:1.7}.xiaop-project-card:hover{border-color:var(--accent)}
+.xiaop-page{height:100%;max-height:100%;overflow:hidden}
+.xiaop-page{position:relative;padding-right:64px}
+.xiaop-history-rail{position:absolute;z-index:5;right:8px;top:140px;bottom:180px;width:min(280px,70vw);overflow-y:auto;overflow-x:hidden;pointer-events:none;scrollbar-width:thin;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:6px 0}
+.xiaop-history-rail button{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 28px;width:36px;border:0;background:transparent;border-radius:6px;cursor:pointer;pointer-events:auto;color:var(--ink)}
+.xiaop-history-mark{height:3px;width:12px;background:#cdd2d9;border-radius:2px;transition:width .15s,background .15s}
+.xiaop-history-rail button.is-active .xiaop-history-mark{width:24px;background:var(--accent)}
+.xiaop-history-rail button:hover .xiaop-history-mark,.xiaop-history-rail button:focus-visible .xiaop-history-mark{width:24px;background:var(--accent)}
+.xiaop-history-rail button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.xiaop-history-tooltip{position:absolute;right:40px;top:0;width:max-content;max-width:210px;padding:8px 12px;background:var(--bg1);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px #00000010;text-align:left;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(4px);transition:opacity .15s,transform .15s}
+.xiaop-history-tooltip strong{display:block;font-size:13px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.xiaop-history-tooltip small{display:block;font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.xiaop-history-rail button:hover .xiaop-history-tooltip,.xiaop-history-rail button:focus-visible .xiaop-history-tooltip{opacity:1;visibility:visible;transform:none}
+.xiaop-history-rail button:disabled{cursor:default;opacity:.5}
+@media(max-width:700px){.xiaop-page{padding-right:48px}.xiaop-history-rail{right:2px;top:115px;bottom:190px}}
+.xiaop-draft-actions{display:flex;gap:10px;flex-wrap:wrap}.xiaop-save-overlay{position:fixed;inset:0;background:#0005;z-index:1000;display:grid;place-items:center;padding:20px}.xiaop-save-dialog{width:min(480px,100%);max-height:85vh;overflow:auto;padding:24px;border-radius:16px;background:var(--bg1);box-shadow:0 20px 70px #0003}.xiaop-save-dialog h2{margin:0 0 12px}.xiaop-save-dialog p{color:var(--muted)}.xiaop-save-dialog label{display:grid;gap:10px}.xiaop-save-dialog select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg1)}.xiaop-save-dialog footer{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
+.xiaop-mode-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.xiaop-mode-tabs button{border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--bg1);color:var(--muted);cursor:pointer}.xiaop-mode-tabs .is-active{color:var(--accent);background:#edf3ff;border-color:#bed2ff}.xiaop-mode-form{width:100%;min-width:0}.xiaop-mode-form label{margin:12px 0}.xiaop-mode-form textarea,.xiaop-mode-form input{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}.xiaop-mode-form textarea{min-height:70px;resize:vertical}
+
+.xiaop-mode-form label{display:grid;gap:8px}.xiaop-mode-form select{appearance:none;width:100%;min-width:0;padding:10px 44px 10px 12px;border:1px solid var(--line);border-radius:8px;background-color:var(--bg1);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:16px;color:var(--ink)}.xiaop-mode-form footer{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}.xiaop-mode-form h2{font-size:18px;margin:12px 0}.xiaop-mode-form>p,.xiaop-mode-form small{color:var(--muted)}.xiaop-mode-form [role=alert]{color:#b42318}.xiaop-form-request{white-space:pre-wrap;padding:12px 16px;background:#edf3ff;border-radius:8px;margin:0 0 16px}
+.xiaop-save-dialog input[type=search]{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}.xiaop-project-options{margin-top:12px;max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px}.xiaop-project-options label{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}.xiaop-project-options label.is-selected{border-color:var(--accent);background:#edf3ff}.xiaop-project-options span{overflow-wrap:anywhere}.xiaop-project-options input{flex-shrink:0}
+
+/* 小P conversation surface: restrained blue accents and a single input frame. */
+.xiaop-page{
+ --xiaop-tint:color-mix(in srgb,var(--accent) 7%,var(--bg1));
+ --xiaop-border:color-mix(in srgb,var(--accent) 15%,var(--bg1));
+ background:var(--bg1);gap:12px;
+}
+.xiaop-page .btn{border-radius:10px;transition:background .18s,border-color .18s,box-shadow .18s}
+.xiaop-page .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.xiaop-page .workspace-page-header-actions .btn{color:var(--accent);border-color:var(--xiaop-border);background:var(--bg1);font-size:13px;padding:9px 14px}
+.xiaop-page .workspace-page-header-actions .btn:hover:not(:disabled){background:var(--xiaop-tint);border-color:var(--accent)}
+.xiaop-page button:disabled{cursor:not-allowed}
+.xiaop-messages{padding:16px 8px 24px 0;scrollbar-width:thin;scrollbar-color:var(--xiaop-border) transparent}
+.xiaop-messages.is-empty{display:flex;flex-direction:column;justify-content:center}
+.xiaop-welcome{padding:28px 16px 48px;margin:auto 0}
+.xiaop-welcome .xiaop-avatar{position:relative;width:60px;height:60px;border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 75%,white),var(--accent));box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 17%,transparent);font-size:32px;font-weight:500}
+.xiaop-avatar-spark{position:absolute;right:-7px;top:-9px;font-size:22px;color:var(--accent);text-shadow:0 2px 5px var(--bg1)}
+.xiaop-welcome h2{font-size:30px;letter-spacing:-.7px;line-height:1.35;margin:22px 0 12px;font-weight:650}
+.xiaop-welcome p{margin:8px 0;font-size:16px;line-height:1.8}
+.xiaop-welcome .xiaop-welcome-hint{font-size:13px;color:var(--muted)}
+.xiaop-welcome>div:last-child{gap:10px;margin-top:28px}
+.xiaop-welcome .btn{display:flex;align-items:center;gap:20px;padding:13px 16px;font-size:13px;font-weight:400;background:var(--bg1);border-color:var(--xiaop-border);color:var(--ink);text-align:left}
+.xiaop-welcome .btn>span:last-child{color:var(--accent)}
+.xiaop-welcome .btn:hover{background:var(--xiaop-tint);border-color:color-mix(in srgb,var(--accent) 45%,var(--bg1));box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 6%,transparent)}
+.xiaop-message{border:0;border-radius:18px;padding:20px 24px;margin-bottom:24px;background:transparent;line-height:1.85}
+.xiaop-message>strong{font-size:12px;letter-spacing:.3px;margin-bottom:12px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.xiaop-message.is-assistant>strong::before{content:'P';display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--xiaop-tint);font-weight:600;color:var(--accent);font-size:13px}
+.xiaop-message.is-user{width:fit-content;max-width:85%;box-sizing:border-box;margin-left:auto;padding:14px 20px;border-radius:18px 18px 6px 18px;background:var(--xiaop-tint);border:1px solid color-mix(in srgb,var(--accent) 8%,var(--bg1))}
+.xiaop-message.is-user>strong{color:var(--muted);font-size:11px;margin-bottom:4px}
+.xiaop-message.is-user p{margin:0;white-space:pre-wrap}
+.xiaop-draft{border-color:var(--xiaop-border);padding-top:20px;margin-top:20px}
+.xiaop-draft>header{gap:10px;margin-bottom:16px}
+.xiaop-draft>header span{background:var(--xiaop-tint);color:var(--accent);padding:2px 8px;border-radius:6px;font-size:11px}
+.xiaop-prototype{border-color:var(--xiaop-border);border-radius:12px}
+.xiaop-form-message{border:1px solid var(--xiaop-border);background:var(--bg1);box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 4%,transparent)}
+.xiaop-form-request{background:var(--xiaop-tint)}
+.xiaop-project-card{background:var(--xiaop-tint);border-color:var(--xiaop-border);padding:16px 20px;border-radius:12px}
+.xiaop-composer{padding-top:4px}
+.xiaop-composer-frame{border:1px solid var(--xiaop-border);border-radius:22px;background:color-mix(in srgb,var(--accent) 2%,var(--bg1));padding:4px;box-shadow:0 4px 24px color-mix(in srgb,var(--accent) 5%,transparent);transition:border-color .2s,box-shadow .2s,background .2s}
+.xiaop-composer-frame:hover{border-color:color-mix(in srgb,var(--accent) 32%,var(--bg1))}
+.xiaop-composer-frame:focus-within{border-color:color-mix(in srgb,var(--accent) 65%,var(--bg1));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 8%,transparent),0 6px 24px color-mix(in srgb,var(--accent) 6%,transparent);background:var(--bg1)}
+.xiaop-composer textarea{display:block;min-height:74px;max-height:220px;border:0;border-radius:18px;padding:16px 18px 8px;background:transparent;color:var(--ink);font-size:15px;line-height:1.7;resize:vertical;outline:none;box-shadow:none}
+.xiaop-composer textarea:focus,.xiaop-composer textarea:focus-visible{outline:none;border:0;box-shadow:none}
+.xiaop-composer textarea::placeholder{color:var(--muted);opacity:.8}
+.xiaop-composer footer{padding:0 10px 8px 18px;margin:0;min-height:40px}
+.xiaop-composer footer>span{display:flex;align-items:center;gap:7px;font-size:11px}
+.xiaop-composer-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.6}
+.xiaop-composer .xiaop-send{display:grid;place-items:center;min-width:38px;width:38px;height:38px;padding:0;border-radius:13px;border:0;background:var(--accent);color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 20%,transparent)}
+.xiaop-composer .xiaop-send:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 88%,black)}
+.xiaop-composer .xiaop-send:disabled{background:color-mix(in srgb,var(--accent) 20%,var(--bg1));color:var(--bg1);box-shadow:none;opacity:1}
+.xiaop-composer .xiaop-stop{color:var(--accent);border-color:var(--xiaop-border);background:var(--bg1);font-size:12px;min-height:38px}
+.xiaop-composer-note{text-align:center;font-size:11px;line-height:1.5;color:var(--muted);margin:10px 0 0;opacity:.8}
+.xiaop-history-mark{background:color-mix(in srgb,var(--accent) 20%,var(--bg1))}
+.xiaop-history-tooltip{border-color:var(--xiaop-border);border-radius:12px;box-shadow:0 6px 24px color-mix(in srgb,var(--accent) 10%,transparent)}
+.xiaop-save-dialog input[type=search]:focus,.xiaop-mode-form select:focus{outline:2px solid color-mix(in srgb,var(--accent) 25%,transparent);outline-offset:2px;border-color:var(--accent)}
+@media(max-width:700px){
+ .xiaop-page{padding:16px 44px 12px 16px;gap:8px}
+ .xiaop-message{padding:14px 4px;margin-bottom:18px}
+ .xiaop-message.is-user{max-width:92%;padding:12px 16px;margin-left:auto}
+ .xiaop-form-message{padding:16px}
+ .xiaop-welcome{padding:20px 0}
+ .xiaop-welcome h2{font-size:26px}
+ .xiaop-welcome>div:last-child{flex-direction:column;align-items:stretch;margin-top:20px}
+ .xiaop-welcome .btn{justify-content:space-between}
+ .xiaop-composer textarea{font-size:16px;padding:12px;min-height:72px}
+ .xiaop-composer footer{padding:0 8px 6px 12px}
+ .xiaop-composer footer>span{font-size:10px;gap:4px}
+ .xiaop-composer-note{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.xiaop-page *{transition:none!important}}
+
+/* Observe the growing message body as well as the fixed reading viewport. */
+.xiaop-messages{overflow-anchor:none;scroll-behavior:auto}
+.xiaop-message-content{display:flow-root;min-width:0;width:100%}
+.xiaop-messages.is-empty>.xiaop-message-content{margin:auto 0}
+.xiaop-learning-dialog {max-width:720px;width:calc(100vw - 32px)}
+.xiaop-learning-dialog header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.xiaop-learning-list {max-height:55vh;overflow:auto}
+.xiaop-learning-list article {padding:16px 0;border-bottom:1px solid var(--border,#e5e7eb)}
+.xiaop-learning-list time {display:block;font-size:12px;color:#64748b;margin-top:4px}
+.xiaop-attachments {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:12px}
+.xiaop-attachments input {max-width:210px;font-size:12px}
+.xiaop-attachments>span {border:1px solid #dbe3ef;padding:6px;border-radius:6px;max-width:100%;overflow-wrap:anywhere}
+.xiaop-attachments small {display:block;color:#64748b}
+.xiaop-source-list {padding:10px 0;font-size:13px;display:flex;flex-wrap:wrap;gap:8px}
+.xiaop-network-setting {font-size:13px;display:flex;align-items:center;gap:6px}
+.xiaop-search-traces {margin:12px 0;font-size:13px;color:#475569;max-width:100%;overflow-wrap:anywhere}
+.xiaop-search-traces summary {cursor:pointer;font-weight:600}
+.xiaop-search-traces li {margin:8px 0}
+.xiaop-search-traces code {display:block;white-space:pre-wrap;color:#334155}
+.xiaop-source-list>span {display:block;max-width:100%;overflow-wrap:anywhere}
+.xiaop-source-list small {display:block;color:#64748b;font-size:12px}
+
+/* Compact tools live inside the composer, alongside the send action. */
+.xiaop-composer-toolbar{flex-wrap:nowrap}
+.xiaop-composer-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.xiaop-network-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg1);color:var(--ink);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.xiaop-network-toggle:hover:not(:disabled){background:var(--xiaop-tint);border-color:var(--xiaop-border)}
+.xiaop-network-toggle[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 10%,var(--bg1));border-color:color-mix(in srgb,var(--accent) 30%,var(--bg1));color:var(--accent)}
+.xiaop-network-toggle:disabled,.xiaop-attachment-trigger:disabled,.xiaop-attachment-remove:disabled{opacity:.45}
+.xiaop-network-toggle:focus-visible,.xiaop-attachment-trigger:focus-visible,.xiaop-attachment-remove:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.xiaop-attachment-control{position:relative;display:flex}
+.xiaop-attachment-trigger{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;transition:background .18s}
+.xiaop-attachment-trigger:hover:not(:disabled){background:var(--xiaop-tint)}
+.xiaop-composer footer .xiaop-tool-tooltip{position:absolute;z-index:10;right:0;bottom:calc(100% + 10px);width:220px;max-width:60vw;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg1);box-shadow:0 4px 18px #00000012;font-size:12px;line-height:1.6;color:var(--muted);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
+.xiaop-attachment-control:hover .xiaop-tool-tooltip,.xiaop-attachment-control:focus-within .xiaop-tool-tooltip{visibility:visible;opacity:1}
+.xiaop-attachment-list{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 2px;scrollbar-width:thin}
+.xiaop-attachment-card{display:flex;align-items:center;gap:10px;flex:0 0 220px;max-width:calc(100% - 2px);box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg1)}
+.xiaop-attachment-card>svg{flex-shrink:0;color:var(--accent)}
+.xiaop-attachment-detail{flex:1;min-width:0}
+.xiaop-attachment-detail strong,.xiaop-attachment-detail small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xiaop-attachment-detail strong{font-size:12px;font-weight:500;color:var(--ink)}
+.xiaop-attachment-detail small{font-size:11px;color:var(--muted);margin-top:4px}
+.xiaop-attachment-remove{flex-shrink:0;width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+.xiaop-attachment-remove:hover:not(:disabled){background:var(--xiaop-tint);color:var(--ink)}
+.xiaop-attachment-status,.xiaop-attachment-error{font-size:12px;margin:0;padding:0 18px 10px;overflow-wrap:anywhere;color:var(--muted)}
+.xiaop-composer footer .xiaop-attachment-spinner{width:16px;height:16px;border:2px solid var(--xiaop-border);border-top-color:var(--accent);border-radius:50%;animation:xiaop-attachment-spin .8s linear infinite}
+.xiaop-input-hint{margin:7px 0 0;text-align:right;color:var(--muted);font-size:11px}
+.xiaop-composer .xiaop-send{border-radius:50%}
+@keyframes xiaop-attachment-spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.xiaop-input-hint{display:none}.xiaop-composer-actions{gap:6px}}
+@media(prefers-reduced-motion:reduce){.xiaop-composer footer .xiaop-attachment-spinner{animation:none}}
+
+.xiaop-topbar{position:relative;display:grid;align-items:center;flex-shrink:0;margin-bottom:12px}
+.xiaop-topbar>.workspace-page-header{grid-area:1/1;margin-bottom:0}
+.xiaop-context-meter{position:relative;grid-area:1/1;justify-self:center;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--muted);font-size:11px;line-height:18px;cursor:help;z-index:6}
+.xiaop-context-track{display:block;width:82px;height:6px;overflow:hidden;border-radius:99px;background:var(--line,#e7eaf0)}
+.xiaop-context-track i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .2s,background .2s}
+.xiaop-context-meter.is-warning .xiaop-context-track i{background:#b77913}
+.xiaop-context-meter.is-exceeded .xiaop-context-track i{background:#c0392b}
+.xiaop-context-meter.is-exceeded{color:#b42318}
+.xiaop-context-tooltip{display:none;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:300px;max-width:65vw;white-space:normal;padding:10px 12px;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px #00000014;background:var(--bg1);color:var(--muted);font-size:12px;line-height:1.7}
+.xiaop-context-meter:hover .xiaop-context-tooltip,.xiaop-context-meter:focus .xiaop-context-tooltip{display:block}
+.xiaop-context-meter:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.xiaop-context-warning{display:flex;align-items:center;justify-content:center;gap:12px;flex-shrink:0;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,#b77913 8%,var(--bg1));color:#94600b;font-size:12px;line-height:1.6}
+.xiaop-context-warning.is-exceeded{background:color-mix(in srgb,#b42318 7%,var(--bg1));color:#b42318}
+.xiaop-context-warning .btn{flex-shrink:0;font-size:12px;padding:5px 9px}
+@media(max-width:700px){.xiaop-context-warning{flex-wrap:wrap}.xiaop-topbar .workspace-page-header-actions{flex-wrap:wrap;gap:6px}}
+
+@media(max-width:1100px){.xiaop-topbar{row-gap:12px}.xiaop-context-meter{grid-area:2/1}}
+
+.xiaop-thinking{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.8}
+.xiaop-thinking summary{display:flex;align-items:center;gap:8px;width:fit-content;cursor:pointer;list-style:none;color:var(--accent);user-select:none}
+.xiaop-thinking summary::-webkit-details-marker{display:none}
+.xiaop-thinking summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.xiaop-thinking-indicator{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.55}
+.xiaop-thinking.is-running .xiaop-thinking-indicator{animation:xiaop-thinking-pulse 1.4s ease-in-out infinite}
+.xiaop-thinking-toggle{font-size:11px;color:var(--muted);margin-left:8px}
+.xiaop-thinking-body{margin:10px 0 0 3px;padding:0 0 0 14px;border-left:2px solid var(--xiaop-border);max-height:280px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+.xiaop-thinking-text{white-space:pre-wrap}
+.xiaop-thinking-body p{margin:0}
+.xiaop-thinking-body ol{list-style:none;margin:10px 0 0;padding:0}
+.xiaop-thinking-body li{margin:3px 0}
+@keyframes xiaop-thinking-pulse{50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.xiaop-thinking.is-running .xiaop-thinking-indicator{animation:none}}
+
+/* Skills sit above the centered composer; selected skills become removable references. */
+.xiaop-page{padding-inline:32px}
+.xiaop-page .xiaop-composer,.xiaop-page .xiaop-message-content{max-width:800px;margin-inline:auto}
+.xiaop-page.is-welcome{overflow-y:auto}
+.xiaop-page.is-welcome .xiaop-messages{flex:0 0 auto;overflow:visible;margin-top:auto;padding:0}
+.xiaop-page.is-welcome .xiaop-welcome{margin:0;padding:24px 0 28px}
+.xiaop-page.is-welcome .xiaop-composer{margin-bottom:auto;padding-bottom:40px}
+.xiaop-skill-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.xiaop-skill-shortcuts button{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg1);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.xiaop-skill-shortcuts button:hover:not(:disabled),.xiaop-skill-shortcuts button[aria-pressed=true]{background:var(--xiaop-tint);border-color:var(--xiaop-border);color:var(--accent)}
+.xiaop-skill-reference{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 14px 0}
+.xiaop-skill-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:var(--xiaop-tint);color:var(--accent);font-size:12px}
+.xiaop-skill-chip button{border:0;border-radius:4px;background:transparent;color:inherit;font-size:18px;line-height:22px;cursor:pointer;padding:0 4px}
+.xiaop-skill-reference select{max-width:240px;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg1);color:var(--ink);font-size:12px}
+.xiaop-skill-reference small{color:var(--muted);font-size:11px}
+.xiaop-page .workspace-page-header-actions .xiaop-icon-button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:transparent;color:var(--muted)}
+.xiaop-page .workspace-page-header-actions .xiaop-icon-button:hover:not(:disabled){color:var(--ink);background:var(--xiaop-tint)}
+@media(max-width:700px){.xiaop-page{padding-inline:16px}.xiaop-skill-shortcuts{gap:6px}.xiaop-skill-shortcuts button{padding:7px 10px;font-size:12px}.xiaop-page.is-welcome .xiaop-welcome{padding:16px 0}.xiaop-page.is-welcome .xiaop-composer{padding-bottom:16px}}
+.xiaop-page .xiaop-messages.is-empty>.xiaop-message-content{margin:0 auto}
+@media(max-width:900px){.xiaop-topbar .workspace-page-header{flex-wrap:nowrap}.xiaop-topbar .workspace-page-header-actions{width:auto;gap:4px}}
+
+/* Conversation and generated results scroll independently. */
+.xiaop-workspace{display:flex;flex:1;min-height:0;min-width:0;gap:24px}
+.xiaop-conversation{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;gap:12px}
+.xiaop-workspace.has-results .xiaop-conversation{flex:0 0 40%}
+.xiaop-page .xiaop-message-content{max-width:800px;margin-inline:auto}
+.xiaop-page .xiaop-message-content>.xiaop-message{box-sizing:border-box}
+.xiaop-results{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;border:1px solid var(--line);border-radius:14px;background:var(--bg1);overflow:hidden}
+.xiaop-results-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.xiaop-results-header label{display:flex;align-items:center;gap:8px;font-size:12px;min-width:0}
+.xiaop-results-header select{min-width:0;max-width:280px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg1);color:var(--ink)}
+.xiaop-results-body{flex:1;min-height:0;overflow:auto;padding:16px;overflow-wrap:anywhere}
+.xiaop-results .xiaop-draft{margin-top:0;border-top:0;padding-top:0}
+.xiaop-results .xiaop-draft>header{flex-wrap:wrap}
+.xiaop-results .xiaop-draft>header>.xiaop-draft-actions{margin-left:auto}
+.xiaop-results .xiaop-draft-actions{margin-top:0;align-items:center}
+.xiaop-results .xiaop-prototype{min-height:520px}
+.xiaop-result-link{margin-top:12px}
+@media(max-width:900px){
+ .xiaop-workspace.has-results{flex-direction:column;overflow:auto}
+ .xiaop-workspace.has-results .xiaop-conversation{flex:0 0 auto;min-height:420px}
+ .xiaop-workspace.has-results .xiaop-messages{max-height:45vh;flex:auto}
+ .xiaop-results{flex:0 0 auto;min-height:360px;max-height:75vh}
+}
+
+/* Separate conversation and file surfaces, with an icon-only collapsed file rail. */
+.xiaop-workspace.has-results{gap:0;border:0;border-radius:0;overflow:hidden}
+.xiaop-workspace.has-results>.xiaop-conversation{padding:16px;box-sizing:border-box;background:var(--bg1)}
+.xiaop-workspace.has-results>.xiaop-results{border:0;border-left:1px solid var(--line);border-radius:0}
+.xiaop-results-header>.xiaop-results-toggle{display:grid;place-items:center;padding:6px;width:32px;height:32px;flex-shrink:0}
+.xiaop-results-header>label{margin-left:auto}
+.xiaop-workspace.results-collapsed>.xiaop-conversation{flex:1}
+.xiaop-workspace>.xiaop-results.is-collapsed{flex:0 0 48px;min-height:0}
+.xiaop-results.is-collapsed>.xiaop-results-header{padding:8px;border:0;justify-content:center}
+.xiaop-results.is-collapsed>.xiaop-results-header>strong,.xiaop-results.is-collapsed>.xiaop-results-header>label{display:none}
+.xiaop-results-body[hidden]{display:none}
+@media(max-width:900px){
+ .xiaop-workspace.has-results>.xiaop-results{border-left:0;border-top:1px solid var(--line)}
+ .xiaop-workspace.results-collapsed{flex-direction:row}
+ .xiaop-workspace.results-collapsed>.xiaop-results{border-top:0;border-left:1px solid var(--line);max-height:none}
+ .xiaop-workspace.results-collapsed>.xiaop-conversation{min-height:0}
+ .xiaop-workspace.results-collapsed .xiaop-messages{max-height:none}
+}
+
+/* The entire Xiaop header belongs to the conversation column. */
+.xiaop-conversation{position:relative}
+.xiaop-workspace.has-results .xiaop-topbar{row-gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:0}
+.xiaop-workspace.has-results .xiaop-topbar .workspace-page-header{flex-wrap:nowrap;gap:8px}
+.xiaop-workspace.has-results .xiaop-topbar .workspace-page-header-actions{width:auto;flex-wrap:nowrap;gap:4px}
+.xiaop-workspace.has-results .xiaop-context-meter{grid-area:2/1;justify-self:start}
+.xiaop-conversation>.xiaop-history-rail{right:0;max-width:100%}
+.xiaop-workspace.has-results .xiaop-messages{padding-right:28px}
+
+.xiaop-workspace.results-collapsed>.xiaop-results.is-collapsed{border:0}
+
+/* Keep the file toggle in the same toolbar as the conversation actions. */
+.xiaop-workspace.results-collapsed>.xiaop-results.is-collapsed{display:none}
+
+.xiaop-results-header.xiaop-file-tabs{padding:0 12px;gap:4px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;flex-shrink:0}
+.xiaop-file-tab>[role=tab]{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:15px 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.xiaop-file-tab>[role=tab][aria-selected=true]{color:var(--accent)}
+.xiaop-file-tab>[role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.xiaop-file-tabs small{font-size:10px;opacity:.75}
+
+/* A thin visual divider with a wider pointer target. */
+@media(min-width:901px){
+ .xiaop-workspace.has-results:not(.results-collapsed)>.xiaop-conversation{flex:0 0 var(--xiaop-conversation-width,40%)}
+ .xiaop-workspace.has-results>.xiaop-results{border-left:0}
+}
+.xiaop-split-handle{position:relative;flex:0 0 1px;background:var(--line);cursor:col-resize;touch-action:none;z-index:10}
+.xiaop-split-handle::after{content:'';position:absolute;inset:0 -5px}
+.xiaop-split-handle:hover,.xiaop-split-handle:focus-visible,.is-resizing>.xiaop-split-handle{background:var(--accent);outline:none;box-shadow:0 0 0 1px var(--accent)}
+.xiaop-workspace.is-resizing{cursor:col-resize;user-select:none}
+.xiaop-workspace.is-resizing iframe{pointer-events:none}
+.xiaop-file-tab>[role=tab]{max-width:320px;overflow:hidden;text-overflow:ellipsis;display:block}
+.xiaop-file-tabs small{margin-left:6px}
+@media(max-width:900px){.xiaop-split-handle{display:none}}
+
+.xiaop-file-tab{display:flex;align-items:center;flex:0 0 auto;min-width:0;max-width:360px;padding-right:8px;border-bottom:2px solid transparent}
+.xiaop-file-tab:has(>[aria-selected=true]){background:var(--xiaop-tint);border-bottom-color:var(--accent)}
+.xiaop-file-tab>[role=tab]{min-width:0;flex-shrink:1;padding-right:8px;border-bottom:0}
+.xiaop-file-close{flex-shrink:0;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.xiaop-file-close:hover{background:var(--xiaop-tint);color:var(--ink)}
+.xiaop-file-close:focus-visible{outline:2px solid var(--accent)}
+
+.xiaop-process-chevron{font-size:11px;color:var(--muted)}
+.xiaop-thinking .xiaop-thinking-body .xiaop-tool-calls{margin:0;padding:0}
+.xiaop-thinking .xiaop-thinking-body .xiaop-tool-call{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;padding:7px 0;font-size:13px;line-height:1.7}
+.xiaop-tool-status{width:16px;flex:0 0 16px;text-align:center}
+.xiaop-tool-call.is-done .xiaop-tool-status{color:#16803c}
+.xiaop-tool-call.is-error .xiaop-tool-status,.xiaop-tool-call.is-error .xiaop-tool-message{color:#b42318}
+.xiaop-tool-call.is-running .xiaop-tool-status{color:var(--accent);animation:xiaop-thinking-pulse 1.4s ease-in-out infinite}
+.xiaop-tool-label{white-space:nowrap}
+.xiaop-tool-call code{font-size:12px;overflow-wrap:anywhere}
+.xiaop-tool-description{flex:1 1 160px;min-width:0}
+.xiaop-thinking-body .xiaop-tool-message{flex-basis:100%;padding-left:26px;font-size:12px}
+.xiaop-reasoning{margin-top:12px}
+.xiaop-reasoning .xiaop-thinking-text{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.xiaop-tool-call.is-running .xiaop-tool-status{animation:none}}
+
+.xiaop-thinking-body .xiaop-agent-stages{margin:0 0 10px;padding:0;list-style:none}
+.xiaop-agent-stages li{display:flex;gap:10px;align-items:baseline}
+.xiaop-agent-stages li.is-current{color:var(--accent)}
+.xiaop-agent-stages li.is-current>span{animation:xiaop-thinking-pulse 1.4s ease-in-out infinite}
+.xiaop-thinking-body .xiaop-reasoning-notice{margin-top:10px;font-size:11px;color:var(--muted)}
+
+/* Keep draft preview controls outside the authored footer actions. */
+.xiaop-prototype .prototype-fit-zoom-bar{position:static;flex-shrink:0;align-self:flex-end;margin-top:8px}
+
+/* Reference composer: quiet paper surface, tools left, model and action right. */
+.xiaop-composer-frame{padding:10px 12px 12px;border:1px solid color-mix(in srgb,var(--ink) 12%,var(--bg1));border-radius:28px;background:var(--bg1);box-shadow:0 3px 16px #00000005}
+.xiaop-composer-frame:hover{border-color:color-mix(in srgb,var(--ink) 20%,var(--bg1))}
+.xiaop-composer-frame:focus-within{border-color:color-mix(in srgb,var(--accent) 36%,var(--bg1));box-shadow:0 3px 18px #00000006;background:var(--bg1)}
+.xiaop-composer textarea{min-height:82px;max-height:220px;padding:9px 8px 12px;resize:none;border-radius:16px;font-size:16px;line-height:1.6;scrollbar-width:thin}
+.xiaop-composer textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,var(--bg1));opacity:1}
+.xiaop-composer footer.xiaop-composer-toolbar{padding:2px 0 0;margin:0;min-height:46px;gap:12px;justify-content:space-between}
+.xiaop-composer-tools{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.xiaop-composer-actions{display:flex;align-items:center;justify-content:flex-end;gap:22px;min-width:0;flex:1}
+.xiaop-attachment-trigger{width:42px;height:42px;background:color-mix(in srgb,var(--ink) 4%,var(--bg1));color:var(--ink)}
+.xiaop-attachment-trigger:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 8%,var(--bg1))}
+.xiaop-attachment-trigger svg{width:23px;height:23px}
+.xiaop-composer footer .xiaop-tool-tooltip{left:0;right:auto}
+.xiaop-input-mode{position:relative;color:var(--muted)}
+.xiaop-input-mode summary{list-style:none;display:flex;align-items:center;gap:7px;padding:9px 2px;border-radius:8px;cursor:pointer}
+.xiaop-input-mode summary::-webkit-details-marker{display:none}
+.xiaop-input-mode summary:hover,.xiaop-input-mode[open] summary{color:var(--ink)}
+.xiaop-input-mode summary[aria-disabled=true]{opacity:.45;cursor:default}
+.xiaop-input-mode summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.xiaop-input-mode-menu{position:absolute;bottom:calc(100% + 12px);left:-8px;z-index:30;width:224px;padding:6px;border:1px solid var(--line);border-radius:15px;background:var(--bg1);box-shadow:0 8px 32px #00000012}
+.xiaop-input-mode-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px;border:0;border-radius:9px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.xiaop-input-mode-menu button:hover{background:var(--xiaop-tint)}
+.xiaop-input-mode-menu button strong{display:block;font-size:13px;font-weight:500}
+.xiaop-composer footer .xiaop-input-mode-menu button small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.xiaop-input-mode-menu button[aria-pressed=true]>span:last-child{color:var(--accent)}
+.xiaop-model-select{position:relative;display:flex;align-items:center;min-width:0;max-width:100%;margin:0;color:var(--muted)}
+.xiaop-model-select select{appearance:none;field-sizing:content;width:auto;min-width:0;max-width:min(340px,40vw);border:0;border-radius:8px;padding:9px 22px 9px 3px;background:transparent;color:inherit;font:inherit;font-size:14px;line-height:20px;text-overflow:ellipsis;cursor:pointer;outline:none}
+.xiaop-model-select select:hover{color:var(--ink)}
+.xiaop-model-select select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.xiaop-model-select select:disabled{opacity:.6;cursor:default}
+.xiaop-model-select>svg{position:absolute;right:1px;pointer-events:none;flex-shrink:0}
+.xiaop-composer .xiaop-send,.xiaop-composer .xiaop-stop{display:grid;place-items:center;flex:0 0 48px;width:48px;min-width:48px;height:48px;min-height:48px;border:0;border-radius:50%;padding:0;background:#4076ed;color:#fff;box-shadow:none}
+.xiaop-composer .xiaop-send:hover:not(:disabled),.xiaop-composer .xiaop-stop:hover{background:#3267df}
+.xiaop-composer .xiaop-send:disabled{background:color-mix(in srgb,var(--ink) 5%,var(--bg1));color:color-mix(in srgb,var(--muted) 65%,var(--bg1));opacity:1}
+.xiaop-input-hint{margin:7px 6px 0;font-size:11px;opacity:.6}
+@media(max-width:700px){.xiaop-composer-frame{border-radius:24px;padding:8px 10px 10px}.xiaop-composer textarea{font-size:16px;padding:8px 5px 10px}.xiaop-composer footer.xiaop-composer-toolbar{padding:0;gap:8px}.xiaop-composer-tools{gap:8px}.xiaop-composer-actions{gap:10px}.xiaop-model-select select{font-size:12px}.xiaop-attachment-trigger{width:38px;height:38px}.xiaop-composer .xiaop-send,.xiaop-composer .xiaop-stop{flex-basis:44px;width:44px;min-width:44px;height:44px;min-height:44px}}
+
+/* Keep activity compact until the user explicitly expands it. */
+.xiaop-thinking>summary{flex-wrap:nowrap;min-width:0;max-width:100%}
+.xiaop-thinking>summary .agent-activity-status{flex-shrink:0}
+.xiaop-thinking-toggle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xiaop-thinking-body{max-height:360px;overflow-y:auto;overflow-wrap:anywhere}
+
+.xiaop-sources{margin:12px 0;font-size:13px;color:var(--muted)}
+.xiaop-sources>summary{cursor:pointer;width:fit-content}
+.xiaop-sources .xiaop-source-list{display:grid;grid-template-columns:minmax(0,1fr);list-style:none;margin:8px 0;padding:0;gap:12px}
+.xiaop-source-list>li{min-width:0;overflow-wrap:anywhere}
+.xiaop-source-list>li>a{display:block;line-height:1.6}
+.xiaop-message .markdown-body a[href^="http"]{overflow-wrap:anywhere}
+
+.xiaop-thinking-section{min-width:0}
+.xiaop-thinking-status{margin:8px 0}
+.xiaop-thinking-section>.xiaop-thinking{margin-top:8px}
+
+.xiaop-thinking-section .xiaop-thinking>summary{width:100%;max-width:100%;overflow:hidden}
+.xiaop-thinking-section .xiaop-thinking>summary>.xiaop-process-chevron{flex-shrink:0}
+.xiaop-thinking-section .xiaop-thinking-toggle{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.xiaop-document-pending{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;box-sizing:border-box}
+.xiaop-document-illustration{max-width:100%;height:auto;margin-bottom:20px}
+.xiaop-document-pending>strong{font-size:18px;color:var(--ink);font-weight:600}
+.xiaop-document-pending>p{max-width:360px;margin:12px 0 18px;color:var(--muted);font-size:14px;line-height:1.8}
+.xiaop-document-loading{display:flex;gap:7px;height:12px;align-items:center}
+.xiaop-document-loading i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:xiaop-document-dot 1.3s ease-in-out infinite}
+.xiaop-document-loading i:nth-child(2){animation-delay:.15s}.xiaop-document-loading i:nth-child(3){animation-delay:.3s}
+@keyframes xiaop-document-dot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.xiaop-document-loading i{animation:none}}
+
+.xiaop-results-body:has(>.xiaop-draft.is-pending){display:flex;flex-direction:column}
+.xiaop-results-body>.xiaop-draft.is-pending{display:flex;flex:1;flex-direction:column;min-height:0;width:100%}
+.xiaop-draft.is-pending>.xiaop-document-pending{flex:1;min-height:280px;width:100%;margin:0 auto;padding:24px}
+
+.xiaop-received-summary p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:0 0 12px;color:var(--muted)}
+.xiaop-summary-unavailable{font-size:12px;line-height:1.7;color:var(--muted)}
+
+.xiaop-message[hidden]{display:none!important}
+.xiaop-linked-projects{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 18px;border-bottom:1px solid var(--line);flex-shrink:0}
+.xiaop-linked-projects>span{font-size:12px;color:var(--muted);margin-right:4px}
+.xiaop-linked-project{display:inline-flex;align-items:center;gap:8px;max-width:280px;padding:7px 10px;border:1px solid #d8e5ff;border-radius:8px;background:#f3f7ff;color:var(--accent);text-decoration:none;font-size:13px}
+.xiaop-linked-project strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+
+.xiaop-history-picker{flex-shrink:0;margin:0 0 10px}.xiaop-history-picker label{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.xiaop-history-picker select{max-width:min(400px,72vw);min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 28px 6px 10px;background:var(--bg1);color:var(--ink);font:inherit;text-overflow:ellipsis}.xiaop-history-picker select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.xiaop-prior-transcript{margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:12px}.xiaop-prior-transcript>summary{cursor:pointer;color:var(--muted);font-size:12px;line-height:1.7;margin-bottom:16px}.xiaop-prior-transcript>summary span{margin-left:10px;font-size:11px;opacity:.8}
+
+ .xiaop-summary-line .agent-activity-status{display:flex;flex:1;min-width:0;max-width:100%;margin:0;}
+.xiaop-summary-line .agent-activity-status>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.xiaop-summary-line .agent-activity-time{flex-shrink:0;}
+
+/* Constrain the fitting stage to the result pane, never to the authored canvas. */
+.xiaop-results .xiaop-prototype{min-height:280px;min-width:0;max-width:100%;flex-shrink:0}
+.xiaop-prototype>.prototype-fit-wrap{width:100%;max-width:100%;min-width:0;margin:0;padding:12px;box-sizing:border-box;overflow:hidden}
+.xiaop-prototype .prototype-fit-stage{width:100%;flex:1 1 0%;box-sizing:border-box}
+.xiaop-prototype .prototype-fit-zoom-bar{order:-1;position:static;align-self:flex-end;max-width:100%;flex-wrap:wrap;margin:0 0 10px;box-shadow:none}
+
+/* Quiet preview surface keeps attention on the authored prototype. */
+.xiaop-prototype .prototype-fit-stage,
+.xiaop-prototype .prototype-fit-wrap.is-mobile-frame .prototype-fit-stage{
+ background:#f7f8fa;
+ border:1px solid #edf0f4;
+ border-radius:12px;
+}
+.xiaop-prototype .prototype-fit-scaler{
+ box-shadow:0 2px 8px #182a4210;
+}
+.xiaop-prototype .prototype-fit-wrap.is-mobile-frame .prototype-fit-scaler{
+ box-shadow:0 0 0 1px #182a4210,0 8px 24px #182a4212;
+}
+
+/* Queue rows stay compact even under the composer's general textarea rules. */
+.xiaop-message-queue{margin:0 0 12px;border:1px solid var(--xiaop-border,var(--line));border-radius:14px;background:var(--bg1);overflow:hidden;color:var(--ink)}
+.xiaop-queue-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:color-mix(in srgb,var(--accent) 3%,var(--bg1));border-bottom:1px solid var(--xiaop-border,var(--line))}
+.xiaop-queue-heading>div{display:flex;align-items:center;gap:12px;min-width:0}.xiaop-queue-heading strong{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;white-space:nowrap}.xiaop-queue-heading strong>span{display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:6px;background:var(--xiaop-tint,#eef4ff);color:var(--accent);font-size:11px}.xiaop-queue-heading small{font-size:11px;color:var(--muted)}
+.xiaop-message-queue button{font:inherit;cursor:pointer}.xiaop-queue-toggle{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;border:0;border-radius:6px;background:transparent;padding:4px 6px;color:var(--muted);font-size:11px!important}.xiaop-queue-toggle:hover{color:var(--accent);background:var(--xiaop-tint,#eef4ff)}
+.xiaop-queue-list{max-height:210px;overflow:auto;scrollbar-width:thin;padding:3px 12px}.xiaop-queue-row{display:flex;align-items:flex-start;gap:8px;padding:8px 0}.xiaop-queue-row+.xiaop-queue-row{border-top:1px solid var(--xiaop-border,var(--line))}.xiaop-queue-number{display:grid;place-items:center;width:24px;height:28px;flex:0 0 24px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}.xiaop-queue-content{flex:1;min-width:0}
+.xiaop-composer .xiaop-message-queue .xiaop-queue-content textarea{display:block;width:100%;height:28px;min-height:28px;max-height:96px;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;resize:none;font-size:13px;line-height:18px;color:var(--ink);overflow-y:auto;box-shadow:none}.xiaop-composer .xiaop-message-queue .xiaop-queue-content textarea:hover{background:var(--bg0,#f8f9fb)}.xiaop-composer .xiaop-message-queue .xiaop-queue-content textarea:focus{outline:none;border-color:var(--accent);background:var(--bg1)}.xiaop-queue-content>small{display:block;padding:2px 6px;font-size:11px;color:var(--muted)}
+.xiaop-queue-actions{display:flex;align-items:center;flex:0 0 auto;gap:2px}.xiaop-queue-actions button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted)}.xiaop-queue-actions button:hover:not(:disabled){background:var(--xiaop-tint,#eef4ff);color:var(--accent)}.xiaop-queue-actions button:last-child:hover{background:#fff1f0;color:#b42318}.xiaop-queue-actions button:disabled{opacity:.3;cursor:default}.xiaop-message-queue button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.xiaop-process-heading{display:flex;align-items:center;gap:6px;margin:10px 0 7px;font-size:11px;font-weight:600;color:var(--muted)}.xiaop-process-heading:first-child{margin-top:0}.xiaop-process-heading>span{font-size:10px;font-weight:400}.xiaop-thinking-section .xiaop-thinking-body{padding:8px 0 8px 14px;margin-bottom:12px;border-left-width:1px}.xiaop-stage-label{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.xiaop-stage-count{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.xiaop-tool-state{font-size:11px;white-space:nowrap;color:var(--muted)}.xiaop-tool-call.is-running .xiaop-tool-state{color:var(--accent)}.xiaop-tool-call.is-error .xiaop-tool-state{color:#b42318}.xiaop-tool-call.is-done .xiaop-tool-state{color:#16803c}.xiaop-thinking-section .xiaop-tool-label{font-size:11px;color:var(--muted)}
+@media(max-width:600px){.xiaop-queue-heading>div{gap:6px;flex-wrap:wrap}.xiaop-queue-heading small{font-size:10px}.xiaop-queue-heading{padding:8px 10px}.xiaop-queue-list{padding:2px 8px}.xiaop-queue-row{gap:3px}.xiaop-queue-actions button{width:26px}.xiaop-queue-number{width:18px;flex-basis:18px}}
+
+
+/* Saved project entry: compact hierarchy, with page names kept readable. */
+.xiaop-project-card{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px 18px;border:1px solid var(--xiaop-border,#dce5f3);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 1px 3px rgba(29,55,100,.03);transition:background-color .15s,border-color .15s,box-shadow .15s}
+.xiaop-project-card:hover{background:#fff;border-color:#b6cbf5;box-shadow:0 3px 12px rgba(29,55,100,.06)}
+.xiaop-project-card:focus-visible{outline:2px solid var(--accent,#326bf2);outline-offset:3px}
+.xiaop-project-card[aria-disabled="true"]{opacity:.6;cursor:wait}
+.xiaop-project-card-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:46px;border-radius:10px;background:var(--xiaop-tint,#eff5ff);color:var(--accent,#326bf2)}
+.xiaop-project-card-icon svg{width:24px;height:24px}
+.xiaop-project-card-body{display:flex;flex:1;min-width:0;flex-direction:column;gap:8px}
+.xiaop-project-card-title{font-size:15px;line-height:1.5;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+.xiaop-project-card-meta{display:flex;align-items:baseline;gap:10px;min-width:0;font-size:12px;line-height:1.6;color:var(--muted)}
+.xiaop-project-card-meta-label{flex-shrink:0}
+.xiaop-project-card-pages{display:flex;flex-wrap:wrap;gap:5px 7px;min-width:0}
+.xiaop-project-card-page{padding:1px 7px;border:1px solid var(--xiaop-border,#e0e8f5);border-radius:5px;color:var(--ink);background:var(--xiaop-tint,#f6f9ff);overflow-wrap:anywhere}
+.xiaop-project-card-action{display:inline-flex;align-items:center;flex-shrink:0;gap:8px;font-size:12px;line-height:1.5;font-weight:500;color:var(--accent,#326bf2)}
+.xiaop-project-card-action svg{width:18px;height:18px}
+@media(max-width:520px){.xiaop-project-card{gap:11px;padding:14px}.xiaop-project-card-icon{flex-basis:36px;width:36px;height:40px}.xiaop-project-card-meta{gap:7px}.xiaop-project-card-action>span{display:none}.xiaop-project-card-title{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.xiaop-project-card{transition:none}}
+
+/* Xiaop preview chrome: one canvas surface and one compact host toolbar. */
+.xiaop-prototype{border:0;border-radius:0;background:#fff}
+.xiaop-prototype .chat-prototype-preview{gap:0;min-height:0}
+.xiaop-prototype .prototype-fit-wrap{margin:0;padding:0;min-width:0;min-height:0;overflow:hidden}
+.xiaop-prototype .prototype-fit-stage,
+.xiaop-prototype .prototype-fit-wrap.is-mobile-frame .prototype-fit-stage{border:0;border-radius:0;background:#f5f6f8}
+.xiaop-prototype .prototype-fit-canvas{padding:16px;align-items:flex-start}
+.xiaop-prototype .prototype-fit-zoom-bar{order:-1;position:static;align-self:flex-end;display:flex;align-items:center;flex-wrap:nowrap;flex-shrink:0;gap:2px;margin:0 12px 10px;padding:3px;max-width:calc(100% - 24px);border:1px solid #e5e7eb;border-radius:8px;background:#fff;box-shadow:none;backdrop-filter:none;overflow-x:auto}
+.xiaop-prototype .prototype-fit-zoom-bar .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;min-width:28px;height:28px;padding:0 8px;border:0;border-radius:5px;background:transparent;box-shadow:none;font-size:12px;font-weight:500;line-height:1;color:#606773;white-space:nowrap;cursor:pointer}
+.xiaop-prototype .prototype-fit-zoom-bar .btn:hover:not(:disabled){background:#f1f3f6;color:#242c38}
+.xiaop-prototype .prototype-fit-zoom-bar .btn:focus-visible{outline:2px solid var(--accent,#326bf2);outline-offset:-2px}
+.xiaop-prototype .prototype-fit-zoom-bar .btn:disabled{opacity:.35;cursor:default}
+.xiaop-prototype .prototype-fit-zoom-bar .prototype-fit-hints{margin-right:5px;padding-right:10px}
+.xiaop-prototype .prototype-fit-zoom-bar .prototype-fit-hints[aria-pressed="true"]{background:#edf3ff;color:var(--accent,#326bf2)}
+.prototype-fit-hints-icon{width:15px;height:15px;flex-shrink:0}
+.prototype-fit-hints{display:inline-flex;align-items:center;gap:6px}
+.xiaop-prototype .prototype-fit-zoom-bar .prototype-fit-zoom-btn{width:28px;padding:0;font-size:18px;font-weight:400}
+.xiaop-prototype .prototype-fit-zoom-bar .prototype-fit-zoom-label{min-width:46px;font-variant-numeric:tabular-nums;color:#384150}
+.xiaop-prototype .prototype-fit-zoom-bar .prototype-fit-zoom-fit{margin-left:5px;border-radius:5px;position:relative}
+.xiaop-prototype .prototype-fit-zoom-fit::before{content:"";position:absolute;left:-4px;top:6px;height:16px;width:1px;background:#e5e7eb}
+.xiaop-prototype .prototype-fit-scaler{box-shadow:0 1px 5px #182a420c}
+.xiaop-prototype .prototype-fit-wrap.is-mobile-frame .prototype-fit-scaler{box-shadow:0 0 0 1px #182a420c,0 6px 18px #182a420f}
+@container(max-width:360px){.xiaop-prototype .prototype-fit-zoom-bar{margin:0 6px 8px;max-width:calc(100% - 12px)}.xiaop-prototype .prototype-fit-zoom-bar .btn{padding:0 5px}.xiaop-prototype .prototype-fit-canvas{padding:10px}}

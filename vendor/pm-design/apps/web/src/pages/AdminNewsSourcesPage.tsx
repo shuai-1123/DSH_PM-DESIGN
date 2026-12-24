@@ -1,0 +1,19 @@
+import {useEffect,useState} from 'react';
+import {api} from '../api';
+import {AdminShell} from '../components/AdminShell';
+import './AdminReservationsPage.css';
+import './AdminNewsSourcesPage.css';
+type Source={name:string;url:string;category:string;enabled:boolean;keywords:string[];exclude_keywords:string[]};
+type Config={hours:number;limit:number;sources:Source[]};
+export function AdminNewsSourcesPage(){
+ const [config,setConfig]=useState<Config>({hours:24,limit:50,sources:[]}),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ useEffect(()=>{api<Config>('/api/admin/news-sources').then(c=>{setConfig(c);setReady(true);}).catch(e=>setError(e.message));},[]);
+ const update=(i:number,patch:Partial<Source>)=>{setNotice('');setConfig(c=>({...c,sources:c.sources.map((s,j)=>i===j?{...s,...patch}:s)}));};
+ async function save(){setBusy(true);setError('');setNotice('');try{const saved=await api<Config>('/api/admin/news-sources',{method:'PUT',body:JSON.stringify(config)});setConfig(saved);setNotice('已保存，小P文章新闻 Skill 将使用这些信息源。');}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ async function preview(){setBusy(true);setError('');setNotice('');try{const r=await api<{items:unknown[];failures:{source:string}[]}>('/api/admin/news-sources/preview',{method:'POST',body:JSON.stringify(config)});setNotice(`测试抓取：${r.items.length} 篇文章。${r.failures.length?'失败来源：'+r.failures.map(f=>f.source).join('、'):'所有启用源均已响应。'}`);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ return <AdminShell><main className="reservation-admin news-source-admin"><header><div><p className="reservation-admin-eyebrow">NEWS HUB</p><h1>文章与新闻源</h1><p>配置小P文章新闻 Skill 使用的 RSS / Atom 订阅源，支持分类、关键词筛选与去重。</p></div></header>{error?<p role="alert">{error}</p>:null}{notice?<p role="status">{notice}</p>:null}
+ <fieldset disabled={!ready||busy}><div className="news-source-settings"><label>默认时间范围（小时，0 不限）<input type="number" min={0} max={720} value={config.hours} onChange={e=>setConfig({...config,hours:Number(e.target.value)})}/></label><label>文字简报最多篇数（不限制文章列表）<input type="number" min={1} max={200} value={config.limit} onChange={e=>setConfig({...config,limit:Number(e.target.value)})}/></label></div>
+ {config.sources.map((source,i)=><section className="news-source-card" key={i}><header><strong>信息源 {i+1}</strong><label><input type="checkbox" checked={source.enabled} onChange={e=>update(i,{enabled:e.target.checked})}/>启用</label><button type="button" onClick={()=>setConfig(c=>({...c,sources:c.sources.filter((_,j)=>j!==i)}))}>删除</button></header><div className="news-source-fields"><label>源名称<input maxLength={100} value={source.name} onChange={e=>update(i,{name:e.target.value})}/></label><label>分类<input maxLength={100} value={source.category} onChange={e=>update(i,{category:e.target.value})}/></label><label className="news-source-url">RSS / Atom 地址<input type="url" placeholder="https://example.com/feed" value={source.url} onChange={e=>update(i,{url:e.target.value})}/></label><label>包含关键词（每行一个）<textarea value={source.keywords.join('\n')} onChange={e=>update(i,{keywords:e.target.value.split('\n')})}/></label><label>排除关键词（每行一个）<textarea value={source.exclude_keywords.join('\n')} onChange={e=>update(i,{exclude_keywords:e.target.value.split('\n')})}/></label></div></section>)}
+ {!config.sources.length?<p>尚未配置文章源。添加公开 HTTPS 订阅地址后，保存并测试抓取。</p>:null}
+ <footer><button type="button" disabled={config.sources.length>=30} onClick={()=>setConfig(c=>({...c,sources:[...c.sources,{name:'',url:'',category:'未分类',enabled:true,keywords:[],exclude_keywords:[]}]}))}>新增信息源</button><button type="button" onClick={()=>void preview()}>测试抓取</button><button type="button" className="btn btn-primary" onClick={()=>void save()}>{busy?'处理中…':'保存配置'}</button></footer></fieldset></main></AdminShell>;
+}

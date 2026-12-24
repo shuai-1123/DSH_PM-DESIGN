@@ -1,0 +1,18 @@
+[Unit]
+Description=PM Design Xiaop review subagents
+After=network.target pm-design-xiaop-gateway.service
+[Service]
+User=ubuntu
+Environment=PM_REVIEW_AGENT_PORT=7473
+Environment=PM_REVIEW_SKILLS_DIR=/home/ubuntu/pm-design-xiaop-runtime/skills
+Environment=PM_REVIEW_MODEL=deepseek-v4.1-flash-1017
+WorkingDirectory=/home/ubuntu/pm-design-xiaop-review-agents
+ExecStart=/usr/bin/node /home/ubuntu/pm-design-xiaop-review-agents/review-agent-gateway.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+[Install]
+WantedBy=multi-user.target

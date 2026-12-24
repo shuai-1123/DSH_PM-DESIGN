@@ -1,0 +1,87 @@
+/* 知识广场沿用工作台全局蓝色主色，不另建灰色品牌体系。 */
+.knowledge-featured{
+  display:flex;
+  min-height:176px;
+  align-items:center;
+  justify-content:space-between;
+  gap:30px;
+  padding:28px 36px;
+  border:1px solid #e3e9f4;
+  border-radius:18px;
+  color:var(--ink,#181b20);
+  background:
+    radial-gradient(360px 200px at 90% 10%,rgba(47,111,237,.14),transparent 72%),
+    linear-gradient(135deg,#fff,#f5f8ff);
+  box-shadow:none
+}
+.knowledge-featured-copy{max-width:720px}
+.knowledge-featured-eyebrow{display:inline-flex;width:max-content;padding:5px 9px;border-radius:999px;background:#edf3ff;color:var(--accent,#2f6fed);font-size:12px;font-weight:650}
+.knowledge-featured h2{margin:12px 0 8px;font-size:clamp(24px,2.6vw,34px);line-height:1.2;letter-spacing:-.035em}
+.knowledge-featured p{color:var(--muted,#747981);font-size:13px;line-height:1.7}
+.knowledge-featured-copy>div{margin-top:20px;gap:14px}
+.knowledge-featured-copy>div span{color:var(--muted,#747981);font-size:12px}
+.knowledge-featured-copy b{padding:8px 12px;border:1px solid #d8e4fc;background:#fff;color:var(--accent,#2f6fed);font-size:11px}
+.knowledge-featured-art{position:relative;width:210px;height:128px;flex:0 0 210px}
+.knowledge-art-sheet{position:absolute;display:block;width:126px;height:88px;border:1.5px solid #bfd2fb;border-radius:14px;background:rgba(255,255,255,.92)}
+.knowledge-art-sheet.is-back{top:22px;left:14px;transform:rotate(-8deg);background:#edf3ff}
+.knowledge-art-sheet.is-front{top:10px;left:53px;padding:19px 18px;box-sizing:border-box;box-shadow:0 12px 28px rgba(47,111,237,.12)}
+.knowledge-art-sheet.is-front::before{content:"";position:absolute;top:9px;left:13px;width:6px;height:6px;border-radius:50%;background:#78a5fb;box-shadow:11px 0 #bfd1f8,22px 0 #d9e4fb}
+.knowledge-art-sheet i{display:block;height:7px;margin:8px 0;border-radius:999px;background:#dfe9fb}
+.knowledge-art-sheet i:nth-child(2){width:68%}
+.knowledge-art-book{position:absolute;right:1px;bottom:5px;display:grid;width:40px;height:40px;place-items:center;border-radius:13px;background:var(--accent,#2f6fed);color:#fff;font-size:23px;box-shadow:0 9px 20px rgba(47,111,237,.24)}
+.knowledge-cover-fallback{background:linear-gradient(145deg,#f8fbff 0%,#eaf1ff 100%);color:#24457f}
+.knowledge-cover-fallback span{background:linear-gradient(135deg,var(--accent,#2f6fed),#6d97f3);box-shadow:0 8px 18px rgba(47,111,237,.2)}
+.knowledge-category-row button.is-active{background:#eaf1ff;color:var(--accent,#2f6fed)}
+.knowledge-category-row button.is-active small{background:#fff;color:var(--accent,#2f6fed)}
+.knowledge-card-category{background:#edf3ff;color:var(--accent,#2f6fed)}
+.knowledge-card:hover{border-color:#c7d8fb;box-shadow:0 14px 30px rgba(47,111,237,.12)}
+.knowledge-card footer{color:var(--accent,#2f6fed)}
+.knowledge-square-toolbar>div>span,.knowledge-back{color:var(--accent,#2f6fed)}
+.knowledge-square-toolbar label:focus-within{border-color:var(--accent,#2f6fed);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#2f6fed) 14%,transparent)}
+.knowledge-article-header>span{color:var(--accent,#2f6fed)}
+@media(max-width:900px){.knowledge-featured-art{display:none}.knowledge-featured{padding:26px}}
+
+/* Keep article metadata in place; only the reading pane scrolls. */
+.knowledge-square-page.is-reading{overflow:hidden;min-height:0}
+.knowledge-square-page.is-reading .knowledge-article-page{
+  display:flex;flex-direction:column;height:100%;min-height:0;
+  box-sizing:border-box;padding-bottom:24px;
+}
+.knowledge-square-page.is-reading .knowledge-back{align-self:flex-start;flex-shrink:0}
+.knowledge-square-page.is-reading .knowledge-article-header{flex-shrink:0}
+.knowledge-square-page.is-reading .knowledge-article-layout{
+  flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden;
+}
+.knowledge-square-page.is-reading .knowledge-article-body{
+  min-height:0;overflow:auto;overscroll-behavior:contain;
+}
+.knowledge-square-page.is-reading .knowledge-article-toc{
+  position:static;align-self:start;max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;
+}
+
+/* Let loading fill the actual space below the page header, not a fixed-height block. */
+.knowledge-square-page.is-loading > main,
+.knowledge-square-page.is-loading .knowledge-article-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding-bottom: 0;
+}
+.knowledge-square-page.is-loading > main > :not(.article-loading) {
+  flex-shrink: 0;
+}
+.knowledge-square-page.is-loading .knowledge-category-row {
+  margin-bottom: 0;
+}
+.knowledge-square-page.is-loading .article-loading {
+  width: 100%;
+  flex: 1 0 auto;
+  margin: 0;
+}
+
+.knowledge-square-page.is-reading.is-loading { overflow: auto; }
+
+/* Summaries follow the same authored line breaks in admin and reader views. */
+.knowledge-article-header>p,.knowledge-card-copy>p,.knowledge-featured-copy>p{white-space:pre-line;overflow-wrap:anywhere}

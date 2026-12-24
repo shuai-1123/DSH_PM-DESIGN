@@ -1,0 +1,11 @@
+.agent-progress { margin:8px 0 4px; min-width:0; max-width:100%; border-left:2px solid #e4e8ef; padding-left:10px; }
+.agent-progress-line { display:flex; align-items:center; gap:8px; width:100%; min-width:0; border:0; border-radius:5px; background:transparent; padding:5px 3px; font:inherit; font-size:12px; line-height:1.5; text-align:left; color:var(--muted); cursor:pointer; }
+.agent-progress-line:disabled { opacity:1; cursor:default; }
+.agent-progress-line:not(:disabled):hover { background:rgba(120,130,150,.06); }
+.agent-progress-line:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.agent-progress-label { flex:none; font-size:11px; color:#858a94; }
+.agent-progress-preview { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.agent-progress-line svg { flex:none; width:12px; height:12px; transition:transform .15s; }
+.agent-progress.is-expanded svg { transform:rotate(90deg); }
+.agent-progress-detail { max-height:160px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:9px 8px 7px 3px; font-size:12px; line-height:1.75; color:var(--muted); scrollbar-gutter:stable; }
+@media(prefers-reduced-motion:reduce){.agent-progress-line svg{transition:none}}

@@ -1,0 +1,36 @@
+.admin-knowledge-page{padding:32px}.admin-knowledge-success{padding:11px 14px;border:1px solid #bde5ce;border-radius:8px;background:#edf9f2;color:#1f7a4c;font-size:13px}.admin-knowledge-layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 210px);overflow:hidden;border:1px solid #e1e4e8;border-radius:14px;background:#fff}.admin-knowledge-list{overflow:auto;border-right:1px solid #e5e7eb;background:#fafbfc}.admin-knowledge-list-title{display:flex;justify-content:space-between;padding:18px;border-bottom:1px solid #e5e7eb}.admin-knowledge-list>p{padding:18px;color:#858b94;font-size:12px}.admin-knowledge-list>button{width:100%;padding:14px 16px;border:0;border-bottom:1px solid #edf0f2;background:transparent;text-align:left;cursor:pointer}.admin-knowledge-list>button.is-active{background:#edf3ff}.admin-knowledge-list>button>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.admin-knowledge-list>button strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.admin-knowledge-list>button span{padding:3px 6px;border-radius:999px;background:#f1f2f4;color:#747a83;font-size:9px}.admin-knowledge-list>button span.is-published{background:#eaf8f0;color:#18834e}.admin-knowledge-list>button p{margin:6px 0 0;color:#8a9099;font-size:11px}.admin-knowledge-editor{display:flex;min-width:0;min-height:0;flex-direction:column}.admin-knowledge-fields{display:grid;grid-template-columns:minmax(240px,1.4fr) minmax(150px,.6fr) auto;align-items:end;gap:12px;padding:18px;border-bottom:1px solid #e8eaee}.admin-knowledge-fields .field{margin:0}.admin-knowledge-summary{grid-column:1 / 3}.admin-knowledge-upload{display:flex;height:38px;align-items:center;justify-content:center;padding:0 14px;border:1px solid #d7dbe2;border-radius:7px;cursor:pointer;font-size:12px}.admin-knowledge-upload input{display:none}.admin-knowledge-cover{position:relative;width:96px;height:62px;overflow:hidden;border-radius:7px}.admin-knowledge-cover img{width:100%;height:100%;object-fit:cover}.admin-knowledge-cover button{position:absolute;right:3px;bottom:3px;border:0;border-radius:4px;background:rgba(0,0,0,.65);color:#fff;font-size:9px}.admin-knowledge-md{display:flex;min-height:0;flex:1;flex-direction:column;padding:16px 18px}.admin-knowledge-md>div:first-child{display:flex;justify-content:space-between;margin-bottom:10px}.admin-knowledge-md>div:first-child span{color:#8a9099;font-size:11px}.admin-knowledge-md .typora-editor-wrap{flex:1;min-height:480px}.admin-knowledge-actions{display:flex;align-items:center;justify-content:flex-end;gap:15px;padding:14px 18px;border-top:1px solid #e6e9ee;background:#fbfcfd;font-size:12px}.admin-knowledge-actions label{display:flex;align-items:center;gap:7px}.admin-knowledge-actions select{padding:7px 9px;border:1px solid #d7dbe2;border-radius:6px}.admin-knowledge-delete{border:0;background:transparent;color:#cf4545;cursor:pointer}@media(max-width:1000px){.admin-knowledge-layout{grid-template-columns:1fr}.admin-knowledge-list{max-height:220px;border-right:0;border-bottom:1px solid #e5e7eb}.admin-knowledge-fields{grid-template-columns:1fr 1fr}.admin-knowledge-summary{grid-column:1/-1}}
+.admin-knowledge-md .typora-editor-wrap.fill-height {
+  /* Bound the editor so only its body scrolls; formatting tools stay visible. */
+  flex: none;
+  height: clamp(360px, 70dvh, 900px);
+  min-height: 0;
+}
+
+.admin-knowledge-md .typora-table-bar {
+  flex-shrink: 0;
+}
+
+.admin-knowledge-view-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid #e8eaee}
+.admin-knowledge-view-switch{display:flex;gap:4px;padding:4px;border-radius:10px;background:#f1f4f8}
+.admin-knowledge-view-switch button{border:0;background:transparent;font-size:13px}
+.admin-knowledge-view-switch button[aria-pressed=true]{background:#fff;color:#2f6fed;box-shadow:0 1px 5px #23345512}
+.admin-knowledge-view-bar>span{color:#7a8391;font-size:12px}
+.admin-knowledge-preview{flex:1;min-width:0;padding:24px;background:#f7f8fa}
+.admin-knowledge-preview-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:24px;font-size:13px}
+.admin-knowledge-preview-note span{color:#7a8391;font-size:12px}
+.admin-knowledge-card-stage{width:min(100%,360px);margin:32px auto}
+.admin-knowledge-card-stage>p{margin-top:18px;text-align:center;color:#7a8391;font-size:12px;line-height:1.7}
+.admin-knowledge-preview .knowledge-card footer{justify-content:space-between;margin:0;gap:0;font-size:12px}
+.admin-knowledge-preview .knowledge-article-header{display:block;overflow-wrap:anywhere}
+.admin-knowledge-preview .knowledge-article-header h1{margin:15px 0 10px;font-size:clamp(24px,3vw,38px)}
+.admin-knowledge-preview .knowledge-article-body{min-height:320px;padding:28px;overflow-wrap:anywhere;overflow-x:auto}
+.admin-knowledge-preview .knowledge-article-body table{min-width:0}
+.admin-knowledge-preview .knowledge-card h3{overflow-wrap:anywhere}
+.admin-knowledge-preview-empty{color:#7a8391}
+.admin-knowledge-editor>[hidden]{display:none}
+.admin-knowledge-actions{flex-wrap:wrap}
+.admin-knowledge-header-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-knowledge-notion-import{font-size:13px;cursor:pointer;color:#2f6fed}
+.admin-knowledge-notion-import input{display:none}
+.knowledge-card:focus-visible{outline:2px solid #2f6fed;outline-offset:4px}
+@media(max-width:600px){.admin-knowledge-page>header{flex-wrap:wrap}.admin-knowledge-fields{grid-template-columns:minmax(0,1fr)}.admin-knowledge-preview{padding:16px}.admin-knowledge-preview .knowledge-article-body{padding:18px}.admin-knowledge-view-bar{padding:12px}.admin-knowledge-md>div:first-child{flex-wrap:wrap;gap:8px}}

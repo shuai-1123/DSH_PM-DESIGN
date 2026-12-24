@@ -1,0 +1,18 @@
+.drawing-toolstrip-host{position:fixed;display:flex;justify-content:center;transform:translateX(-50%);max-width:calc(100vw - 24px);pointer-events:none}
+.drawing-toolstrip{display:flex;align-items:center;gap:6px;max-width:100%;padding:7px 10px;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--panel,#fff);box-shadow:0 4px 18px #1b365d12,0 1px 3px #1b365d08;pointer-events:auto}
+.drawing-toolstrip button{position:relative;display:grid;place-items:center;width:54px;height:54px;flex-shrink:0;border:0;border-radius:14px;background:transparent;color:var(--ink,#30343b);cursor:pointer;font:inherit}
+.drawing-toolstrip button>svg{width:26px;height:26px;pointer-events:none}.drawing-toolstrip button>small{position:absolute;bottom:4px;right:7px;font-size:10px;line-height:1;color:var(--muted,#7c8798)}
+.drawing-toolstrip button[aria-pressed=true]{background:color-mix(in srgb,var(--accent,#3478f6) 12%,var(--panel,#fff));color:var(--accent,#3478f6)}.drawing-toolstrip button[aria-pressed=true]>small{color:var(--accent,#3478f6)}
+.drawing-toolstrip button:hover:not(:disabled):not([aria-pressed=true]){background:color-mix(in srgb,var(--accent,#3478f6) 6%,var(--panel,#fff))}.drawing-toolstrip button:disabled{opacity:.35;cursor:default}.drawing-toolstrip button:focus-visible{outline:2px solid var(--accent,#3478f6);outline-offset:2px}
+.drawing-toolstrip-tooltip{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);padding:5px 8px;border-radius:6px;background:var(--ink,#292e37);color:white;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;z-index:5}.drawing-toolstrip button:hover .drawing-toolstrip-tooltip,.drawing-toolstrip button:focus-visible .drawing-toolstrip-tooltip{opacity:1}
+.drawing-toolstrip-hint{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.board-editor{position:relative}
+@media(max-width:600px){.drawing-toolstrip{gap:3px;padding:6px}.drawing-toolstrip button{width:43px;height:46px}}
+
+.pm-mindmap-table:focus{outline:2px solid var(--accent,#3478f6);outline-offset:2px}
+
+/* Mindmap tools occupy their own row above the canvas. */
+.drawing-toolstrip-host.is-inline{position:relative;flex:0 0 auto;transform:none;max-width:100%;justify-content:flex-start;padding:6px 12px;border-bottom:1px solid var(--line,#e5e7eb);background:var(--panel,#fff);z-index:1;box-sizing:border-box}
+.drawing-toolstrip-host.is-inline .drawing-toolstrip{gap:4px;padding:0;border:0;border-radius:0;box-shadow:none;flex-wrap:wrap}
+.drawing-toolstrip-host.is-inline .drawing-toolstrip button{width:42px;height:42px;border-radius:10px}
+.drawing-toolstrip-host.is-inline .drawing-toolstrip button>svg{width:23px;height:23px}

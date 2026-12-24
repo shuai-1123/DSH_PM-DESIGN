@@ -1,0 +1,247 @@
+{
+  "tokens": {
+    "layout": {
+      "structure": "Web 独立业务页面采用左侧固定深色侧栏 + 右侧顶部单行页面 Tab 导航栏 + 主内容区。页面 Tab 位于右侧主工作区最上方，顶边与应用顶部对齐；禁止在 Tab 上方额外增加系统标题、页面标题或工具栏。折叠菜单入口、页面 Tab、消息和用户信息放在同一行：折叠入口靠左，Tab 紧随其后，消息和用户信息靠右；不新增第二行顶部栏。左侧系统名称可保留在侧栏顶部，不占用右侧 Tab 上方空间。主内容区位于 Tab 导航栏下方，正文滚动时顶部导航栏保持可见；页面标题如需展示，放在 Tab 下方的内容区内。 独立 Web 页面必须形成完整的视口高度链：html/body、页面根和主框架有明确高度（100% 的父级须有确定高度，或主框架直接使用 100dvh）；侧栏背景铺满视口，正文在内容区滚动，不能只撑到菜单文字高度。",
+      "spacing": "整体间距紧凑，侧栏菜单项垂直间距约 56-64px，内容区与侧栏之间无明显外边距，主内容区域左右留白约 18-20px。",
+      "fontSize": "主导航与正文约 14px，顶部页签约 14px，辅助信息约 13px。",
+      "lineHeight": "常规文本行高约 20-22px，导航项行高约 48-56px。",
+      "textColor": "#606266",
+      "mutedColor": "#909399"
+    },
+    "mobile": {},
+    "base": {
+      "platform": "web",
+      "primary": "#409EFF",
+      "danger": "#F56C6C",
+      "pageBg": "#F5F7FA",
+      "contentBg": "#FFFFFF",
+      "font": "PingFang SC, Microsoft YaHei, Arial, sans-serif",
+      "radius": "4",
+      "shadow": "none"
+    },
+    "sidebar": {
+      "bg": "#2F4358",
+      "text": "#C0C9D2",
+      "active": "#409EFF",
+      "width": "200"
+    },
+    "topbar": {
+      "bg": "#FFFFFF",
+      "text": "#606266",
+      "border": "#E4E7ED"
+    },
+    "button": {},
+    "form": {
+      "selectArrowInset": "28",
+      "selectArrowSize": "16",
+      "selectTextGap": "8"
+    },
+    "table": {},
+    "tabs": {},
+    "modal": {},
+    "card": {},
+    "pageTabs": {
+      "visible": "true",
+      "variant": "card",
+      "labels": "当前业务页面",
+      "barBg": "#FFFFFF",
+      "bg": "#ECF5FF",
+      "text": "#409EFF",
+      "activeBg": "#409EFF",
+      "activeText": "#FFFFFF",
+      "border": "#DCDFE6",
+      "radius": "4",
+      "height": "28",
+      "closable": "true"
+    },
+    "page": {
+      "padding": "20"
+    },
+    "pagination": {
+      "position": "right",
+      "activeBg": "#409EFF",
+      "activeText": "#FFFFFF",
+      "border": "#DCDFE6",
+      "radius": "4",
+      "size": "36",
+      "description": "分页位于页面右下方，包含总数、每页条数选择、页码、上一页下一页和跳页输入。"
+    },
+    "component.list.spec": {
+      "selection": "false",
+      "index": "true",
+      "pagination": "false",
+      "actions": "true",
+      "columns": "平台,国家,销售品牌,主理人,生产SKU,产品简称,产品型号,颜色,品牌,市场,产品款式",
+      "rowHeight": "64",
+      "rule0": "表格按多列等宽/定宽铺满横向空间，左侧显示序号列，右侧固定操作列；数据行高度约64px，表头高度约52px，单元格文本垂直居中，长文本以省略号截断。 宽表在列表容器内横向滚动，序号列 sticky left:0，操作列 sticky right:0，表头与数据行都固定并设置不透明背景和层级。操作列按全部按钮实际宽度留空间，不能裁掉按钮；横向滚动至左、中、右位置时序号和操作始终可达，业务列不得删除来适配宽度。",
+      "rule1": "截图未观察到分页、批量操作或工具栏。",
+      "rule2": "截图未观察到空状态、加载状态。",
+      "notes": "观测依据：截图为Web后台表格界面，浅蓝表头、白色行背景、浅灰网格线、蓝色删除链接、右侧固定操作列。颜色和尺寸均基于截图目测估算；字体家族、精确字号、DPR、悬浮/点击态、分页规则、加载与空状态未在截图中出现，留空。"
+    },
+    "component.list.layout": {
+      "structure": "单一数据表占满页面主体，无可见筛选区、工具栏、页签或分页；表头固定在顶部，内容纵向滚动。",
+      "spacing": "单元格左右内边距约16px；表格网格线1px；序号列较窄，操作列约120px。",
+      "fontSize": "表头与正文约16px，表头加粗。",
+      "lineHeight": "正文单行文本约22px，行容器约64px。",
+      "textColor": "#5f6670",
+      "mutedColor": "#8b929c"
+    },
+    "component.list.base": {
+      "primary": "#1e90ff",
+      "pageBg": "#ffffff",
+      "contentBg": "#ffffff",
+      "font": "PingFang SC, Microsoft YaHei, Arial, sans-serif",
+      "radius": "0",
+      "shadow": "none"
+    },
+    "component.list.button": {},
+    "component.list.table": {
+      "headerBg": "#d9e7ff",
+      "headerText": "#1f2937",
+      "rowBorder": "#e9edf5",
+      "link": "#1890ff"
+    },
+    "component.list.tabs": {},
+    "component.list.pagination": {},
+    "component.detail.spec": {
+      "rule0": "订单详情：普通字段每行固定 3 个（三列等宽），保持原有业务分组、标签和值的展示方式。字段容器使用 grid-template-columns:repeat(3,minmax(0,1fr))，每个标签和控件（或只读值）作为一个完整字段单元；按原字段顺序从左到右、从上到下排列，不足三个时保留剩余空位，不拉伸为两列。分组标题、商品明细表独占整行，不计入字段列数；不删除、合并或新增业务字段。Web 桌面端保持三列，新增弹窗可适当加宽承载三列，header/body/footer 仍纵向排列；仅移动端或容器确实不足时按两列、一列适配，不通过缩小字体或隐藏字段凑三列。 原有补充：详情内容按业务分组纵向展开，分组标题左对齐加粗；字段采用三列栅格布局，标签在左、控件在右，必填项用前置红色星号标记（例如「* 客户名称」，间距 4px），不得放在字段名称后；输入框多为禁用/只读态浅灰底。",
+      "rule1": "订单详情作为独立页面时复用主工作区最上方的单行页面 Tab 栏，Tab 上方不得另放标题栏或工具栏。当前页签蓝底白字，非当前页签浅蓝底蓝字，横向排列；详情内容内部分区以标题区分，不使用卡片包裹。嵌入已有页面框架时直接复用其顶部 Tab 栏，不重复创建；详情弹窗或抽屉不生成页面 Tab 栏。",
+      "rule2": "截图中未观察到详情页底部或顶部主操作按钮；可见操作主要是页签关闭图标和备注旁的蓝色“翻译”文本链接。",
+      "notes": "观测依据：截图为Web端后台OMS售后订单详情页，主体是详情表单和商品表格。颜色为基于截图的近似估算：主蓝接近#409eff，危险/必填红接近#ff6b6b，正文深灰接近#303133，辅助文字接近#9ca3af。字段控件浅灰底、浅灰边框，但tokens未提供输入框专区，故仅在规则中描述。字号、间距、圆角均为单张截图估算，需结合真实CSS确认。未观察到详情页主按钮、次按钮、危险按钮、页签下划线状态，因此对应字段留空。"
+    },
+    "component.detail.layout": {
+      "structure": "左侧固定深色侧栏，右侧为顶部页签栏加详情内容区；内容区白底，大面积留白，表单分组纵向排列，表格位于字段分组之后。",
+      "spacing": "内容区左侧约64px起排；分组标题上下间距较大，约32px；字段行垂直间距约24px；三列字段之间横向间距较宽，适合1920px宽屏高密度展示。",
+      "fontSize": "分组标题约18px加粗；字段标签、输入内容和表格正文约14px；顶部页签约14px。",
+      "lineHeight": "普通字段约32px控件高度内垂直居中；多行文本框内容约20px行高；表格行高约40px。",
+      "textColor": "#303133",
+      "mutedColor": "#9ca3af"
+    },
+    "component.detail.base": {
+      "primary": "#409eff",
+      "danger": "#ff6b6b",
+      "pageBg": "#ffffff",
+      "contentBg": "#ffffff",
+      "font": "PingFang SC, Microsoft YaHei, Arial, sans-serif",
+      "radius": "4",
+      "shadow": "none"
+    },
+    "component.detail.button": {},
+    "component.detail.tabs": {
+      "default": "#409eff",
+      "active": "#ffffff"
+    },
+    "component.detail.card": {
+      "bg": "#ffffff",
+      "border": "#ebeef5",
+      "radius": "4",
+      "padding": "0"
+    },
+    "component.notice.spec": {
+      "rule0": "提示弹窗采用独立全屏遮罩与白色面板。面板相对预览视口水平、垂直居中，通常宽 420–520 CSS px，最大宽度 calc(100vw - 32px)，最大高度 calc(100vh - 32px)。不可按截图裁切区域或侧栏定位。",
+      "rule1": "警告图标 24 CSS px，与正文横向排列，间距 12px。",
+      "rule2": "底部操作区右对齐，取消与确认按钮间距 8px；按钮高度 32px，文字 14px。",
+      "notes": "统一按 CSS 像素定义桌面后台密度，不将放大截图或 Retina 物理像素直接作为字号、控件尺寸。"
+    },
+    "component.notice.layout": {
+      "structure": "标题区在顶部左侧，正文区为图标加文字的横向布局，操作区靠右下放置主按钮。",
+      "spacing": "面板内边距 20px；标题与正文间距 16px；正文与操作区间距 20px。",
+      "fontSize": "标题 16px，字重 600；正文 14px；辅助文字 13px；按钮文字 14px。",
+      "lineHeight": "标题 24px，正文 22px，按钮文字 20px。",
+      "textColor": "#333333",
+      "mutedColor": "#5f6368"
+    },
+    "component.notice.base": {
+      "primary": "#409EFF",
+      "contentBg": "#FFFFFF",
+      "font": "PingFang SC, Microsoft YaHei, sans-serif",
+      "radius": "6",
+      "shadow": "none"
+    },
+    "component.notice.button": {
+      "primaryBg": "#409EFF",
+      "primaryText": "#FFFFFF",
+      "radius": "4",
+      "height": "32"
+    },
+    "component.notice.modal": {
+      "radius": "6",
+      "titleWeight": "600",
+      "width": "480"
+    },
+    "component.formDialog.spec": {
+      "rule0": "表单弹窗宽度与列数联动：6 个及以内普通业务字段使用单列，面板宽 520–640 CSS px，默认 600px；超过 6 个字段使用宽表单，面板宽 1000–1100 CSS px，默认 1100px，空间充足时每行 3 个字段。最大宽度 calc(100vw - 32px)，不能把三列表单装进 520px 的提示弹窗。列数按弹窗正文实际可用宽度决定：至少 940px 时三列，620–939px 时两列，小于 620px 时单列；不能只按浏览器窗口宽度判断。字段单元包含左侧标签和右侧控件，列间距 20px，行间距 16px，常规标签宽约 100px、标签与控件间距 12px；常规输入框和日期控件可用宽度至少 180px。空间不足优先减列，极窄屏改为标签在上、控件在下，不压缩字体、不裁切日期或输入内容。字段按业务顺序排列，不为凑列数增删字段；分组不重新计数，分组标题、说明、操作按钮和明细表不计入字段数并独占整行。",
+      "rule1": "校验与可读性：必填字段使用红色 * 标记，必须放在字段名称前（例如「* 客户名称」），标记与名称间距 4px、垂直对齐；禁止放在字段名称后或输入框前。字段是否必填依据业务要求，非必填字段不添加标记；可编辑必填控件同时实现提交校验，不能只有视觉标记；错误提示放在对应控件下方，不挤占其它列。日期完整显示年、月、日，选择器文字与箭头不重叠。不得通过缩小文字、隐藏字段或截断输入内容满足三列布局。",
+      "rule2": "面板相对预览视口水平、垂直居中，遮罩覆盖背景。header/body/footer 始终纵向排列；标题 16px、字重 600，正文与控件 14px，常规按钮高 32px。最大高度 calc(100dvh - 32px)，正文 min-height:0、overflow:auto；标题区和底部操作区不收缩，保存与取消始终可达。窄屏按正文可用宽度减列，整张表单不出现横向溢出，明细表允许在自己的容器内横向滚动。",
+      "notes": "适用于 Web 新增、编辑和导入配置表单。420–520px 仅用于简单提示或确认弹窗，不作为复杂表单的统一宽度。已有合理的自定义宽度与布局应保留，不能被通用兜底改回 520px。详情页不套用可编辑表单规则；抽屉保留侧边定位，字段按抽屉实际宽度减列，不强行撑宽或居中。移动端保持单列与触控布局。"
+    },
+    "component.formDialog.layout": {
+      "spacing": "面板正文内边距 20px，字段列间距 20px、行间距 16px；标签与控件间距 12px。",
+      "fontSize": "标题 16px、字重 600；字段标签、控件内容及按钮 14px。",
+      "lineHeight": "普通正文 20–22px，表单控件高 32px；错误提示在控件下方自然换行。"
+    },
+    "component.formDialog.base": {},
+    "component.formDialog.button": {},
+    "component.formDialog.form": {},
+    "component.formDialog.modal": {},
+    "component.query.spec": {
+      "rule0": "查询区优先充分利用内容容器的横向空间，在控件可读、可操作的前提下尽量减少行数。条件按业务顺序从左到右连续排列，宽度不足再自然换行；不固定两列、每行七个或两行。普通输入和下拉建议宽 180–220px，按字段内容调整；日期区间保持完整一组，按需加宽。不得用缩小字号、隐藏条件、裁切内容或横向溢出来减少行数。",
+      "rule2": "查询按钮为蓝色主按钮，重置按钮为红色危险按钮，二者与控件同高，作为不可拆分的操作组紧跟最后一个查询条件，组内间距 8px，与条件间距 12px；当前行空间不足时整组自然换行。不得用 margin-left:auto、space-between、独立右侧列或固定占位把按钮推到远离条件的最右侧。",
+      "notes": "查询布局按实际内容容器宽度响应式排列；历史截图中的行数、列数和像素宽度不作为固定布局约束。保留既有颜色、交互、字段顺序和无障碍语义。",
+      "rule1": "查询输入框、下拉框及日期控件未填写时，提示文字统一使用 #A8ABB2，opacity:1；填入或选中真实值后恢复正文色 #606266，清空或重置后恢复灰色提示。原生 select 不受 ::placeholder 控制，须根据空值设置提示色（空选项 value=\"\"），展开后的有效选项使用正文色；日期控件以空值状态区分提示与真实日期。不要将所有 select、输入值或选项永久置灰。控件文字不得越出边框或覆盖箭头、图标；长选中值在控件内省略并提供完整值查看方式，提示语保持简短明确。"
+    },
+    "component.query.layout": {
+      "structure": "查询条件区域为白色背景上的自适应紧凑流式布局（flex-wrap:wrap 或等效响应式布局），占满可用内容宽度，控件与操作组连续排列，行数由容器宽度和字段数量决定，不展示组件标题或控件外的字段标题、可见 label（包括“下单时间”）。字段含义通过控件内的 placeholder 表达，例如“请选择订单状态”“下单开始日期”“下单结束日期”；有多个日期区间时必须区分业务含义。保留 aria-label 或视觉隐藏的 label，确保选择值后仍能识别字段。此规则仅适用于查询条件，不影响新增、编辑表单和详情的字段标签。 查询区不额外包裹带边框、圆角或阴影的卡片；控件自身边框保留。修改旧页面时须显式清除查询区外层容器的历史 border、border-radius、box-shadow，不能仅省略属性。",
+      "spacing": "查询区沿页面内容边界对齐，页面四周内边距遵循基础页面 padding（当前为 20px）；控件横向间距 12px、行间距 8–10px，不额外叠加查询区上下大留白。控件内部左右留白至少 12px，箭头和图标单独预留空间。不为隐藏标签预留位置，不设置固定高度、空白网格列或只占左半区的固定窄容器。",
+      "fontSize": "控件文字约 18，按钮文字约 16-18，整体字号偏大且统一。",
+      "lineHeight": "表单控件高度约 48，文字垂直居中，行高接近控件高度。",
+      "textColor": "#606266",
+      "mutedColor": "#A8ABB2"
+    },
+    "component.query.base": {
+      "primary": "#409EFF",
+      "danger": "#F56C6C",
+      "pageBg": "#FFFFFF",
+      "contentBg": "#FFFFFF",
+      "font": "PingFang SC, Microsoft YaHei, sans-serif",
+      "radius": "4",
+      "shadow": "none"
+    },
+    "component.query.button": {
+      "primaryBg": "#409EFF",
+      "primaryText": "#FFFFFF",
+      "dangerBg": "#F56C6C",
+      "radius": "4",
+      "height": "48"
+    },
+    "component.query.form": {
+      "border": "#DCDFE6",
+      "placeholder": "#A8ABB2",
+      "height": "48",
+      "radius": "4"
+    },
+    "component.action.spec": {
+      "rule0": "主按钮使用品牌色，文字 14px、字重 400，按钮高 32px，左右内边距 16px，宽度随文案自适应，不设大尺寸展示按钮。",
+      "rule1": "截图中仅观察到主按钮样式；次按钮、危险按钮、成功按钮未观察到，相关字段留空。",
+      "rule2": "未观察到悬停、禁用、加载、按下状态，无法提取。",
+      "notes": "桌面业务按钮按 CSS 像素呈现：高度 32px、文字 14px、左右内边距 16px、圆角 4px、字重 400；不采用截图放大后的物理像素。"
+    },
+    "component.action.base": {
+      "primary": "#409EFF",
+      "pageBg": "#EEEEEE",
+      "font": "PingFang SC, Microsoft YaHei, sans-serif",
+      "radius": "6",
+      "shadow": "none"
+    },
+    "component.action.button": {
+      "primaryBg": "#409EFF",
+      "primaryText": "#FFFFFF",
+      "radius": "4",
+      "height": "32"
+    }
+  },
+  "extraCode": "仅依据单张 Web 后台截图提取基础风格，不包含表格、筛选表单、业务按钮等组件规则。颜色为截图目测估算：侧栏为深蓝灰，主色为 Element 风格亮蓝，页面背景为浅灰白，内容区为白色。字体家族无法从截图精确确认，按中文后台常见字体给出建议。字号、间距、圆角、页签高度、分页尺寸均为视觉估算，需结合实际 CSS 进一步确认。截图中可见顶部页面页签：非当前业务页签为浅蓝默认态，当前业务页签为蓝色选中态并带关闭图标。未观察到移动端布局、安全区、响应式断点、点击态与悬停态。\n\n页面 Tab 位置要求（优先遵守）：Web 独立业务页面采用左侧固定深色侧栏 + 右侧顶部单行页面 Tab 导航栏 + 主内容区。页面 Tab 位于右侧主工作区最上方，顶边与应用顶部对齐；禁止在 Tab 上方额外增加系统标题、页面标题或工具栏。折叠菜单入口、页面 Tab、消息和用户信息放在同一行：折叠入口靠左，Tab 紧随其后，消息和用户信息靠右；不新增第二行顶部栏。左侧系统名称可保留在侧栏顶部，不占用右侧 Tab 上方空间。主内容区位于 Tab 导航栏下方，正文滚动时顶部导航栏保持可见；页面标题如需展示，放在 Tab 下方的内容区内。 此规则只作用于 Web 页面框架，列表、按钮、表单弹窗等组件单独预览时不得附带顶部导航栏。",
+  "summary": "典型企业后台 Web 管理系统风格，深色左侧导航搭配白色顶栏与浅灰内容背景，整体信息密度较高，主色为明亮蓝色，视觉层级依赖边框、浅背景和高对比选中态。",
+  "suitedFor": "订单管理、ERP、销售计划、库存物流、财务等数据密集型 Web 后台系统。",
+  "sourceTemplateId": "9BKq8OG6KZM-y0pDi_Hwt"
+}

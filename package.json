@@ -1,0 +1,51 @@
+{
+  "name": "@pm-design/harness-app",
+  "version": "0.1.16",
+  "description": "PM Design 原型与 PRD 工作室，使用 DSH 原生对话与模型",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./client": "./dist/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "src",
+    "dist",
+    "runtime",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "skills",
+    "THIRD-PARTY-NOTICES.md",
+    "update-source.json"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:windows": "node scripts/build-windows.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify:source": "node scripts/verify-source.mjs",
+    "pack:release": "node scripts/release.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

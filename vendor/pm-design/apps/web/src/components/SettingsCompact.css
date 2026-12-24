@@ -1,0 +1,40 @@
+/* Compact presentation is local to Settings; standalone workspace pages retain their layout. */
+.settings-modal-content .skill-home-hero,
+.settings-modal-content .settings-hero { display:none; }
+.settings-modal-content .kb-manage-hero,
+.settings-modal-content .agent-settings-head {
+  display:block; min-height:0; padding:0; margin:0 0 16px;
+  border:0; border-radius:0; background:none; box-shadow:none; overflow:visible;
+}
+.settings-modal-content .kb-manage-hero-copy,
+.settings-modal-content .agent-settings-hero-copy { max-width:none; }
+.settings-modal-content .kb-manage-hero-copy>.kb-manage-eyebrow,
+.settings-modal-content .kb-manage-hero-copy>h2,
+.settings-modal-content .kb-manage-hero-copy>p,
+.settings-modal-content .kb-manage-art,
+.settings-modal-content .agent-settings-hero-copy>.agent-settings-eyebrow,
+.settings-modal-content .agent-settings-hero-copy>h2,
+.settings-modal-content .agent-settings-hero-copy>p,
+.settings-modal-content .agent-settings-hero-side { display:none; }
+.settings-modal-content .kb-manage-summary,
+.settings-modal-content .agent-settings-summary { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin:0; }
+.settings-modal-content .kb-manage-summary>span,
+.settings-modal-content .agent-settings-summary>span {
+  padding:0; border:0; border-radius:0; background:none;
+  color:#718096; font-size:12px; line-height:22px;
+}
+.settings-modal-content .agent-settings-summary strong { color:#52647c; font-size:12px; font-weight:600; }
+.settings-modal-content .agent-settings-page { gap:0; padding-top:0; }
+.settings-modal-content .teams-joined-empty { min-height:0; padding:36px 16px; gap:0; }
+.settings-modal-content .teams-joined-empty>svg { display:none; }
+.settings-modal-content .teams-joined-empty p { font-size:13px; }
+
+/* Place the Agent action bar closer to the bottom of the settings viewport. */
+.settings-modal-content .agent-settings-actions{bottom:-6px}
+
+.settings-modal-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.settings-agent-availability{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;padding:4px 0;white-space:nowrap;color:#7b8799;font-size:12px;line-height:22px}
+.settings-agent-availability strong{color:#536780;font-weight:600}
+
+/* Embedded installation help shares the Settings pane scroll owner. */
+.settings-modal-content .settings-mcp-guide .integrations-page{height:auto;max-height:none;overflow:visible;overscroll-behavior:auto;align-self:auto}

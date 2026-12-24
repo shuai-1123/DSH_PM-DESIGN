@@ -1,0 +1,29 @@
+.home-quick-links{display:flex;align-items:center;gap:4px;padding:0 8px;white-space:nowrap}
+.home-quick-links button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#64748b;border-radius:8px;padding:8px 10px;font:inherit;font-size:12px;cursor:pointer}
+.home-quick-links button svg{width:17px;height:17px;flex-shrink:0}
+.home-quick-links button:hover{background:#f1f5f9;color:#0f172a}
+.home-quick-links button.is-team{background:#eff6ff;color:#2563eb}
+.home-quick-links button:focus-visible,.home-resource-dialog a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.home-resource-dialog{width:min(520px,calc(100vw - 32px));max-height:85vh;overflow:auto;border:1px solid #e2e8f0;border-radius:20px;padding:28px;color:#334155;box-shadow:0 24px 80px #0f172a26}
+.home-resource-dialog::backdrop{background:#0f172a66}
+.home-resource-dialog header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.home-resource-dialog header small{font-size:10px;letter-spacing:2px;color:#94a3b8}
+.home-resource-dialog h2{font-size:22px;margin:8px 0 0;color:#0f172a}
+.home-resource-dialog header button{border:0;background:#f1f5f9;border-radius:50%;width:30px;height:30px;font-size:21px;cursor:pointer;color:#64748b}
+.home-resource-dialog p,.home-resource-dialog li{font-size:14px;line-height:1.8}
+.home-resource-dialog .home-resource-lead{font-size:16px;color:#0f172a}
+.home-resource-dialog .home-resource-note{font-size:12px;color:#64748b;margin-top:20px}
+.home-integration-apps{display:flex;gap:10px;margin:20px 0}.home-integration-apps span{padding:10px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-weight:600}
+.home-community{text-align:center}.home-community img{display:block;margin:20px auto;max-width:100%;height:auto;border-radius:12px}
+.home-help-list{display:grid;gap:10px}.home-help-list a{display:grid;gap:6px;padding:15px;border:1px solid #e2e8f0;border-radius:12px;text-decoration:none;color:#334155}.home-help-list a:hover{border-color:#93c5fd;background:#f8fbff}.home-help-list span{font-size:12px;color:#64748b}
+@media(max-width:1050px){.home-quick-links button span{display:none}.home-quick-links button{padding:8px}.home-quick-links{padding:0 4px;gap:2px}}
+
+/* 首页内容区的独立工具行，不占用项目 Tab 栏。 */
+.home-page-quick-links{display:flex;justify-content:flex-end;flex-shrink:0;padding:16px clamp(16px,2vw,32px) 0}
+.od-home > .home-page-quick-links + .od-home-hero{padding-top:18px}
+
+.team-application-form{display:grid;gap:14px}.team-application-form label{display:block;font-size:13px;color:#334155}.team-application-form label>span{color:#dc2626}.team-application-form input,.team-application-form select,.team-application-form textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:#0f172a}.team-application-form textarea{resize:vertical}.team-application-form p{margin:0}.team-application-error{color:#dc2626}.team-application-form button{justify-self:end}
+
+/* 原截图 840×1434，只展示 (204,513) 开始的 432×432 二维码区域。 */
+.home-community-qr{position:relative;width:240px;max-width:100%;aspect-ratio:1;margin:20px auto;overflow:hidden;border-radius:8%;background:#fff}
+.home-community .home-community-qr img{position:absolute;display:block;width:194.444444%;max-width:none;height:auto;left:-47.222222%;top:-118.75%;margin:0;border-radius:0}

@@ -1,0 +1,16 @@
+import express from 'express';import cors from 'cors';import Database from 'better-sqlite3';import fs from 'node:fs';import path from 'node:path';
+import {createHelpCenterRouters} from './helpCenterRoutes.js';import {helpAdminAuth} from './helpCenterAuth.js';
+const directory=process.env.PM_HELP_DATA_DIR||'/var/lib/pm-design-help';fs.mkdirSync(directory,{recursive:true});
+const db=new Database(path.join(directory,'help.sqlite'));db.pragma('journal_mode = WAL');db.pragma('busy_timeout = 5000');
+const app=express();app.disable('x-powered-by');
+const allowedOrigins=new Set(['https://work.pmhub.fun','https://help.pmhub.fun','https://pmhub.fun','http://127.0.0.1:5173','http://localhost:5173','http://127.0.0.1:7458','http://localhost:7458']);
+app.use(cors({origin:(origin,callback)=>callback(null,Boolean(origin&&allowedOrigins.has(origin))),methods:['GET','POST','PUT','OPTIONS'],allowedHeaders:['Authorization','Content-Type'],maxAge:600}));
+app.use(express.json({limit:'1mb'}));
+const backup=async()=>{const folder=path.join(directory,'backups');fs.mkdirSync(folder,{recursive:true});const destination=path.join(folder,'help-'+new Date().toISOString().slice(0,10)+'.sqlite');const temporary=destination+'.tmp-'+Date.now()+'-'+Math.random().toString(16).slice(2);await db.backup(temporary);fs.renameSync(temporary,destination);const files=fs.readdirSync(folder).filter(f=>/^help-\d{4}-\d{2}-\d{2}\.sqlite$/.test(f)).sort().reverse();for(const file of files.slice(7))fs.unlinkSync(path.join(folder,file));};
+const routers=createHelpCenterRouters({getDatabase:()=>db,adminMiddleware:[helpAdminAuth(process.env.PM_HELP_AUTH_BASE||'https://work.pmhub.fun')],backup:async()=>{try{await backup();}catch(error){console.error('[help] backup failed',error);}}});
+app.get('/api/help/health',(_req,res)=>res.json({ok:true,service:'pm-design-help'}));app.use('/api/help',routers.helpCenterRouter);app.use('/api/admin/help',routers.adminHelpCenterRouter);
+const web=path.resolve(process.env.PM_HELP_WEB_DIST||'web');app.use('/help-assets',express.static(web,{immutable:true,maxAge:'1y'}));
+app.get(['/','/help','/help/*'],(_req,res)=>{res.set('Cache-Control','no-cache');res.sendFile(path.join(web,'help.html'));});
+app.use((_req,res)=>res.status(404).json({error:'Not found'}));
+const server=app.listen(Number(process.env.PM_HELP_PORT||7471),'127.0.0.1',()=>console.log('[help] listening on 127.0.0.1:'+String(process.env.PM_HELP_PORT||7471)));
+for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>server.close(()=>{db.close();process.exit(0);}));

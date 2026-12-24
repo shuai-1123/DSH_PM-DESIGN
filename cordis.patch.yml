@@ -1,0 +1,3 @@
+- insert:
+    - id: pm-design-app
+      name: '@pm-design/harness-app'

@@ -1,0 +1,20 @@
+// Synthetic live-model check only. Never reads or writes a user's project.
+import assert from 'node:assert/strict';
+import {hermesTurn} from '../../apps/server/src/hermesCloud.js';
+import {buildMobileDirectPrompt} from '../../apps/server/src/mobileCollaborationPolicy.js';
+import {buildMobilePrototypeOperationsPrompt,parseMobilePrototypeOperations} from '../../apps/server/src/mobilePrototypeOperations.js';
+import {applyPrototypeOperations,type PrototypeOperationTarget} from '../../apps/server/src/prototypeOperations.js';
+const page='<section class="screen" id="purchaseOrderManage" data-scope="采购单管理" data-pm-node-id="page"><table><thead><tr><th data-pm-node-id="header-code">采购单号</th><th data-pm-node-id="header-action">操作</th></tr></thead><tbody>'+[1,2,3].map(i=>`<tr><td data-pm-node-id="code-${i}">PO-${i}</td><td data-pm-node-id="action-${i}"><button onclick="showDetail(${i})">查看</button></td></tr>`).join('')+'</tbody></table></section>';
+const other='<section class="screen" id="other" data-scope="其它页面">保留其它页面</section>';
+const script='<script>function showDetail(id){return id}</script>';
+const html='<html><body>'+page+other+script+'</body></html>';
+const targets:PrototypeOperationTarget[]=[{ref:'surface:purchaseOrderManage',kind:'surface',id:'purchaseOrderManage',scope:'采购单管理',html:page}];
+const prompt=buildMobileDirectPrompt({message:'已确认修改采购单管理。请在采购单管理列表新增创建时间列，三个记录都显示示例创建时间。保留已有列和查看交互。\n--- canonical-surface-source:start ---\n'+page+'\n--- canonical-surface-source:end ---\n'+buildMobilePrototypeOperationsPrompt(targets),history:[],docs:{prototype:html}});
+const result=await hermesTurn([{role:'user',content:prompt}],[],AbortSignal.timeout(120000),()=>{});
+const parsed=parseMobilePrototypeOperations(result.content,42,targets);assert.ok(parsed?.ok,JSON.stringify(parsed));
+const applied=applyPrototypeOperations({currentHtml:html,envelope:parsed.envelope,expectedBaseRevision:42,targets});assert.ok(applied.ok,JSON.stringify(applied));
+assert.ok(applied.html.includes('创建时间'));assert.ok(applied.html.includes(other));assert.ok(applied.html.includes(script));
+const rows=[...applied.html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)];assert.equal(rows.length,4);
+for(const row of rows)assert.equal((row[1]!.match(/<t[hd]\b/g)||[]).length,3);
+assert.equal((applied.html.match(/onclick="showDetail\(/g)||[]).length,3);
+console.log(JSON.stringify({liveModel:true,operations:parsed.envelope.operations.length,headerAndAllRowsUpdated:true,otherPagePreserved:true,existingHandlersPreserved:true,projectWrites:0}));

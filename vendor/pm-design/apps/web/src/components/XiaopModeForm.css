@@ -1,0 +1,10 @@
+/* Keep the Skill decision inside one compact conversation card. */
+.xiaop-message.xiaop-form-message:has(>.xiaop-mode-form){box-sizing:border-box;width:100%;max-width:640px;padding:22px 24px;border:1px solid var(--line,#e3e7ee);border-radius:14px;background:var(--bg1,#fff);box-shadow:none}
+.xiaop-form-message:has(>.xiaop-mode-form)>.xiaop-form-request{margin:0 0 22px;padding:0;background:transparent;border-radius:0;color:var(--muted,#747b86);font-size:14px;line-height:1.7}
+.xiaop-form-message>.xiaop-mode-form.conversation-form{padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+.xiaop-form-message>.xiaop-mode-form.conversation-form>h2{margin:0 0 12px;font-size:16px;font-weight:600;line-height:1.5;letter-spacing:0}
+.xiaop-form-message>.xiaop-mode-form .skill-search-trigger{min-height:44px;padding:10px 14px;background:var(--bg1,#fff);border-radius:9px;font-size:14px;line-height:1.5;box-shadow:none}
+.xiaop-form-message>.xiaop-mode-form>footer{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line,#e3e7ee)}
+.xiaop-form-message>.xiaop-mode-form>footer>.btn{box-sizing:border-box;min-height:38px;min-width:72px;padding:8px 16px;border-radius:8px;font-size:13px;line-height:1.5}
+.xiaop-form-message>.xiaop-mode-form>footer>.btn-primary{min-width:120px;background:var(--accent,#426fdf)}
+@media(max-width:540px){.xiaop-message.xiaop-form-message:has(>.xiaop-mode-form){padding:18px 16px}.xiaop-form-message:has(>.xiaop-mode-form)>.xiaop-form-request{margin-bottom:18px}.xiaop-form-message>.xiaop-mode-form>footer{margin-top:18px}}

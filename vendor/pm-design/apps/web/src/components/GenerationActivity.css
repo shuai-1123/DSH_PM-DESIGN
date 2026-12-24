@@ -1,0 +1,7 @@
+.generation-activity{position:fixed;right:24px;bottom:24px;z-index:12000;width:300px;max-width:calc(100vw - 32px);pointer-events:none}
+.generation-activity-list{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow:auto;padding:6px}
+.generation-activity-card{display:flex;align-items:flex-start;gap:12px;padding:16px;background:var(--panel,#fff);color:var(--text,#202534);border:1px solid #dce5ff;border-radius:16px;box-shadow:0 8px 32px #1c3e761a;pointer-events:auto}
+.generation-activity-icon{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:11px;background:#edf3ff;color:#326cf5;font-size:20px}
+.generation-activity-copy{min-width:0;flex:1}.generation-activity-copy strong{font-size:14px}.generation-activity-copy p{margin:5px 0 0;font-size:12px;line-height:1.6;color:var(--muted,#758095)}.generation-activity-copy small{font-size:11px;color:var(--muted,#758095)}
+.generation-activity-card>button{background:transparent;border:0;color:#8792a5;font-size:21px;cursor:pointer;padding:0 3px}.generation-activity-card.is-error .generation-activity-icon{background:#fff0ed;color:#c84135}.generation-activity-card.is-success .generation-activity-icon{background:#eaf8f1;color:#218457}
+@media(max-width:600px){.generation-activity{right:10px;bottom:12px;width:260px}}

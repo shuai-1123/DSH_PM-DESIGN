@@ -1,0 +1,7 @@
+:is(.markdown-body,.typora-editor) blockquote:is(.pm-notion-callout,[data-pm-callout]){margin:16px 0;padding:16px 20px;border:1px solid #e3e6eb;border-left:4px solid #7b93b3;border-radius:8px;background:#f1f5f9;color:inherit;font-style:normal;overflow-wrap:anywhere}
+:is(.markdown-body,.typora-editor) blockquote:is(.pm-notion-callout-tip,[data-pm-callout="tip"]){background:#edf5ef;border-color:#c8dfce;border-left-color:#52966a}
+:is(.markdown-body,.typora-editor) blockquote:is(.pm-notion-callout-warning,[data-pm-callout="warning"]){background:#fff7e5;border-color:#efdfb5;border-left-color:#d1a03e}
+:is(.markdown-body,.typora-editor) blockquote:is(.pm-notion-callout-caution,[data-pm-callout="caution"]){background:#fcefeb;border-color:#efd0c6;border-left-color:#cb7057}
+:is(.markdown-body,.typora-editor) blockquote:is(.pm-notion-callout-important,[data-pm-callout="important"]){background:#f4effa;border-color:#dfd1ef;border-left-color:#9470bb}
+.typora-editor blockquote[data-pm-callout] > p:first-of-type{display:none}
+:is(.markdown-body,.typora-editor) blockquote:is(.pm-notion-callout,[data-pm-callout]) > :last-child{margin-bottom:0}

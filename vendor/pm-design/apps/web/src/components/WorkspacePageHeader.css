@@ -1,0 +1,38 @@
+.workspace-page-header {
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  flex-shrink:0;align-self:center;width:min(1504px,100%);box-sizing:border-box;
+  padding:30px 32px 24px;
+}
+.workspace-page-header.is-contained{width:100%;padding:0;margin-bottom:24px}
+.workspace-page-header-copy{min-width:0}
+.workspace-page-header-eyebrow{display:block;color:var(--accent,#2f6fed);font-size:10px;font-weight:500;letter-spacing:.16em;line-height:1.5}
+.workspace-page-header-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin-top:3px}
+.workspace-page-header-title h1{margin:0;color:var(--ink,#181b20);font-size:25px;font-weight:700;line-height:1.4;letter-spacing:-.025em}
+.workspace-page-header-meta{color:var(--muted,#747981);font-size:12px;font-weight:400}
+.workspace-page-header-actions{display:flex;align-items:center;gap:12px;min-width:0}
+.workspace-page-header-search{display:flex;align-items:center;gap:8px;width:min(420px,40vw);box-sizing:border-box;padding:10px 14px;border:1px solid var(--line,#e0e4ea);border-radius:10px;background:var(--bg1,#fff);color:var(--muted,#9299a4)}
+.workspace-page-header-search input{width:100%;min-width:0;padding:0;border:0;outline:none;background:transparent;color:var(--ink,#181b20);font:inherit;font-size:14px}
+.workspace-page-header-search:focus-within{border-color:var(--accent,#2f6fed);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#2f6fed) 14%,transparent)}
+.workspace-feature-page{background:#f7f8fa}
+.workspace-feature-page>.workspace-page-header{width:100%}
+.workspace-feature-page>.od-content{padding:0 32px 28px}
+.workspace-feature-page>.od-content>.settings-page,
+.workspace-feature-page>.od-content>.kb-manage-page,
+.workspace-feature-page>.od-content>.agent-settings-page{max-width:none;margin-inline:0}
+.od-main.od-doclib-page{padding:30px 32px 24px;gap:0;background:#f7f8fa}
+.od-proj-page>.od-proj-body{width:min(1504px,100%);padding:0 32px 48px}
+@media(max-width:900px){
+  .workspace-page-header{padding:24px 15px 20px;align-items:flex-start;flex-wrap:wrap;gap:16px}
+  .workspace-page-header.is-contained{padding:0}
+  .workspace-page-header-actions,.workspace-page-header-search{width:100%}
+  .workspace-feature-page>.od-content{padding:0 15px 24px}
+  .od-main.od-doclib-page{padding:24px 15px}
+  .od-proj-page>.od-proj-body{padding:0 15px 32px}
+}
+
+.workspace-page-header-subtitle{margin:7px 0 0;color:var(--muted,#747981);font-size:13px;font-weight:400;line-height:1.7;max-width:760px}.workspace-page-header-actions{flex-wrap:wrap;justify-content:flex-end}.workspace-page-header-copy{flex:1}
+/* Keep drawing creation tools available without squeezing the page description. */
+.drawing-page>.workspace-page-header{flex-wrap:wrap}
+.drawing-page>.workspace-page-header>.workspace-page-header-copy{flex:1 1 280px}
+.drawing-page>.workspace-page-header>.workspace-page-header-actions{flex:1 1 560px}
+@media(max-width:900px){.drawing-page>.workspace-page-header>.workspace-page-header-actions{flex-basis:100%}}

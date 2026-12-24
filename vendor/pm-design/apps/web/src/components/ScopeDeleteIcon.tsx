@@ -1,0 +1,3 @@
+export function ScopeDeleteIcon({busy=false}:{busy?:boolean}){
+ return busy?<svg className="scope-delete-spinner" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" opacity=".25"/><path d="M12 4a8 8 0 0 1 8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>:<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>;
+}

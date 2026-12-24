@@ -1,0 +1,12 @@
+Axhub Make — lintendo and contributors
+Source: https://github.com/lintendo/Axhub-Make
+Adapted from src/index/app/index-page/previewActions.helpers.ts
+Only SVG-to-AXVG clipboard serialization is reused.
+PM Design supplies its own HTML iframe adapter. The external Axhub Runtime is not bundled.
+
+Editable converter: vendor/axhub-export-core/dist/html-to-axure-CZX7BFJ7.mjs and chunk-C4HSV5O2.mjs from Axhub Make, copied unchanged under editable/. browser.js is the bundled browser build including @zumer/snapdom (MIT). Rebuild with node apps/web/scripts/build-axure-editable.mjs.
+PM Design modifications to editable/html-to-axure-CZX7BFJ7.mjs: bounded optional rasterization with a per-export budget, cleanup of temporary elements on timeout, progress and fidelity-warning callbacks. browser.js rebuilt from this modified source.
+Additional PM Design changes: optional plainWidgets output without artboard wrappers, input/textarea value and placeholder extraction, selected option text extraction, exclusion of option nodes. SVG-local clipping remains to preserve icon geometry.
+Additional text-layout fix: preserve CSS ellipsis in exported text and avoid expanding clipped filenames over adjacent icons.
+PM Design text-layout.mjs adds font/line-height headroom, centers single-line control labels in their control bounds, and exports explicit zero text padding. Text layout regression tests are in text-layout.test.mjs.
+PM Design alignment fix: single-line buttons and tabs use control-centered text bounds and explicit vertical middle alignment; paragraph horizontal alignment remains independent.

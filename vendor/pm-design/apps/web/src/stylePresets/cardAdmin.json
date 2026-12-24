@@ -1,0 +1,565 @@
+{
+  "tokens": {
+    "base": {
+      "platform": "web",
+      "primary": "#2563eb",
+      "success": "#16a34a",
+      "danger": "#dc2626",
+      "pageBg": "#f4f6fb",
+      "contentBg": "#ffffff",
+      "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "radius": "10",
+      "shadow": "light"
+    },
+    "layout": {
+      "structure": "左侧深色导航，右侧白色顶部栏与浅灰蓝内容区；顶部栏高68px。页面标题、说明及主操作位于内容区。仅整页使用此框架，组件预览不生成导航壳。",
+      "spacing": "内容区 padding:26px 28px 40px；区块间距16px。",
+      "fontSize": "页面标题24px/700，面板标题16px/700，统计值26px/700（仅业务需要时），正文14px/400，辅助13px/400，表头与徽章12px/600。",
+      "lineHeight": "标题和数值1.2，正文及辅助文字1.5。",
+      "textColor": "#1f2937",
+      "mutedColor": "#6b7280"
+    },
+    "sidebar": {
+      "icons": "semantic",
+      "bg": "#111827",
+      "text": "#9ca3af",
+      "active": "#2563eb",
+      "width": "236"
+    },
+    "page": {
+      "padding": "28",
+      "titleSize": "24",
+      "breadcrumb": "顶部栏显示本轮业务面包屑，不使用示例业务名称"
+    },
+    "pageTabs": {
+      "visible": "false",
+      "variant": "card",
+      "labels": "本轮实际业务页面",
+      "barBg": "#ffffff",
+      "bg": "#ffffff",
+      "text": "#6b7280",
+      "activeBg": "#eff6ff",
+      "activeText": "#2563eb",
+      "border": "#e5e7eb",
+      "indicator": "#2563eb",
+      "radius": "8",
+      "height": "32",
+      "closable": "false"
+    },
+    "topbar": {
+      "bg": "#ffffff",
+      "text": "#1f2937",
+      "border": "#e5e7eb"
+    },
+    "button": {
+      "primaryBg": "#2563eb",
+      "primaryText": "#ffffff",
+      "secondaryBorder": "#e5e7eb",
+      "secondaryText": "#1f2937",
+      "dangerBg": "#dc2626",
+      "height": "38",
+      "radius": "10"
+    },
+    "form": {
+      "border": "#e5e7eb",
+      "focus": "#2563eb",
+      "placeholder": "#6b7280",
+      "height": "38",
+      "radius": "9",
+      "selectArrowInset": "14",
+      "selectArrowSize": "12",
+      "selectTextGap": "8"
+    },
+    "table": {
+      "headerBg": "#f9fafb",
+      "headerText": "#6b7280",
+      "rowBorder": "#e5e7eb",
+      "link": "#2563eb"
+    },
+    "card": {
+      "bg": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "14",
+      "padding": "20"
+    },
+    "modal": {
+      "maskOpacity": "0.45",
+      "radius": "14",
+      "titleWeight": "700"
+    },
+    "tabs": {
+      "default": "#6b7280",
+      "active": "#2563eb",
+      "underline": "#2563eb"
+    },
+    "pagination": {
+      "align": "right",
+      "activeBg": "#2563eb",
+      "activeText": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "8",
+      "size": "32",
+      "rules": "总数、页码和上一页下一页按业务需要提供；数量和页码必须与数据一致"
+    },
+    "component.list.spec": {
+      "rule0": "白色面板圆角14px；表头12px/600，单元格 padding:14px 20px，表头#f9fafb，行hover #fbfcff。宽表仅在表格容器内滚动，950px是宽表参考最小宽度，简单列表不强制950px。",
+      "rule1": "分页当前项蓝底白字，32px方形、圆角8px；选择列和批量操作仅按本轮业务提供。",
+      "rule2": "空、加载、失败状态保持表头和布局稳定，失败可重试，数据量与当前页一致。",
+      "notes": "仅定义视觉，不新增示例业务、字段或页面。",
+      "selection": "false",
+      "index": "false",
+      "pagination": "true",
+      "actions": "true",
+      "columns": "按本轮业务确认的字段顺序，不预设订单或OMS列",
+      "rowHeight": "50"
+    },
+    "component.list.base": {
+      "platform": "web",
+      "primary": "#2563eb",
+      "success": "#16a34a",
+      "danger": "#dc2626",
+      "pageBg": "#f4f6fb",
+      "contentBg": "#ffffff",
+      "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "radius": "10",
+      "shadow": "light"
+    },
+    "component.list.layout": {
+      "structure": "白色面板圆角14px；表头12px/600，单元格 padding:14px 20px，表头#f9fafb，行hover #fbfcff。宽表仅在表格容器内滚动，950px是宽表参考最小宽度，简单列表不强制950px。",
+      "spacing": "使用当前组件明确的padding与间距，不继承其他主题的截图间距。",
+      "fontSize": "正文14px；辅助与按钮13px；表头12px/600；标题16px/700。",
+      "lineHeight": "正文1.5；控件高38px。",
+      "textColor": "#1f2937",
+      "mutedColor": "#6b7280"
+    },
+    "component.list.button": {
+      "primaryBg": "#2563eb",
+      "primaryText": "#ffffff",
+      "secondaryBorder": "#e5e7eb",
+      "secondaryText": "#1f2937",
+      "dangerBg": "#dc2626",
+      "height": "38",
+      "radius": "10"
+    },
+    "component.list.form": {
+      "border": "#e5e7eb",
+      "focus": "#2563eb",
+      "placeholder": "#6b7280",
+      "height": "38",
+      "radius": "9",
+      "selectArrowInset": "14",
+      "selectArrowSize": "12",
+      "selectTextGap": "8"
+    },
+    "component.list.table": {
+      "headerBg": "#f9fafb",
+      "headerText": "#6b7280",
+      "rowBorder": "#e5e7eb",
+      "link": "#2563eb"
+    },
+    "component.list.tabs": {
+      "default": "#6b7280",
+      "active": "#2563eb",
+      "underline": "#2563eb"
+    },
+    "component.list.pagination": {
+      "align": "right",
+      "activeBg": "#2563eb",
+      "activeText": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "8",
+      "size": "32",
+      "rules": "总数、页码和上一页下一页按业务需要提供；数量和页码必须与数据一致"
+    },
+    "component.list.modal": {
+      "maskOpacity": "0.45",
+      "radius": "14",
+      "titleWeight": "700"
+    },
+    "component.list.card": {
+      "bg": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "14",
+      "padding": "20"
+    },
+    "component.detail.spec": {
+      "rule0": "白色圆角面板内按业务分组，宽屏两列或按内容适配，窄屏单列；字段和值完整可读。",
+      "rule1": "业务标签页选中使用浅蓝底蓝字；独立页面才复用主框架，抽屉详情不生成页面Tab。",
+      "rule2": "操作区按业务需要设置；查看模式不凭空增加编辑功能。",
+      "notes": "仅定义视觉，不新增示例业务、字段或页面。"
+    },
+    "component.detail.base": {
+      "platform": "web",
+      "primary": "#2563eb",
+      "success": "#16a34a",
+      "danger": "#dc2626",
+      "pageBg": "#f4f6fb",
+      "contentBg": "#ffffff",
+      "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "radius": "10",
+      "shadow": "light"
+    },
+    "component.detail.layout": {
+      "structure": "白色圆角面板内按业务分组，宽屏两列或按内容适配，窄屏单列；字段和值完整可读。",
+      "spacing": "使用当前组件明确的padding与间距，不继承其他主题的截图间距。",
+      "fontSize": "正文14px；辅助与按钮13px；表头12px/600；标题16px/700。",
+      "lineHeight": "正文1.5；控件高38px。",
+      "textColor": "#1f2937",
+      "mutedColor": "#6b7280"
+    },
+    "component.detail.button": {
+      "primaryBg": "#2563eb",
+      "primaryText": "#ffffff",
+      "secondaryBorder": "#e5e7eb",
+      "secondaryText": "#1f2937",
+      "dangerBg": "#dc2626",
+      "height": "38",
+      "radius": "10"
+    },
+    "component.detail.form": {
+      "border": "#e5e7eb",
+      "focus": "#2563eb",
+      "placeholder": "#6b7280",
+      "height": "38",
+      "radius": "9",
+      "selectArrowInset": "14",
+      "selectArrowSize": "12",
+      "selectTextGap": "8"
+    },
+    "component.detail.table": {
+      "headerBg": "#f9fafb",
+      "headerText": "#6b7280",
+      "rowBorder": "#e5e7eb",
+      "link": "#2563eb"
+    },
+    "component.detail.tabs": {
+      "default": "#6b7280",
+      "active": "#2563eb",
+      "underline": "#2563eb"
+    },
+    "component.detail.pagination": {
+      "align": "right",
+      "activeBg": "#2563eb",
+      "activeText": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "8",
+      "size": "32",
+      "rules": "总数、页码和上一页下一页按业务需要提供；数量和页码必须与数据一致"
+    },
+    "component.detail.modal": {
+      "maskOpacity": "0.45",
+      "radius": "14",
+      "titleWeight": "700"
+    },
+    "component.detail.card": {
+      "bg": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "14",
+      "padding": "20"
+    },
+    "component.notice.spec": {
+      "rule0": "居中提示面板，宽度min(420px,calc(100vw - 32px))，圆角14px，遮罩rgba(15,23,42,.45)。",
+      "rule1": "提示标题16px/700，说明13px；图标和文字按语义表达，不只用颜色。",
+      "rule2": "取消为白底边框按钮，确认按业务语义选择主按钮或危险按钮；处理失败可重试。",
+      "notes": "仅定义视觉，不新增示例业务、字段或页面。"
+    },
+    "component.notice.base": {
+      "platform": "web",
+      "primary": "#2563eb",
+      "success": "#16a34a",
+      "danger": "#dc2626",
+      "pageBg": "#f4f6fb",
+      "contentBg": "#ffffff",
+      "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "radius": "10",
+      "shadow": "light"
+    },
+    "component.notice.layout": {
+      "structure": "居中提示面板，宽度min(420px,calc(100vw - 32px))，圆角14px，遮罩rgba(15,23,42,.45)。",
+      "spacing": "使用当前组件明确的padding与间距，不继承其他主题的截图间距。",
+      "fontSize": "正文14px；辅助与按钮13px；表头12px/600；标题16px/700。",
+      "lineHeight": "正文1.5；控件高38px。",
+      "textColor": "#1f2937",
+      "mutedColor": "#6b7280"
+    },
+    "component.notice.button": {
+      "primaryBg": "#2563eb",
+      "primaryText": "#ffffff",
+      "secondaryBorder": "#e5e7eb",
+      "secondaryText": "#1f2937",
+      "dangerBg": "#dc2626",
+      "height": "38",
+      "radius": "10"
+    },
+    "component.notice.form": {
+      "border": "#e5e7eb",
+      "focus": "#2563eb",
+      "placeholder": "#6b7280",
+      "height": "38",
+      "radius": "9",
+      "selectArrowInset": "14",
+      "selectArrowSize": "12",
+      "selectTextGap": "8"
+    },
+    "component.notice.table": {
+      "headerBg": "#f9fafb",
+      "headerText": "#6b7280",
+      "rowBorder": "#e5e7eb",
+      "link": "#2563eb"
+    },
+    "component.notice.tabs": {
+      "default": "#6b7280",
+      "active": "#2563eb",
+      "underline": "#2563eb"
+    },
+    "component.notice.pagination": {
+      "align": "right",
+      "activeBg": "#2563eb",
+      "activeText": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "8",
+      "size": "32",
+      "rules": "总数、页码和上一页下一页按业务需要提供；数量和页码必须与数据一致"
+    },
+    "component.notice.modal": {
+      "maskOpacity": "0.45",
+      "radius": "14",
+      "titleWeight": "700"
+    },
+    "component.notice.card": {
+      "bg": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "14",
+      "padding": "20"
+    },
+    "component.formDialog.spec": {
+      "rule0": "表单弹窗宽min(640px,calc(100vw - 32px))，宽屏两列、窄屏一列；抽屉宽min(460px,100vw)，字段单列。",
+      "rule1": "字段必填和校验按业务确定；错误贴近字段，聚焦边框主色并显示3px半透明焦点环。",
+      "rule2": "头部、可滚动正文、底部操作纵向排列；未保存关闭需确认，提交失败保留输入。",
+      "notes": "仅定义视觉，不新增示例业务、字段或页面。"
+    },
+    "component.formDialog.base": {
+      "platform": "web",
+      "primary": "#2563eb",
+      "success": "#16a34a",
+      "danger": "#dc2626",
+      "pageBg": "#f4f6fb",
+      "contentBg": "#ffffff",
+      "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "radius": "10",
+      "shadow": "light"
+    },
+    "component.formDialog.layout": {
+      "structure": "表单弹窗宽min(640px,calc(100vw - 32px))，宽屏两列、窄屏一列；抽屉宽min(460px,100vw)，字段单列。",
+      "spacing": "使用当前组件明确的padding与间距，不继承其他主题的截图间距。",
+      "fontSize": "正文14px；辅助与按钮13px；表头12px/600；标题16px/700。",
+      "lineHeight": "正文1.5；控件高38px。",
+      "textColor": "#1f2937",
+      "mutedColor": "#6b7280"
+    },
+    "component.formDialog.button": {
+      "primaryBg": "#2563eb",
+      "primaryText": "#ffffff",
+      "secondaryBorder": "#e5e7eb",
+      "secondaryText": "#1f2937",
+      "dangerBg": "#dc2626",
+      "height": "38",
+      "radius": "10"
+    },
+    "component.formDialog.form": {
+      "border": "#e5e7eb",
+      "focus": "#2563eb",
+      "placeholder": "#6b7280",
+      "height": "38",
+      "radius": "9",
+      "selectArrowInset": "14",
+      "selectArrowSize": "12",
+      "selectTextGap": "8"
+    },
+    "component.formDialog.table": {
+      "headerBg": "#f9fafb",
+      "headerText": "#6b7280",
+      "rowBorder": "#e5e7eb",
+      "link": "#2563eb"
+    },
+    "component.formDialog.tabs": {
+      "default": "#6b7280",
+      "active": "#2563eb",
+      "underline": "#2563eb"
+    },
+    "component.formDialog.pagination": {
+      "align": "right",
+      "activeBg": "#2563eb",
+      "activeText": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "8",
+      "size": "32",
+      "rules": "总数、页码和上一页下一页按业务需要提供；数量和页码必须与数据一致"
+    },
+    "component.formDialog.modal": {
+      "maskOpacity": "0.45",
+      "radius": "14",
+      "titleWeight": "700"
+    },
+    "component.formDialog.card": {
+      "bg": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "14",
+      "padding": "20"
+    },
+    "component.query.spec": {
+      "rule0": "白色面板内按可用空间排列，筛选控件38px高、圆角9px；780px及以下控件占满可用宽度，日期区间保持可理解。",
+      "rule1": "仅条件较多时提供展开收起，不隐藏唯一查询入口；搜索图标16px且给文字预留34px左内边距。",
+      "rule2": "查询为蓝底白字，重置为白底边框按钮，紧随条件自然换行；不是红色危险按钮。",
+      "notes": "仅定义视觉，不新增示例业务、字段或页面。"
+    },
+    "component.query.base": {
+      "platform": "web",
+      "primary": "#2563eb",
+      "success": "#16a34a",
+      "danger": "#dc2626",
+      "pageBg": "#f4f6fb",
+      "contentBg": "#ffffff",
+      "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "radius": "10",
+      "shadow": "light"
+    },
+    "component.query.layout": {
+      "structure": "白色面板内按可用空间排列，筛选控件38px高、圆角9px；780px及以下控件占满可用宽度，日期区间保持可理解。",
+      "spacing": "使用当前组件明确的padding与间距，不继承其他主题的截图间距。",
+      "fontSize": "正文14px；辅助与按钮13px；表头12px/600；标题16px/700。",
+      "lineHeight": "正文1.5；控件高38px。",
+      "textColor": "#1f2937",
+      "mutedColor": "#6b7280"
+    },
+    "component.query.button": {
+      "primaryBg": "#2563eb",
+      "primaryText": "#ffffff",
+      "secondaryBorder": "#e5e7eb",
+      "secondaryText": "#1f2937",
+      "dangerBg": "#dc2626",
+      "height": "38",
+      "radius": "10"
+    },
+    "component.query.form": {
+      "border": "#e5e7eb",
+      "focus": "#2563eb",
+      "placeholder": "#6b7280",
+      "height": "38",
+      "radius": "9",
+      "selectArrowInset": "14",
+      "selectArrowSize": "12",
+      "selectTextGap": "8"
+    },
+    "component.query.table": {
+      "headerBg": "#f9fafb",
+      "headerText": "#6b7280",
+      "rowBorder": "#e5e7eb",
+      "link": "#2563eb"
+    },
+    "component.query.tabs": {
+      "default": "#6b7280",
+      "active": "#2563eb",
+      "underline": "#2563eb"
+    },
+    "component.query.pagination": {
+      "align": "right",
+      "activeBg": "#2563eb",
+      "activeText": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "8",
+      "size": "32",
+      "rules": "总数、页码和上一页下一页按业务需要提供；数量和页码必须与数据一致"
+    },
+    "component.query.modal": {
+      "maskOpacity": "0.45",
+      "radius": "14",
+      "titleWeight": "700"
+    },
+    "component.query.card": {
+      "bg": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "14",
+      "padding": "20"
+    },
+    "component.action.spec": {
+      "rule0": "按钮38px高、圆角10px，padding:9px 14px，文字13px，图标16px、间距7px。",
+      "rule1": "主按钮蓝底白字；次按钮白底边框；危险操作白底红字；行内操作透明底蓝字。",
+      "rule2": "主按钮hover #1d4ed8；禁用opacity:.45并阻止点击、无hover；加载防止重复提交。",
+      "notes": "仅定义视觉，不新增示例业务、字段或页面。"
+    },
+    "component.action.base": {
+      "platform": "web",
+      "primary": "#2563eb",
+      "success": "#16a34a",
+      "danger": "#dc2626",
+      "pageBg": "#f4f6fb",
+      "contentBg": "#ffffff",
+      "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "radius": "10",
+      "shadow": "light"
+    },
+    "component.action.layout": {
+      "structure": "按钮38px高、圆角10px，padding:9px 14px，文字13px，图标16px、间距7px。",
+      "spacing": "使用当前组件明确的padding与间距，不继承其他主题的截图间距。",
+      "fontSize": "正文14px；辅助与按钮13px；表头12px/600；标题16px/700。",
+      "lineHeight": "正文1.5；控件高38px。",
+      "textColor": "#1f2937",
+      "mutedColor": "#6b7280"
+    },
+    "component.action.button": {
+      "primaryBg": "#2563eb",
+      "primaryText": "#ffffff",
+      "secondaryBorder": "#e5e7eb",
+      "secondaryText": "#1f2937",
+      "dangerBg": "#dc2626",
+      "height": "38",
+      "radius": "10"
+    },
+    "component.action.form": {
+      "border": "#e5e7eb",
+      "focus": "#2563eb",
+      "placeholder": "#6b7280",
+      "height": "38",
+      "radius": "9",
+      "selectArrowInset": "14",
+      "selectArrowSize": "12",
+      "selectTextGap": "8"
+    },
+    "component.action.table": {
+      "headerBg": "#f9fafb",
+      "headerText": "#6b7280",
+      "rowBorder": "#e5e7eb",
+      "link": "#2563eb"
+    },
+    "component.action.tabs": {
+      "default": "#6b7280",
+      "active": "#2563eb",
+      "underline": "#2563eb"
+    },
+    "component.action.pagination": {
+      "align": "right",
+      "activeBg": "#2563eb",
+      "activeText": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "8",
+      "size": "32",
+      "rules": "总数、页码和上一页下一页按业务需要提供；数量和页码必须与数据一致"
+    },
+    "component.action.modal": {
+      "maskOpacity": "0.45",
+      "radius": "14",
+      "titleWeight": "700"
+    },
+    "component.action.card": {
+      "bg": "#ffffff",
+      "border": "#e5e7eb",
+      "radius": "14",
+      "padding": "20"
+    }
+  },
+  "summary": "深色导航、蓝色主色、白色圆角面板与轻阴影；基于 spec.md 的后台管理风格",
+  "suitedFor": "Web 管理后台、列表与表单工作台",
+  "sourceTemplateId": "spec-card-admin-v1",
+  "extraCode": "本风格来自 spec.md 的后台视觉方案，名称为「清爽卡片后台」。只在用户选择本 Skill 时应用，不替换现有默认主题。此版本定义 Web；若任务包含移动端，移动页面按独立移动端规范，不能把桌面侧栏缩小塞进手机。\n布局：侧栏宽236px、背景#111827、铺满视口，顶部栏高68px、sticky；内容 padding:26px 28px 40px。页面主标题24px/700、说明13px。页面Tab默认隐藏；业务筛选标签页不等于页面Tab。\nCSS变量：基础色 --bg:#f4f6fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb; --sidebar:#111827; --sidebar-muted:#9ca3af; --primary:#2563eb; --primary-dark:#1d4ed8; --primary-light:#eff6ff。成功#16a34a/浅底#dcfce7，警告#d97706/#fef3c7，信息#0284c7/#e0f2fe，危险#dc2626/#fee2e2，中性#6b7280/#f3f4f6。为这些值声明CSS变量，组件引用变量。\n排版与刻度：标题24/700/1.2、面板标题16/700/1.5、统计数值26/700/1.2、正文14/400/1.5、辅助13/400/1.5、标签12/600/1.5。常用间距4/8/12/16/20/24/28/40px，6/10/14/18/22/26px仅作已规定组件的例外。圆角8px用于业务标签与分页、10px按钮、9px控件、14px面板、999px徽章与头像；组件自己的值优先。\n面板阴影：0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)；只用于面板与抽屉，不给每个控件加阴影。状态徽章在业务需要时使用浅底、语义文字和6px圆点，高约24px；趋势颜色按业务语义确定。\n响应式：1100px及以下，已有统计卡片可降为2列；780px及以下，侧栏折叠并提供展开入口，内容padding:16px，筛选控件适应宽度；480px及以下已有统计卡片单列。卡片数量、导航菜单、头像列都由需求决定，不默认新增四张卡片。宽表局部滚动，表格单元格padding:14px 20px，金额可使用tabular-nums。\n图标：若使用，采用内联SVG，fill=none、stroke=currentColor、stroke-width=2；导航18px、按钮16px、已有统计图标22px，颜色继承父级，禁止用复选框伪装菜单图标。统计图标容器46×46px、圆角13px，仅在业务需要统计卡时使用。\n选中态分开定义：业务标签页浅蓝底蓝字，分页当前项蓝底白字；侧栏当前菜单蓝底白字。输入聚焦主色边框与3px半透明焦点环；禁用态无hover反馈。抽屉宽min(460px,100vw)、遮罩rgba(15,23,42,.45)，未保存输入关闭前确认。\n数据格式按业务币种、时区和脱敏需求确定；不强制订单编号前缀、人民币、客户头像或订单列。需要Toast时可用底部居中深底白字、默认约2.2s；错误和关键结果不能只依赖短暂Toast。按本轮要求采用宿主交付格式，原型资源自包含，脚本先做语法校验。"
+}

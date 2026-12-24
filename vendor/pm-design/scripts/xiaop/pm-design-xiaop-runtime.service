@@ -1,0 +1,20 @@
+[Unit]
+Description=PM Design isolated stateless Hermes inference
+After=network-online.target
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/pm-design-xiaop-runtime/workspace
+EnvironmentFile=/home/ubuntu/pm-design-xiaop-runtime/runtime.env
+ExecStart=/home/ubuntu/.hermes/hermes-agent/venv/bin/hermes gateway run
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=210
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/pm-design-xiaop-runtime
+ReadOnlyPaths=/home/ubuntu/pm-design-xiaop-runtime/skills /home/ubuntu/pm-design-xiaop-runtime/memories /home/ubuntu/pm-design-xiaop-runtime/.learnings
+InaccessiblePaths=-/home/ubuntu/.ssh -/home/ubuntu/.hermes/memories -/home/ubuntu/.hermes/sessions -/home/ubuntu/.hermes/.learnings
+[Install]
+WantedBy=multi-user.target

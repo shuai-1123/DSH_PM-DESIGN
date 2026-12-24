@@ -1,0 +1,13 @@
+.admin-knowledge-header-actions{display:flex;align-items:center;gap:10px}
+.admin-knowledge-notion-import{display:flex;height:38px;align-items:center;padding:0 14px;border:1px solid #d6dbe3;border-radius:8px;background:#fff;font-size:12px;cursor:pointer}
+.admin-knowledge-notion-import input{display:none}
+.knowledge-article-body details{margin:18px 0;padding:14px 18px;border:1px solid #e1e5ea;border-radius:10px;background:#fafbfc}
+.knowledge-article-body summary{cursor:pointer;font-weight:650}
+.knowledge-article-body mark{padding:1px 3px;border-radius:3px;background:#fff1a8}
+.knowledge-article-body kbd{padding:2px 6px;border:1px solid #d6dae1;border-bottom-width:2px;border-radius:5px;background:#f7f8fa;font-size:.85em}
+.knowledge-article-body h2,.knowledge-article-body h3{scroll-margin-top:24px}
+.knowledge-article-toc{max-height:calc(100dvh - 80px);overflow-y:auto;align-content:start;grid-auto-rows:max-content;box-sizing:border-box}
+.knowledge-article-toc button{display:block;width:100%;padding:7px 9px;border:0;border-left:2px solid transparent;border-radius:0 7px 7px 0;background:transparent;color:#626a76;text-align:left;font:inherit;line-height:1.45;cursor:pointer;transition:.15s}
+.knowledge-article-toc button:hover{background:#f3f6fb;color:var(--accent,#2f6fed)}
+.knowledge-article-toc button[data-heading-level="3"]{padding-left:25px}
+.knowledge-article-toc button.is-active{border-left-color:var(--accent,#2f6fed);background:#edf3ff;color:var(--accent,#2f6fed);font-weight:650}

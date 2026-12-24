@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
+if(!fs.existsSync(path.join(root,'runtime/platform.json')))throw new Error('Run npm run build first');
+const output=path.join(root,'release');fs.mkdirSync(output,{recursive:true});
+const platform=JSON.parse(fs.readFileSync(path.join(root,'runtime/platform.json'),'utf8'));
+const filename=`pm-design-harness-${pkg.version}-${platform.platform}-${platform.arch}.tgz`;
+const result=spawnSync('tar',['-czf',path.join(output,filename),'package.json',...pkg.files],{cwd:root,stdio:'inherit'});
+if(result.status!==0)throw new Error('Packaging failed');
+console.log(path.join(output,filename));

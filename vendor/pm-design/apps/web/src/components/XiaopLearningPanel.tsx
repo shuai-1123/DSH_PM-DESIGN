@@ -1,0 +1,11 @@
+import {XiaopActionIcon} from './XiaopActionIcon';
+import {useEffect,useState} from 'react';
+import {api} from '../api';
+type Record={id:string;source:string;rule:string;status:string;created:number};
+export function XiaopLearningPanel(){
+ const [open,setOpen]=useState(false),[records,setRecords]=useState<Record[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(false);
+ const load=async()=>{setLoading(true);try{const result=await api<{records:Record[]}>('/api/xiaop/learning');setRecords(result.records);setError('');}catch(e){setError((e as Error).message);}finally{setLoading(false);}};
+ useEffect(()=>{if(open)void load();},[open]);
+ async function change(record:Record,status?:string){setLoading(true);try{await api('/api/xiaop/learning/'+record.id,{method:status?'PATCH':'DELETE',...(status?{body:JSON.stringify({status})}:{})});await load();}catch(e){setError((e as Error).message);setLoading(false);}}
+ return <><button className="btn xiaop-icon-button" title="学习记录" aria-label="学习记录" onClick={()=>setOpen(true)}><XiaopActionIcon name="learning"/></button>{open?<div className="xiaop-save-overlay"><section className="xiaop-save-dialog xiaop-learning-dialog" role="dialog" aria-modal="true" aria-labelledby="xiaop-learning-title"><header><h2 id="xiaop-learning-title">我的学习记录</h2><button className="btn" onClick={()=>setOpen(false)}>关闭</button></header><p>“记住、以后、默认”等明确偏好自动生效，普通纠错待确认。只用于你的对话，不会分享给其他用户，也不修改模型或公共 Skill。每次最多参考最近 20 条生效规则。</p><p>记录独立保留，删除聊天不会删除这里的偏好，可随时停用或删除。</p>{error?<p role="alert">{error}</p>:null}{loading?<p role="status">正在更新…</p>:null}<div className="xiaop-learning-list">{records.length?records.map(record=><article key={record.id}><strong>{record.status==='active'?'已生效':record.status==='pending'?'待确认':'已停用'}</strong><time>{new Date(record.created).toLocaleString()}</time><p>{record.rule}</p><details><summary>原始反馈</summary><p>{record.source}</p></details><footer><button className="btn" disabled={loading} onClick={()=>void change(record,record.status==='active'?'disabled':'active')}>{record.status==='active'?'停用':'启用'}</button><button className="btn" disabled={loading} onClick={()=>void change(record)}>删除</button></footer></article>):<p>还没有学习记录。你可以在对话中说：“记住，以后 PRD 的字段说明都用表格。”</p>}</div></section></div>:null}</>;
+}

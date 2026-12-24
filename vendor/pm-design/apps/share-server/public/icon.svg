@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="PM Design">
+  <rect width="1024" height="1024" fill="#000"/>
+  <!-- swoosh -->
+  <path
+    fill="#fff"
+    d="M210 310c120-95 280-130 420-95 95 24 175 70 250 130-55-18-115-28-178-28-168 0-320 68-422 168-18-55-40-115-70-175z"
+  />
+  <!-- PM italic -->
+  <text
+    x="512"
+    y="640"
+    text-anchor="middle"
+    font-family="Arial Black, Helvetica Neue, Arial, sans-serif"
+    font-size="420"
+    font-weight="900"
+    font-style="italic"
+    fill="#fff"
+    letter-spacing="-28"
+  >PM</text>
+</svg>

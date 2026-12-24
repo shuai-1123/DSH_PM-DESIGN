@@ -1,0 +1,23 @@
+[Unit]
+Description=PM Design public keyword search
+After=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/pm-design-xiaop-search
+ExecStart=/home/ubuntu/pm-design-xiaop-search/venv/bin/python search-service.py
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+InaccessiblePaths=-/home/ubuntu/.ssh -/home/ubuntu/.hermes -/home/ubuntu/pm-design-xiaop-gateway/data -/home/ubuntu/pm-design-xiaop-runtime
+MemoryMax=512M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

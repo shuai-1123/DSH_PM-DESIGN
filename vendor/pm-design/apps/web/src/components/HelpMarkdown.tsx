@@ -1,0 +1,3 @@
+import ReactMarkdown from 'react-markdown';import remarkGfm from 'remark-gfm';import rehypeRaw from 'rehype-raw';import rehypeSanitize from 'rehype-sanitize';import {remarkLineBreaks} from '../remarkLineBreaks';
+const remark=[remarkGfm,remarkLineBreaks],rehype=[rehypeRaw,rehypeSanitize];
+export function HelpMarkdown({children}:{children:string}){return <div className="markdown-body"><ReactMarkdown remarkPlugins={remark} rehypePlugins={rehype} components={{a:({href,children})=><a href={href} target={href?.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{children}</a>}}>{children}</ReactMarkdown></div>;}

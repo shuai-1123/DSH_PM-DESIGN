@@ -1,0 +1,66 @@
+/* Homepage enhancement is limited to the composer and continue action. */
+.od-home.home-refresh .od-composer{padding:20px 22px 14px;border:1px solid #dce4f0;background:#fff;border-radius:14px;box-shadow:0 6px 22px -12px #26416b2b;min-height:0;margin-bottom:0}
+.home-refresh .od-composer:focus-within{border-color:#91b2f8;box-shadow:0 0 0 3px #3169ed0a}
+.home-refresh .od-composer textarea{font-size:15px;line-height:1.8;min-height:112px;padding:0;background:transparent;color:#263951;resize:vertical}
+.home-refresh .od-composer textarea::placeholder{color:#8a97ab}
+.home-refresh .od-composer-bar{gap:12px;flex-wrap:wrap;border-top:1px solid #f0f3f8;padding-top:12px}
+.home-refresh .od-composer-left{gap:4px;flex-wrap:wrap}
+.home-refresh .od-chip-btn{font-size:12px;color:#63748d;background:transparent;border:0;padding:7px 9px;border-radius:6px;min-height:34px}
+.home-refresh .od-chip-btn:hover{background:#f0f5ff;color:#2d62d8}
+.home-refresh .od-composer-right{margin-left:auto;gap:6px;flex-wrap:wrap}
+.home-refresh .od-agent-btn{font-size:12px;min-height:34px}
+.home-refresh .landing-send.landing-send--icon{width:auto;min-width:108px;height:38px;border-radius:8px;gap:8px;padding:0 13px;background:#3169ed;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:550}
+.home-refresh .landing-send:disabled{opacity:.45}
+.home-refresh .landing-send svg{width:13px;height:13px}
+.home-refresh-composer-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;color:#74839a;margin-top:-10px!important}
+.home-agent-health{display:flex;align-items:center;gap:6px}
+.home-agent-health i{width:5px;height:5px;border-radius:50%;background:#b47c29}
+.home-agent-health.is-ready i{background:#2b9278}
+.home-agent-health a{margin-left:3px;color:#3169ed;text-decoration:none}
+.home-refresh-keyhint{color:#8592a5}
+.home-refresh-keyhint>span{margin:0 5px}
+.home-continue{display:flex;align-items:center;gap:16px;padding:20px 22px;border:1px solid #dde6f5;border-radius:11px;background:#eef4ff;margin-top:12px!important}
+.home-continue-icon{width:45px;height:49px;display:grid;place-items:center;border-radius:8px;background:#fff;color:#3e71d9;flex-shrink:0}
+.home-continue-icon svg{width:25px;height:25px}
+.home-continue>div:nth-child(2){min-width:0}
+.home-continue>div>span{font-size:11px;color:#647b9e}
+.home-continue h2{font-size:15px;color:#2b4161;margin:5px 0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-continue p{font-size:11px;color:#7186a5;margin:0}
+.home-continue>button{margin-left:auto;flex-shrink:0;border:1px solid #ccdaf2;background:#fff;border-radius:7px;color:#3865b5;padding:9px 13px;font-size:12px;cursor:pointer;min-height:36px}
+.home-continue>button:hover{border-color:#87a7e9;background:#f9fbff}
+.home-continue>button span{margin-left:9px}
+.home-project-skeletons{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.home-project-skeletons>div{padding:20px;border:1px solid #e5eaf3;border-radius:10px;background:#fff;height:133px}
+.home-project-skeletons :is(i,span){display:block;background:#edf1f7;border-radius:4px;height:9px;margin-bottom:14px;width:70%}
+.home-project-skeletons i{width:24px;height:24px}
+.home-project-skeletons span:last-child{width:45%}
+.home-project-error{padding:28px;border:1px solid #e5eaf3;border-radius:10px;background:#fff;text-align:center;color:#63758d}
+.home-project-error strong{font-size:14px}
+.home-project-error p{font-size:12px}
+.home-project-error button{padding:8px 14px;border:1px solid #cddaf0;border-radius:6px;background:#fff;color:#3169ed;cursor:pointer}
+.home-refresh-creation{font-size:12px;color:#5476a8}
+@media(max-width:1100px){.home-refresh .od-composer-right{width:100%;justify-content:flex-end}
+.home-refresh .od-composer-left{width:100%}}
+@media(max-width:640px){.od-home.home-refresh .od-composer{padding:16px}
+.home-refresh .od-composer textarea{font-size:14px;min-height:120px}
+.home-refresh-keyhint{display:none}
+.home-project-skeletons{grid-template-columns:1fr}
+.home-continue{gap:10px;padding:16px 13px}
+.home-continue>button{padding:8px;font-size:11px}
+.home-continue-icon{width:36px;height:42px}
+.home-continue h2{font-size:13px}
+.home-refresh .od-composer-right .composer-model-picker{max-width:130px}
+.home-refresh .od-chip-btn{padding-inline:7px}}
+.home-refresh .od-composer :is(button,a):focus-visible,.home-continue :is(button,a):focus-visible{outline:3px solid #91b1f7;outline-offset:3px}
+
+/* Returning home should expose the composer immediately. */
+.od-home.home-refresh .od-home-hero{animation-duration:120ms}
+
+/* Portal menus fit the viewport independently of the home composer. */
+.home-agent-pop{box-sizing:border-box;bottom:auto;right:auto;z-index:1000;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:8px;display:flex;flex-direction:column;gap:4px;border-color:#dce4f0;border-radius:12px}
+.home-agent-pop .od-agent-option{flex-shrink:0;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:10px;min-height:38px;background:#f7f9fc}
+.home-agent-pop .od-agent-option:hover{background:#edf3ff}
+.home-agent-pop .od-agent-option.active{background:#eaf1ff;border-color:#adc6f8}
+.home-agent-pop .od-agent-option-main{white-space:normal;overflow-wrap:anywhere;font-size:12px}
+.home-agent-pop .agent-icon{flex-shrink:0}
+.home-agent-pop .od-agent-option>.meta{max-width:none;font-size:12px}

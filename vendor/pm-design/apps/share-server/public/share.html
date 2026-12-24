@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>__SHARE_TITLE__</title>
+    <meta name="description" content="__SHARE_DESCRIPTION__" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PM Design" />
+    <meta property="og:title" content="__SHARE_TITLE__" />
+    <meta property="og:description" content="__SHARE_DESCRIPTION__" />
+    <meta property="og:image" content="__SHARE_OG_IMAGE__" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="__SHARE_TITLE__" />
+    <meta name="twitter:description" content="__SHARE_DESCRIPTION__" />
+    <meta name="twitter:image" content="__SHARE_OG_IMAGE__" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta http-equiv="Cache-Control" content="no-store" />
+    <link rel="stylesheet" href="/share-app.css?v=920ab7440165" />
+    <style>
+      .share-boot {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background:
+          radial-gradient(720px 320px at 50% -10%, rgba(47, 111, 237, 0.1), transparent 62%),
+          linear-gradient(180deg, #ffffff 0%, #f7f6f3 100%);
+        font-family: "Manrope", "Noto Sans SC", sans-serif;
+        color: #75726c;
+      }
+      .share-boot-card {
+        width: min(420px, 100%);
+        text-align: center;
+      }
+      .share-boot-brand {
+        font-family: "Fraunces", Georgia, serif;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: #1f1b16;
+        margin: 0 0 18px;
+      }
+      .share-boot-brand span {
+        color: #2f6fed;
+      }
+      .share-boot-art {
+        width: min(280px, 100%);
+        margin: 0 auto 14px;
+      }
+      .share-boot-art svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 12px 28px rgba(47, 111, 237, 0.08));
+      }
+      .share-boot-label {
+        margin: 0 0 12px;
+        font-size: 14px;
+      }
+      .share-boot-bar {
+        width: min(180px, 60%);
+        height: 4px;
+        margin: 0 auto;
+        border-radius: 999px;
+        background: #e4eaf5;
+        overflow: hidden;
+      }
+      .share-boot-bar > i {
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #2f6fed, #7aa6f5);
+        animation: share-boot-bar 1.2s ease-in-out infinite;
+      }
+      @keyframes share-boot-bar {
+        0% { transform: translateX(-120%); }
+        100% { transform: translateX(320%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .share-boot-bar > i { animation: none; width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="share-boot" role="status" aria-live="polite">
+        <div class="share-boot-card">
+          <p class="share-boot-brand">PM <span>Design</span></p>
+          <div class="share-boot-art" aria-hidden="true">
+            <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="12" width="264" height="136" rx="18" fill="#EEF4FF"/>
+              <rect x="24" y="28" width="52" height="104" rx="10" fill="#fff"/>
+              <rect x="34" y="40" width="32" height="8" rx="4" fill="#D7E4FB"/>
+              <rect x="34" y="56" width="28" height="6" rx="3" fill="#E8EEF8"/>
+              <rect x="34" y="70" width="30" height="6" rx="3" fill="#E8EEF8"/>
+              <rect x="88" y="28" width="100" height="104" rx="10" fill="#fff"/>
+              <rect x="100" y="42" width="76" height="10" rx="5" fill="#2F6FED" opacity="0.85"/>
+              <rect x="100" y="62" width="76" height="6" rx="3" fill="#E8EEF8"/>
+              <rect x="100" y="74" width="60" height="6" rx="3" fill="#E8EEF8"/>
+              <rect x="100" y="92" width="76" height="24" rx="6" fill="#F0F4FA"/>
+              <rect x="200" y="28" width="60" height="104" rx="10" fill="#fff"/>
+              <rect x="210" y="42" width="40" height="7" rx="3.5" fill="#D7E4FB"/>
+              <rect x="210" y="56" width="36" height="5" rx="2.5" fill="#E8EEF8"/>
+              <rect x="210" y="68" width="40" height="5" rx="2.5" fill="#E8EEF8"/>
+            </svg>
+          </div>
+          <p class="share-boot-label">正在加载分享内容…</p>
+          <div class="share-boot-bar"><i></i></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.addEventListener("error", function (ev) {
+        var root = document.getElementById("root");
+        if (!root) return;
+        root.innerHTML =
+          '<div style="min-height:100vh;display:grid;place-items:center;padding:24px;font-family:sans-serif">' +
+          '<div style="max-width:420px;border:1px solid #e8e8e8;border-radius:12px;padding:20px;background:#fff">' +
+          "<h1 style='margin:0 0 8px;font-size:18px'>分享页加载失败</h1>" +
+          "<p style='margin:0;color:#75726c;line-height:1.5'>请强制刷新（Cmd+Shift+R），或更新服务器上的分享主机包后重试。</p>" +
+          "<p style='margin:12px 0 0;color:#b42318;font-size:13px'></p></div></div>";
+        var p = root.querySelector("p:last-child");
+        if (p && ev && ev.message) p.textContent = String(ev.message);
+      });
+    </script>
+    <script defer src="/share-app.js?v=88c04358d2fa"></script>
+  </body>
+</html>

@@ -1,0 +1,2 @@
+import ReactDOM from 'react-dom/client';import {BrowserRouter,Routes,Route,Navigate} from 'react-router-dom';import {HelpCenterPage} from './pages/HelpCenterPage';import './styles.css';
+ReactDOM.createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes><Route path="/help" element={<HelpCenterPage/>}/><Route path="/help/:slug" element={<HelpCenterPage/>}/><Route path="*" element={<Navigate to="/help" replace/>}/></Routes></BrowserRouter>);

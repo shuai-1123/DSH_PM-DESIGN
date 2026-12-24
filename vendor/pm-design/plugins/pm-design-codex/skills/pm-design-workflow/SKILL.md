@@ -1,0 +1,58 @@
+---
+name: pm-design-workflow
+description: Generate or revise requirements analysis, PRDs, requirement reviews, and interactive HTML prototypes in PM Design format, and preview or import those documents into a local PM Design project.
+---
+
+# PM Design workflow
+
+Use this workflow when the user asks to design a product, write a PM Design document, create an interactive prototype, or import generated work into PM Design.
+
+## Select the current execution Skill before generating
+
+For every requirements analysis or PRD generation, and for initial prototype creation when the target has no saved prototype, call `pm_design_select_skill` with the matching kind (`requirements`, `prd`, `prototype`) BEFORE writing content. Only one choice is automatic. Multiple choices require an explicit user selection, including when one is marked default. Never choose the first/default silently. For prototype work, check whether the target has a saved prototype before deciding. Existing impact scopes without a saved prototype still use initial creation. If a saved prototype exists, use the modification workflow, including when adding pages or impact scopes, and use the saved prototype as the style and navigation baseline.
+
+The tool uses an MCP form when the client advertises form elicitation. If it returns `selectionRequired:true`, use the available Codex user-input form tool to show the returned names and sources; wait for the user reply, then call `pm_design_select_skill` again with the chosen opaque `skillId`. If no form tool exists, ask the user with a numbered list and wait. Do not promise that every client can render a form. Cancellation means no generation or import.
+
+Use the returned complete `skill.content` and instruction resources, not just SKILL.md. `packageFiles` retains all files for inspection; scripts and binary assets are not executable instructions. Do not execute package scripts by default. The selected Skill replaces the bundled default methodology and visual rules; bundled references remain compatibility/output contracts only. Mandatory server permission, scope, output and import rules still apply. An external Skill does not bypass these rules. For PRD follow the selected Skill instead of forcing the bundled PRD skeleton. A prototype Skill may include both Web and mobile rules; apply them per page, never use the Skill name to exclude one platform.
+
+Read failure, removal, wrong purpose or workspace changes require a retry/selection, never a silent fallback. Selection is per document kind and current task; reuse an explicitly selected ID only for the same kind and workspace in that task. Do not persist raw Skill source in public documents. Report which Skill was used.
+
+## Choose the requested output
+
+- Requirements analysis: clarify the product problem, users, scenarios, goals, scope, constraints, risks, and unresolved decisions.
+- PRD: before drafting or revising, read the complete PRD Skill returned by `pm_design_select_skill`. Follow its method, chapter structure and table schemas, while preserving the mandatory output and scope contracts. Use the confirmed brief and current requirements as input; preserve existing scope-id markers when revising.
+- Prototype: create a self-contained interactive HTML document that matches the PRD. Include every required page, modal, drawer, detail view, empty/loading/error state, and navigation path in the document source.
+- Requirement review: identify contradictions, missing states, unclear rules, delivery risks, and decisions needed. Keep it separate from the formal PRD.
+
+For detailed output contracts, read [references/document-contracts.md](references/document-contracts.md). For prototype rules, also read [references/prototype-contract.md](references/prototype-contract.md), including its impact-scope binding rules for standalone pages and menu additions.
+
+## Read requirement context
+
+`pm_design_read_project` includes saved background, mindmap, flowchart and board pages by default in `studio.pages`, with the binding revision and navigation order. Read `project.description` as the creation brief. Each page keeps its title, scopeId, pageKind, assetKey and complete pageContent. Mindmap/flowchart JSON contains node relationships, edges, labels and tables; board JSON contains text, table cells and layout. Read these structures as requirement evidence, including collapsed nodes. For generated pages referencing an assetKey, use `studio.requirementsSource.content`; this source also includes embedded diagrams that have no separate saved page binding. Do not mistake an empty page for missing permission or invent its content. Report unreadable/ambiguous sources and conflicts instead of silently dropping them.
+
+Before generating or revising a PRD, read this context and the current requirements, reconcile it with the user's requested scope, and preserve unrelated studio pages. These pages are read-only context for document import, not prototype impact scopes. For an explicitly document-only task, callers may set `includeStudioPages:false`; do so for “only draw prototype” requests that must not read existing requirement context. The tool reads saved content, not unsaved editor changes or a rendered screenshot.
+
+## PRD output and import
+
+The selected PRD Skill is the authoritative PRD format; do not substitute a generic PRD template or force the title to `# PRD`. Follow its `<artifact type="prd">...</artifact>` output wrapper when presenting the generated artifact. For `documents.prd` in preview and import calls, submit only the complete Markdown body inside that wrapper, without the wrapper or an enclosing code fence. Preview and import must use the same body.
+
+## Import workflow
+
+1. Before editing, use `pm_design_read_project` to read the selected formal documents and record their revisions. Copy the complete prototype into an isolated local `prototype.html`; edit that file in place even for a local change. Preserve unrelated HTML, CSS, and scripts. For initial creation, write a complete self-contained document; when adding a page to an existing project, append it to the complete file.
+2. Use `pm_design_list_projects` to select an existing target. If the user wants to create the target manually, use `pm_design_create_project`; explicit scope creation remains available through `pm_design_create_impact_scope`. During document preview, the plugin automatically proposes missing impact scopes parsed from the requirements, PRD, and top-level prototype screens. Default an inferred scope to Web and AI drawing unless the user specifies otherwise.
+3. If no target exists and the user has already authorized importing, offer the same explicit requirement and impact-scope creation flow; do not hide the created names or silently attach documents to an unrelated requirement.
+4. Use `pm_design_preview_import` with the complete candidate documents, `baseRevisions` captured before generation, and `prototypeScope` for prototype changes. Use `prototypeScope.scopes` for the confirmed impact scopes when modifying existing prototypes or creating pages. Do not ask the user to select a separate prototype page modification range, and do not require page/surface identification for ordinary scope edits. Keep `surfaceIds` optional only for explicit element/page targeting; use `wholeDocument:true` only for an explicitly authorized whole-document import. Do not widen authorization to bypass a failed check. Present the target, revisions, warnings, and `impactScopeChanges`. Compare the proposed binding changes against the saved bindings and resolve any unauthorized changes before import. Keep the returned `previewId`.
+5. After the user has authorized updating the named project, call `pm_design_import_documents` with the same complete documents and returned `previewId`. Existing authorization is sufficient; do not ask again. The server commits the exact verified candidate and original revisions. Content or scope changes require a new preview; expired receipts or service restarts also require re-preview. Never replace the baseline revision with a newer revision without reading and reconciling the new formal file.
+6. Report the created requirement, created impact scopes, and saved document revisions returned by PM Design. If a revision conflict occurs, read the current project again and preview the change again.
+
+Never write directly to PM Design's SQLite database. Do not replace an existing document type the user did not select. Keep requirements, PRD, and prototype as separate documents.
+
+## Connection
+
+The MCP server automatically discovers a running local PM Design and adopts the
+short-lived plugin session activated by its signed-in web app. Do not ask the
+user to copy a token or configure an address for the normal local workflow.
+
+`PM_DESIGN_BASE_URL` and `PM_DESIGN_TOKEN` are optional overrides for remote or
+development environments. If automatic discovery fails, ask the user to start
+PM Design, sign in, keep its page open once, and retry `pm_design_health`.

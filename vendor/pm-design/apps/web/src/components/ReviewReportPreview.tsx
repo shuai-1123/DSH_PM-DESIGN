@@ -1,0 +1,6 @@
+import {MarkdownView} from './MarkdownView';
+import {reviewReportBlocks,reviewReportChecks} from '../reviewReportPresentation';
+import './ReviewReportPreview.css';
+export function ReviewReportPreview({content}:{content:string}){
+ return <div className="review-report-preview">{reviewReportBlocks(content).map((block,index)=>block.kind==='role'?<article className="review-report-role" key={index}><header><h3>{block.title}</h3><span className={`review-report-verdict ${block.verdict==='通过'?'is-pass':block.verdict==='不通过'?'is-blocked':'is-conditional'}`}>{block.verdict}</span></header>{reviewReportChecks(block.body).map((check,i)=>check.title?<section className="review-report-check" key={i}><div><h4>{check.title}</h4>{check.status?<span className={check.status==='通过'?'is-pass':check.status==='有缺口'?'is-gap':''}>{check.status}</span>:null}</div><MarkdownView preserveLineBreaks>{check.body}</MarkdownView></section>:<MarkdownView preserveLineBreaks key={i}>{check.body}</MarkdownView>)}</article>:block.kind==='archive'?<details className="review-report-archive" key={index}><summary>{block.title}</summary><MarkdownView preserveLineBreaks>{block.body}</MarkdownView></details>:<section className="review-report-section" key={index}>{block.title?<h2>{block.title}</h2>:null}<MarkdownView preserveLineBreaks>{block.body}</MarkdownView></section>)}</div>;
+}

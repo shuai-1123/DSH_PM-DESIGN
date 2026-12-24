@@ -1,0 +1,80 @@
+import {repairClassSwitchedScreenDisplay} from './prototypeScreenDisplay';
+import {repairDuplicateAutoActionBindings} from "./prototypeAutoActionRepair";
+import {authoredOverlayPanelIds,repairLegacyOverlayPanelWrapping,repairMissingPrototypeBackdrops} from "./prototypeOverlayOwnership";
+import {parse} from 'parse5';
+import {repairDetachedPrototypeDialogs,repairDetachedPrototypePages,selectIndependentPrototypePage} from './prototypeDialogStructure';
+/**
+ * Preview effect only — class names are not a contract.
+ *
+ * Any opened mask-like layer (`.modal`, `*mask*`, `*overlay*`) covers the full
+ * preview and flex-centers its children. Authors may use any class; we only
+ * care about the dim+center effect. Legacy `.modal-overlay > .modal` stays a
+ * centered card so old overlay+panel splits keep working.
+ */
+const DIALOG_SHOWN=':is(.show,.om-show,.active,.open,.visible,.is-open,.is-visible,[style*="display:flex"],[style*="display: flex"])';
+const DIALOG_PANEL=':has(> .modal-header,> .modal-body,> .modal-footer)';
+const DIALOG_MASK_LAYER='.modal'+DIALOG_SHOWN+':not(.drawer):not([data-pm-authored-layer]):not([data-pm-dialog-panel]):not('+DIALOG_PANEL+'),html body [class*="mask"]'+DIALOG_SHOWN+':not(.drawer):not([data-pm-authored-layer]),html body [class*="overlay"]'+DIALOG_SHOWN+':not(.drawer):not([data-pm-authored-layer])';
+const DIALOG_MASK_BOX='{position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;transform:none!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:2000!important;box-sizing:border-box!important}';
+const DIALOG_CARD_BOX='{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;z-index:2001!important;max-width:calc(100vw - 48px)!important;max-height:calc(100dvh - 48px)!important;overflow:auto!important}';
+/** AI often uses <label class="*file*"> as a dropzone with a block icon inside, but
+ * leaves the label as display:inline — dashed borders then shatter into an L-shape. */
+const DIALOG_DROPZONE_FIX='html body label[class*="file"],html body label[class*="upload"],html body label[class*="drop"]{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;text-align:center!important}';
+const LEGACY_PANEL_STYLE='html body .modal'+DIALOG_SHOWN+DIALOG_PANEL+':not(.drawer):not([data-pm-authored-layer])'+DIALOG_CARD_BOX+'html body .modal'+DIALOG_SHOWN+DIALOG_PANEL+':not(.drawer):not([data-pm-authored-layer]){flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}';
+const DIALOG_CENTER_STYLE='<style data-pm-dialog-center="1">html body '+DIALOG_MASK_LAYER+DIALOG_MASK_BOX+'html body .modal-overlay'+DIALOG_SHOWN+'>.modal:not(.drawer):not([data-pm-authored-layer]),html body [class*="overlay"]'+DIALOG_SHOWN+'>.modal:not(.drawer):not([data-pm-authored-layer])'+DIALOG_CARD_BOX+'html body .drawer'+DIALOG_SHOWN+':not([data-pm-authored-layer]){z-index:2001!important}'+'html body [data-pm-dialog-panel]'+DIALOG_SHOWN+':not([data-pm-authored-layer]){z-index:2001!important}'+LEGACY_PANEL_STYLE+DIALOG_DROPZONE_FIX+'</style>';
+/** A separately authored backdrop proves that .modal is a card, even when
+ * its header/body are wrapped in .modal-dialog. Never stretch that card. */
+function markPairedDialogPanels(html:string):string {
+ const owned=authoredOverlayPanelIds(html);
+ const doc:any=parse(html,{sourceCodeLocationInfo:true});const nodes:any[]=[];
+ const walk=(n:any)=>{if(n.tagName)nodes.push(n);for(const c of n.childNodes||[])walk(c);};walk(doc);
+ const attr=(n:any,k:string)=>n.attrs?.find((a:any)=>a.name===k)?.value||'';
+ const edits=new Map<number,Set<string>>();
+ const mark=(node:any,name:string)=>{if(!node.sourceCodeLocation?.startTag||node.attrs.some((a:any)=>a.name===name))return;const at=node.sourceCodeLocation.startTag.endOffset-1;const names=edits.get(at)||new Set<string>();names.add(name);edits.set(at,names);};
+ for(const panel of nodes){
+  const id=attr(panel,'id'),kind=attr(panel,'class').split(/\s+/);if(!id||!kind.some((c:string)=>c==='modal'||c==='drawer'))continue;
+  const ids=[id+'Overlay',id.replace(/(?:Modal|Drawer)$/,'')+'Overlay'];
+  const masks=nodes.filter(n=>n!==panel&&ids.includes(attr(n,'id'))&&attr(n,'class').split(/\s+/).some((c:string)=>c==='modal-overlay'||c==='drawer-overlay'));
+  if(masks.length!==1)continue;
+  if(kind.includes('modal'))mark(panel,'data-pm-dialog-panel');
+  // Preserve the author's paired layer positioning and dynamic stacking order.
+  if(owned.has(id)){mark(panel,'data-pm-authored-layer');mark(masks[0],'data-pm-authored-layer');}
+ }
+ for(const [at,names] of [...edits].sort((a,b)=>b[0]-a[0]))html=html.slice(0,at)+[...names].map(name=>' '+name+'="1"').join('')+html.slice(at);
+ return html;
+}
+
+function centerShownDialogs(html:string):string {
+ html=markPairedDialogPanels(html);
+ if(html.includes(DIALOG_CENTER_STYLE))return html;
+ html=html.replace(/<style\b[^>]*\bdata-pm-dialog-center=["'][^"']*["'][^>]*>[\s\S]*?<\/style>\s*/gi,'');
+ if(!/\b(?:modal|drawer|mask|overlay|dialog|file|upload)\b/i.test(html))return html;
+ if(html.includes('</head>')){
+  const prefix=/<\/style>\s*<\/head>/i.test(html)?'\n':'';
+  return html.replace('</head>',prefix+DIALOG_CENTER_STYLE+'</head>');
+ }
+ return DIALOG_CENTER_STYLE+html;
+}
+/** Remove only known preview-owned styles from older snapshots. Business CSS stays intact. */
+export function prepareAuthorPrototypeHtml(html:string,screenId?:string):string {
+ html=repairClassSwitchedScreenDisplay(html);
+ return centerShownDialogs(selectIndependentPrototypePage(repairDetachedPrototypePages(repairDetachedPrototypeDialogs(repairLegacyOverlayPanelWrapping(repairMissingPrototypeBackdrops(repairDuplicateAutoActionBindings(html))).replace(/<style\b[^>]*(?:\bdata-pm-sanitize-overlays-v\d+\b|\bid=["']pm-preview-boundary["'])[^>]*>[\s\S]*?<\/style>\s*/gi,''))),screenId));
+}
+/** Sidebar positioning is a request to the authored app, never a replacement of
+ * its functions, click handlers, modal stack or styles. */
+export function navigateAuthorPrototype(doc:Document,win:Window & {switchScreen?:(id:string)=>void;showScreen?:(id:string)=>void;openModal?:(id:string)=>void},screenId?:string,overlayId?:string){
+ if(screenId && doc.getElementById(screenId)){
+  if(typeof win.switchScreen==='function')win.switchScreen(screenId);
+  else if(typeof win.showScreen==='function')win.showScreen(screenId);
+  else {
+   const target=doc.getElementById(screenId)!;
+   if(target.classList.contains('screen'))doc.querySelectorAll('.screen').forEach(node=>node.classList.toggle('active',node===target));
+  }
+ }
+ if(overlayId){
+  const node=doc.getElementById(overlayId) as HTMLDialogElement|null;
+  if(!node)return;
+  if(typeof win.openModal==='function')win.openModal(overlayId);
+  else if(typeof node.showModal==='function'){if(!node.open)node.showModal();}
+  else {node.hidden=false;node.classList.add('show');}
+ }
+}

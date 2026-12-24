@@ -1,0 +1,7 @@
+import {useEffect,useState,type ReactNode} from 'react';
+import './ChatWebPreview.css';
+export function ChatWebPreview({url,onClose,onBack,backLabel,tabBar}:{tabBar?:ReactNode;url:string;onClose:()=>void;onBack?:()=>void;backLabel?:string}){
+ const [revision,setRevision]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(false);
+ useEffect(()=>{setLoading(true);setError(false);},[url,revision]);
+ return <aside className="chat-side chat-web-preview" aria-label="网页预览">{tabBar}<header className="chat-web-preview-toolbar"><strong>网页</strong>{onBack&&<button type="button" className="btn" onClick={onBack}>{backLabel||'返回原型'}</button>}<button type="button" className="btn" onClick={()=>setRevision(v=>v+1)} aria-label="刷新网页">刷新</button><a className="btn" href={url} target="_blank" rel="noopener noreferrer">在浏览器打开</a>{!tabBar&&<button type="button" className="btn btn-ghost" aria-label="关闭网页预览" onClick={onClose}>×</button>}</header><div className="chat-web-preview-address" title={url}>{url}</div><div className="chat-web-preview-body">{loading&&<div className="chat-web-preview-status" role="status">正在加载网页…</div>}{error&&<div className="chat-web-preview-status" role="alert">网页未能内嵌加载，请在浏览器打开。</div>}<iframe key={url+revision} title="聊天链接网页" src={url} sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" onLoad={()=>setLoading(false)} onError={()=>{setLoading(false);setError(true);}}/></div></aside>;
+}

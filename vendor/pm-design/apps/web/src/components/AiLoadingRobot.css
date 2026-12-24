@@ -1,0 +1,6 @@
+.ai-loading-robot{position:relative;display:inline-block;width:34px;height:34px;flex-shrink:0;background:#edf3ff;border-radius:11px;vertical-align:middle}
+.ai-loading-robot-face{position:absolute;inset:6px 4px 4px;border-radius:50% 50% 44% 44%;background:#326cf5;overflow:hidden}
+.ai-loading-robot-eyes{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;animation:ai-robot-look 2.8s ease-in-out infinite}
+.ai-loading-robot-eyes::before,.ai-loading-robot-eyes::after{content:"";width:4px;height:8px;background:#fff;border-radius:4px}
+@keyframes ai-robot-look{0%,100%{transform:translateX(0)}20%,35%{transform:translateX(-4px)}65%,80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.ai-loading-robot-eyes{animation:none}}

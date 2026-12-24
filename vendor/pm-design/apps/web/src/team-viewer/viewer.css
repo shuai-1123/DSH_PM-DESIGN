@@ -1,0 +1,42 @@
+.team-viewer-welcome{min-height:100dvh;display:grid;place-items:center;background:#f5f7fb;padding:24px}.team-viewer-welcome>section{width:min(440px,100%);padding:36px;background:#fff;border:1px solid #e4e9f0;border-radius:20px;box-shadow:0 16px 60px #142a4610}.team-viewer-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#edf3ff;color:#2765d7;font-weight:700}.team-viewer-welcome h1{font-size:24px;margin:22px 0 12px}.team-viewer-welcome p{color:#667085;font-size:14px;line-height:1.8}.team-viewer-welcome form{display:grid;gap:10px;margin-top:24px}.team-viewer-welcome label{font-size:12px;color:#667085}.team-viewer-welcome input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d9e0ea;border-radius:10px}.team-viewer-welcome button{border:0;border-radius:9px;background:#2765d7;color:#fff;padding:11px 18px;cursor:pointer}.team-viewer-actions{position:fixed;right:16px;bottom:14px;z-index:80}.team-viewer-actions button{border:1px solid #dce3ed;background:#fff;color:#475467;padding:8px 12px;border-radius:10px;box-shadow:0 2px 12px #0001;font-size:12px;cursor:pointer}
+
+.team-viewer-actions{display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:8px;background:#fff;border:1px solid #e4e9f0;border-radius:12px;box-shadow:0 4px 20px #0001}.team-viewer-actions label{font-size:12px;color:#667085;white-space:nowrap}.team-viewer-actions select{min-width:120px;max-width:min(280px,40vw);padding:8px;border:1px solid #dce3ed;border-radius:8px;background:#fff;color:#344054}.team-viewer-actions button{box-shadow:none;white-space:nowrap}
+
+.team-viewer-connection-notice{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2000;max-width:90vw;padding:10px 16px;border:1px solid #f3d79c;border-radius:10px;background:#fffbeb;color:#854d0e;font-size:13px;box-shadow:0 4px 16px #0000000d}
+
+/* Header placement keeps the selector clear of prototype/PRD content. */
+.team-viewer-actions{position:relative;right:auto;bottom:auto;z-index:100;max-width:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;flex-shrink:0}
+.team-viewer-switch-label{font-size:12px;color:#667085;white-space:nowrap}
+.team-viewer-actions .team-viewer-project-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:140px;max-width:260px;font-size:13px}
+.team-viewer-project-trigger>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.team-viewer-project-trigger>svg{flex-shrink:0}
+.team-viewer-project-menu{position:absolute;right:0;top:calc(100% + 10px);width:min(340px,calc(100vw - 24px));background:#fff;border:1px solid #e4e9f0;border-radius:12px;box-shadow:0 12px 36px #142a4626;padding:6px;color:#344054}
+.team-viewer-project-search{padding:6px;border-bottom:1px solid #edf0f5}
+.team-viewer-project-search input{width:100%;min-width:0;box-sizing:border-box;border:1px solid #dce3ed;border-radius:8px;padding:9px 11px;font-size:14px;background:#fff;color:#344054;outline:none}
+.team-viewer-project-search input:focus{border-color:#668bff;box-shadow:0 0 0 3px #668bff18}
+.team-viewer-project-options{max-height:min(320px,50dvh);overflow:auto;overscroll-behavior:contain;padding:4px 0}
+.team-viewer-project-options button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;text-align:left;font-size:14px;white-space:normal;padding:10px 12px;border-radius:7px}
+.team-viewer-project-options button:hover,.team-viewer-project-options button:focus-visible{background:#f5f7fb}
+.team-viewer-project-options button.is-selected{background:#edf3ff;color:#2765d7}
+.team-viewer-project-empty{font-size:13px;color:#98a2b3;text-align:center;padding:16px 8px;margin:0}
+.team-viewer-floating-actions{position:fixed;top:12px;right:16px;z-index:100}
+.team-viewer-floating-actions .team-viewer-actions{padding:8px;border:1px solid #e4e9f0;border-radius:12px;background:#fff;box-shadow:0 4px 20px #0001}
+.share-page:has(.team-viewer-actions) .share-page-view-actions{display:flex;align-items:center;gap:10px;min-width:0}
+@media(max-width:700px){.share-page:has(.team-viewer-actions) .share-page-topbar{flex-wrap:wrap;gap:8px}.share-page:has(.team-viewer-actions) .share-page-view-actions{width:100%;flex-wrap:wrap;justify-content:flex-end}.team-viewer-actions{gap:6px;min-width:0}.team-viewer-actions .team-viewer-project-trigger{min-width:0;max-width:calc(100vw - 190px)}.team-viewer-actions button{padding:8px;font-size:12px}.team-viewer-switch-label{display:none}.team-viewer-floating-actions{right:12px;max-width:calc(100vw - 24px)}.team-viewer-connection-notice{top:100px;width:calc(100vw - 40px)}}
+
+.team-viewer-refresh-short{display:none}
+@media(max-width:960px){
+ .share-page:has(.team-viewer-actions.has-scope-picker) .share-page-topbar{flex-wrap:wrap;gap:8px}
+ .share-page:has(.team-viewer-actions.has-scope-picker) .share-page-view-actions{width:100%}
+ .share-page:has(.team-viewer-actions.has-scope-picker) .share-page-view-actions{flex-wrap:nowrap;justify-content:flex-start}
+ .team-viewer-actions.has-scope-picker .team-viewer-switch-label{display:none}
+ .team-viewer-actions.has-scope-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:6px;width:100%;min-width:0;flex:1}
+ .team-viewer-actions.has-scope-picker .team-viewer-project-trigger{grid-column:1;width:100%;max-width:none;min-width:0;padding:8px 7px;gap:4px;height:36px}
+ .team-viewer-actions.has-scope-picker .share-scope-picker{grid-column:2;width:100%;min-width:0;max-width:none;margin:0}
+ .team-viewer-actions.has-scope-picker .share-scope-picker select{width:100%;min-width:0;max-width:100%;height:36px;padding:6px 24px 6px 7px;font-size:12px;text-overflow:ellipsis}
+ .team-viewer-actions.has-scope-picker .share-scope-picker::after{right:10px}
+ .team-viewer-actions.has-scope-picker .team-viewer-refresh{grid-column:3;height:36px;padding:6px 8px;white-space:nowrap}
+ .team-viewer-actions.has-scope-picker .team-viewer-refresh-full{display:none}
+ .team-viewer-actions.has-scope-picker .team-viewer-refresh-short{display:inline}
+ .team-viewer-actions.has-scope-picker .team-viewer-project-menu{left:0;right:auto;max-width:calc(100vw - 24px)}
+}

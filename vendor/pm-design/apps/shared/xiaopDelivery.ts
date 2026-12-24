@@ -1,0 +1,2 @@
+export type PrototypeDelivery={requestId:string;conversationId:string;documentId:string;projectId?:string;createNew?:boolean;operation?:string;expectedRevision?:number;name:string;layout?:'web-app'|'mobile'|'component';projectName?:string;content:string;description?:string};
+export type PrototypeDeliveryResult={project:{id:string;name:string};scopes:{id:string;title:string}[];revision:number;documentId:string;alreadySaved?:boolean};

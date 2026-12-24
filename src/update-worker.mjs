@@ -1,0 +1,7 @@
+import fs from 'node:fs';import path from 'node:path';import {pathToFileURL}from'node:url';
+export function replacePlugin(job,{rename=fs.renameSync}={}){
+ const manifest=JSON.parse(fs.readFileSync(path.join(job.root,'package.json'),'utf8')),next=JSON.parse(fs.readFileSync(path.join(job.staged,'package.json'),'utf8'));if(manifest.name!=='@pm-design/harness-app'||next.name!==manifest.name||next.version!==job.version)throw Error('插件身份或目标版本已改变');
+ rename(job.root,job.backup);try{rename(job.staged,job.root);}catch(error){rename(job.backup,job.root);throw error;}try{fs.rmSync(job.parent,{recursive:true,force:true});}catch{}return{...job,status:'applied',finishedAt:new Date().toISOString()};
+}
+export async function run(file){let job=JSON.parse(fs.readFileSync(file,'utf8'));const write=()=>fs.writeFileSync(file,JSON.stringify(job),{mode:0o600});try{while(true){let alive=true;try{process.kill(job.pid,0);}catch(error){if(error.code==='ESRCH')alive=false;}if(!alive)break;await new Promise(resolve=>setTimeout(resolve,500));}job.status='applying';write();let last;for(let n=0;n<20;n++){try{job=replacePlugin(job);write();return;}catch(error){last=error;await new Promise(resolve=>setTimeout(resolve,500));}}throw last;}catch(error){job={...job,status:'failed',error:error.message};write();}}
+if(process.argv[1]&&import.meta.url===pathToFileURL(fs.realpathSync(process.argv[1])).href)await run(process.argv[2]);

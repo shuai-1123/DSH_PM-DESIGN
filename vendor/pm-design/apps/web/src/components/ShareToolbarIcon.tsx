@@ -1,0 +1,7 @@
+import {useId} from 'react';
+import './ShareToolbarIcon.css';
+export function ShareToolbarIcon({name,busy=false}:{name:'capture'|'copy'|'expand'|'collapse'|'chapter'|'document'|'download'|'attachment';busy?:boolean}){
+ const gradientId='share-icon-'+useId().replace(/:/g,'');
+ const shapes={capture:<><path d="M8 5 9.5 3h5L16 5h3a2 2 0 0 1 2 2v12H3V7a2 2 0 0 1 2-2z"/><circle cx="12" cy="12" r="4"/></>,copy:<><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></>,expand:<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>,collapse:<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>,chapter:<><path d="M8 3H5v18h3m8-18h3v18h-3M10 7h4m-4 5h4m-4 5h4"/></>,document:<><path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8m-8 4h8"/></>,download:<><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></>,attachment:<path d="m8 12 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9m-6 13 8-8"/>};
+ return <svg className={busy?'share-toolbar-icon is-loading':'share-toolbar-icon'} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke={`url(#${gradientId})`} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><defs><linearGradient id={gradientId} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stopColor="#2784e8"/><stop offset=".5" stopColor="#4f6ce5"/><stop offset="1" stopColor="#8659cf"/></linearGradient></defs>{busy?<><circle cx="12" cy="12" r="8" opacity=".2"/><path d="M12 4a8 8 0 0 1 8 8"/></>:shapes[name]}</svg>;
+}

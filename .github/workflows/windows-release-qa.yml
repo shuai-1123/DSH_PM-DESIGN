@@ -11,12 +11,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Download public release and verify SHA256
+      - name: Download distributed release and verify SHA256
         shell: pwsh
         run: |
           $version = (Get-Content package.json | ConvertFrom-Json).version
           $name = "pm-design-harness-$version-win32-x64.zip"
-          $base = "https://github.com/shuai-1123/DSH_PM-DESIGN/releases/download/v$version"
+          $base = "https://pmhub.fun/dsh/downloads/$version"
           Invoke-WebRequest "$base/$name" -OutFile package.zip
           Invoke-WebRequest "$base/$name.sha256" -OutFile package.sha256
           $expected = ((Get-Content package.sha256) -split '\s+')[0]

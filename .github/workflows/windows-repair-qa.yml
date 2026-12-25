@@ -16,7 +16,7 @@ jobs:
         id: fixture
         with:
           path: installed
-          key: pm-design-original-site-windows-0.1.19-1bda7101-v1
+          key: pm-design-original-site-windows-0.1.20-7d24ac67-v1
       - name: Download SHA256-verified original-site fixture
         if: steps.fixture.outputs.cache-hit != 'true'
         shell: pwsh
@@ -25,7 +25,7 @@ jobs:
         if: steps.fixture.outputs.cache-hit != 'true'
         with:
           path: installed
-          key: pm-design-original-site-windows-0.1.19-1bda7101-v1
+          key: pm-design-original-site-windows-0.1.20-7d24ac67-v1
       - name: Test scope, orphan processes, data, rollback and production EXE repair
         shell: powershell
         run: tools/windows-repair/Test-Repair.ps1 -Fixture (Resolve-Path installed/pm-design-harness-win-x64).Path -Out windows-qa-results

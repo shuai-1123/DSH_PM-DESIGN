@@ -4,7 +4,9 @@
 
 [Windows x64 原站点在线安装包](https://pmhub.fun/dsh/install/0.1.19/pm-design-harness-0.1.19-win32-x64.tgz)。在 DSH“添加插件 → 包名或地址”中粘贴此地址，安装后点击“立即启用”并重启 DSH。
 
-0.1.18 及更早版本需先通过原站点安装新版一次。移除旧插件代码时保留 DSH 数据目录；不要删除 `storages/pm-design-app`。
+0.1.18 及更早版本可通过原站点安装新版。移除旧插件代码时保留 DSH 数据目录；不要删除 `storages/pm-design-app`。
+
+Windows 安装出现 `EPERM / rename harness-app_tmp_*` 时，可下载[一键诊断修复工具 1.0.0](https://pmhub.fun/dsh/repair/1.0.0/pm-design-dsh-repair-1.0.0-win-x64.zip)。先保存工作、完全退出 DSH，解压后双击 `PMDesign-DSH-Repair.exe`，修复完成直接重开 DSH。仅修复已有独立插件：保留旧代码备份及本地项目，核对原站点包的 SHA256，不改权限或原 PM Design。详见[工具说明](tools/windows-repair/README.md)及[真实 Windows 验证报告](https://pmhub.fun/dsh/repair/1.0.0/validation.json)。
 
 0.1.19 起，更新清单与完整安装包均从原站点下载，不回退 GitHub，并拒绝跨站重定向。支持分段下载，保留大小/SHA256 校验、退出后替换、失败恢复、代码备份与本地数据。
 

@@ -1,5 +1,4 @@
 import fs from'node:fs';import path from'node:path';import{createHash}from'node:crypto';
 const root=path.resolve(import.meta.dirname,'..'),pkg=JSON.parse(fs.readFileSync(root+'/package.json')),source=JSON.parse(fs.readFileSync(root+'/update-source.json')),name=`pm-design-harness-${pkg.version}-win32-x64.zip`,file=root+'/release/'+name,sha256=createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const url=new URL(pkg.version+'/'+name,source.downloadBaseUrl);if(url.origin!=='https://pmhub.fun'||!url.pathname.startsWith('/dsh/install/'))throw Error('Only original-site distribution is allowed');const site={schemaVersion:1,version:pkg.version,assets:[{name,url:url.href,size:fs.statSync(file).size,sha256}]};fs.writeFileSync(root+'/release/site-update.json',JSON.stringify(site,null,2)+'\n');
-// Migration metadata for old clients only. New clients never request either endpoint.
-for(const [filename,repo] of [['update.json','shuai-1123/DSH_PM-DESIGN'],['legacy-site-update.json','shuai-1123/DSH_PM-DESIGN-releases']])fs.writeFileSync(root+'/release/'+filename,JSON.stringify({...site,assets:site.assets.map(a=>({...a,url:`https://github.com/${repo}/releases/download/v${pkg.version}/${a.name}`}))},null,2)+'\n');console.log(JSON.stringify(site));
+fs.writeFileSync(root+'/release/update.json',JSON.stringify(site,null,2)+'\n');console.log(JSON.stringify(site));

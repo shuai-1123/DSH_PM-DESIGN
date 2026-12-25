@@ -1,14 +1,28 @@
-# PM Design DSH 插件 · Windows x64 · 0.1.18
+# PM Design DSH 0.1.19 — Windows x64
+
+## 原站点安装与迁移
+
+在线安装地址：
+
+```text
+https://pmhub.fun/dsh/install/0.1.19/pm-design-harness-0.1.19-win32-x64.tgz
+```
+
+在 DSH 添加插件的“包名或地址”中粘贴，安装后点击“立即启用”，重启 DSH。0.1.18 及更早版本的更新器只接受旧下载源，需要先通过此地址安装 0.1.19 一次；如 DSH 提示已安装，先在插件管理中移除旧插件代码，保留 DSH 数据目录，再添加新版。不要删除 storages/pm-design-app。
+
+0.1.19 起，检查和下载更新仅连接 pmhub.fun，无 GitHub 回退，拒绝跨站重定向。更新包校验完整 SHA256，退出 DSH 后替换，保留代码备份和外部项目数据库。网络失败或校验失败不替换当前代码。
+
+# PM Design DSH 插件 · Windows x64 · 0.1.19
 
 本版分享已实现登录即用，用户无需创建密钥配置文件。分享仍上传到原 pmhub.fun 服务；发布凭据只在服务器代理配置中保存。
 
-在线更新清单已迁移到 https://pmhub.fun/dsh/updates/latest.json ，Windows 安装包由原站点的 /dsh/downloads/ 目录分发。无需 GitHub 账号，即使源码仓库私有也可以更新。
+在线更新清单已迁移到 https://pmhub.fun/dsh/updates/stable.json ，Windows 安装包由原站点的 /dsh/downloads/ 目录分发。无需 GitHub 账号，即使源码仓库私有也可以更新。
 
 ## 安装和更新
 
 1. 解压完整 ZIP，保留 package.json、src、dist、runtime 等目录。
 2. 已安装 0.1.17 的用户可直接点击「检查更新」升级到本版。首次安装时，在 DSH 的 Plugins → Add plugin 中选择含 package.json 的文件夹，不删除插件数据目录。
-3. 完全退出并重启 DSH，打开 PM Design，顶部应显示 PM Design 0.1.18。无需安装 Node.js 或另一个 PM Design 应用。
+3. 完全退出并重启 DSH，打开 PM Design，顶部应显示 PM Design 0.1.19。无需安装 Node.js 或另一个 PM Design 应用。
 
 ## 安装即用的范围
 
@@ -40,20 +54,20 @@
 
 启动问题请完全重启 DSH，仍异常时运行 Windows-self-check.cmd。service.log 是本地服务日志，tool-timings.jsonl 记录工具耗时和数据量，不写正文、提示词或令牌；日志有大小轮换限制。pm_design_task_metrics 可查看当前 Harness 会话的插件耗时，不代表模型思考时间。
 
-本版已通过 GitHub Windows x64/Edge 环境的安装包运行、MCP、字段回填、自动同步和真实公开下载升级验收；DSH 界面另在隔离环境验证。生产分享服务器未执行真实发布验收，分享流程使用原服务源码的隔离实例验证。
+本版发布验收覆盖 Windows x64/Edge 环境的安装包运行、MCP、字段回填、自动同步和原站点下载升级；DSH 界面另在隔离环境验证。生产分享服务器未执行真实发布验收，分享流程使用原服务源码的隔离实例验证。
 
 ## 原型回填
 
 完整原型只在预检时提交一次。正式保存使用 projectId 与 previewId，直接提交插件保留的已校验候选，避免长正文重复生成导致不一致。若再次提供正文仍会严格检查；有意修改正文必须重新预检。工作室多文档原型按真实文档定位与替换，不修改外层页面索引；其他文档保持原样。
 
 
-## 入口与在线更新（0.1.18）
+## 入口与在线更新（0.1.19）
 
 会话顶部点击「设计」展开或收起右侧工作区；收起时右侧保留「设计」标签。展开/收起状态和宽度自动保存。没有活动会话时使用顶部备用按钮。
 
-顶部「检查更新」读取原站点 https://pmhub.fun/dsh/updates/latest.json 的正式版本清单。确认下载后核对 GitHub 提供的 SHA256，完整解压校验成功才安排更新。完全退出 DSH，等待约 3 秒后重新打开；旧版插件留在安装目录旁的 `.backup-时间戳` 目录。本地项目数据位于 DSH 数据目录，不随插件替换。
+顶部「检查更新」读取原站点 https://pmhub.fun/dsh/updates/stable.json 的正式版本清单。确认下载后核对 原站点清单中的 SHA256，完整解压校验成功才安排更新。完全退出 DSH，等待约 3 秒后重新打开；旧版插件留在安装目录旁的 `.backup-时间戳` 目录。本地项目数据位于 DSH 数据目录，不随插件替换。
 
-本版在线整包更新只支持 Windows x64，本地安装目录须有写权限。GitHub 连接失败、没有正式 Release、缺少当前平台附件或校验失败时会显示原因，保持现有插件。发布流程见 GitHub 仓库的 docs/GITHUB-UPDATES.md。
+本版在线整包更新只支持 Windows x64，本地安装目录须有写权限。原站点不可用、缺少当前平台文件或校验失败时会显示原因，保持现有插件。发布流程见 GitHub 仓库的 docs/GITHUB-UPDATES.md。
 
 
 ## 登录后直接分享

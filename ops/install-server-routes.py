@@ -58,7 +58,7 @@ block=r'''(dsh_plugin_routes) {
       file_server
      }
      handle {
-      redir https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v{re.dsh_binary.1}/{re.dsh_binary.2} 302
+      respond 404
      }
     }
    }

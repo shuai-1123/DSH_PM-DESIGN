@@ -19,3 +19,9 @@ dsh plugin --profile web add "https://github.com/shuai-1123/DSH_PM-DESIGN-releas
 包内含 Windows Node.js、原型/PRD 工作区及 MCP。登录后直接分享；默认项目数据仍保存在 DSH 数据目录，更新和重新安装插件不迁移或删除项目。
 
 `.tgz` 是首次在线安装包；`.zip` 保留供本地路径安装和插件内整包更新。两者来自同一份 0.1.18 Windows 构建。源码仓库可以私有，公开发行仓库必须保留公开。
+
+## 验收
+
+已通过 Windows x64、DSH Web 0.2.2-rc.1、Edge 环境的真实公开地址安装和界面“立即启用”，以及该安装目录内的 MCP 项目创建、原型/PRD 回填、新增字段自动刷新、放大预览、在线更新替换、备份与数据库保留。38 项回归通过。分享完整流程在原服务源码的隔离实例验证；本轮未发起真实模型推理或生产账号分享。
+
+[公开验收记录](https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v0.1.18/online-install-validation-0.1.18.json)

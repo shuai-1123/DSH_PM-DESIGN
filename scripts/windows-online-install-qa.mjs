@@ -54,7 +54,7 @@ export async function prepareOnlineInstall(distribution,out){
   const port=await new Promise(resolve=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
   const logPath=out+'/online-harness.log',log=fs.openSync(logPath,'w');
   host=spawn(node,[cli,'--profile','online-ui','--port',String(port),'--no-open'],{env,windowsHide:true,stdio:['ignore',log,log]});fs.closeSync(log);
-  let text='',ready=false;for(let n=0;n<120;n++){if(host.exitCode!==null)throw Error('DSH boot failed: '+fs.readFileSync(logPath,'utf8').slice(-8000));text=fs.readFileSync(logPath,'utf8');try{const r=await fetch('http://127.0.0.1:'+port,{signal:AbortSignal.timeout(600)});if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}assert.ok(ready,'DSH web did not start');
+  let text='',ready=false;for(let n=0;n<120;n++){if(host.exitCode!==null)throw Error('DSH boot failed: '+fs.readFileSync(logPath,'utf8').slice(-8000));text=fs.readFileSync(logPath,'utf8');try{const access=text.match(/\?token=([^\s]+)/)?.[1];const r=await fetch('http://127.0.0.1:'+port+'/'+(access?'?token='+access:''),{signal:AbortSignal.timeout(600)});if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}assert.ok(ready,'DSH web did not start');
   const token=text.match(/\?token=([^\s]+)/)?.[1];
   browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1680,height:1000}});activePage=page;
   await page.goto('http://127.0.0.1:'+port+'/'+(token?'?token='+token:''),{waitUntil:'domcontentloaded'});

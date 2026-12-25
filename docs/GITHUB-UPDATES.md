@@ -28,3 +28,9 @@
 ## 现有服务器
 
 分享复用原分享服务，现有 Caddy 为受限发布路径补充服务器端凭据，继续验证用户登录和归属；不新增后端进程，也不修改原 PM Design 源码。ops/install-server-routes.py 配置代理与静态更新清单。scripts/publish-static-update.mjs 仅发布版本清单，安装包从公开发行仓库下载。服务器和客户端均不需要 GitHub 私有仓库令牌。
+
+## 在线首次安装包
+
+Windows ZIP 验收构建完成后，运行 `python3 scripts/pack-online-windows.py`，生成同版本的 `pm-design-harness-<version>-win32-x64.tgz` 与 SHA256 文件，并一同上传至公开的 `DSH_PM-DESIGN-releases` 正式 Release。包采用 npm/pnpm 识别的 `package/` 根目录，保留内置运行时与嵌套依赖，无安装生命周期脚本。不要使用会过滤内置 node_modules 的默认打包方式替代此脚本。
+
+Windows Release QA 会使用该正式 tgz 地址：先执行 DSH CLI 安装，再在全新 DSH Web 插件管理页面粘贴地址安装并点击“立即启用”，然后对这个真实安装目录执行 MCP、Edge、字段回填、自动刷新及在线 ZIP 替换验收。

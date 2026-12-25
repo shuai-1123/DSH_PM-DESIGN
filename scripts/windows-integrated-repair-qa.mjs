@@ -49,7 +49,7 @@ try{
  // Exercise the actual detached online-update worker and its copied helper,
  // using a full Windows ZIP with deterministic HTTP responses for download.
  const archive=temp+'/full-update.zip',quote=value=>"'"+value.replaceAll("'","''")+"'";
- execFileSync('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command',`Add-Type -AssemblyName System.IO.Compression;Add-Type -AssemblyName System.IO.Compression.FileSystem;[IO.Compression.ZipFile]::CreateFromDirectory(${quote(source)},${quote(archive)},[IO.Compression.CompressionLevel]::Optimal,$true)`],{stdio:'inherit'});
+ execFileSync('python',['-c','import pathlib,zipfile,sys; p=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED,compresslevel=6); [z.write(f,f.relative_to(p.parent).as_posix()) for f in sorted(p.rglob("*")) if f.is_file()]; z.close()',source,archive],{stdio:'inherit'});
  const manifest=JSON.parse(fs.readFileSync(installed+'/package.json'));manifest.version='0.1.19';fs.writeFileSync(installed+'/package.json',JSON.stringify(manifest));const preserved=snapshotData(dataDir);
  await new Promise((resolve,reject)=>{const child=spawn(process.execPath,[import.meta.filename,'--stage-child',installed,dataDir,archive,out],{stdio:'inherit',windowsHide:true});child.once('error',reject);child.once('exit',code=>code===0?resolve():reject(Error('Online stage child failed '+code)));});
  let state;for(let n=0;n<150;n++){state=JSON.parse(fs.readFileSync(dataDir+'/updates/state.json'));if(['applied','failed'].includes(state.status))break;await new Promise(resolve=>setTimeout(resolve,200));}

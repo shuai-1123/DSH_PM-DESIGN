@@ -99,6 +99,12 @@ try {
         Check ((Get-FileDigest (Join-Path $layout.Profile 'package.json')) -eq $registration) 'Production registration unchanged'
         Check ((Get-FileDigest (Join-Path $layout.Profile 'pnpm-lock.yaml')) -eq $lock) 'Production lockfile unchanged'
         $checks.Add('Production EXE end-to-end: live manifest, official 100MB Windows ZIP, SHA256/cache, safe extraction, code backup/replacement and all protected file hashes retained')
+        & (Join-Path $layout.Root 'runtime\bin\node.exe') $read $layout.Root (Join-Path $layout.Data 'pm-design.sqlite')
+        Check ($LASTEXITCODE -eq 0) 'Repaired runtime can read the retained SQLite project'
+        & (Join-Path $layout.Root 'runtime\bin\node.exe') (Join-Path $layout.Root 'src\windows-check.mjs')
+        Check ($LASTEXITCODE -eq 0) 'Repaired package starts actual business service, MCP and native dependencies'
+        Assert-Snapshot $protected @($layout.Data,$original)
+        $checks.Add('Repaired official package restarts business service and MCP, loads native canvas and reads retained SQLite project with its own bundled runtime')
     } finally {$env:DSH_HOME=$envHome; $env:LOCALAPPDATA=$envLocal; $env:PM_DESIGN_HARNESS_DATA_DIR=$envData}
     Assert-Snapshot $protected @($layout.Data,$original)
     $report.passed=$true

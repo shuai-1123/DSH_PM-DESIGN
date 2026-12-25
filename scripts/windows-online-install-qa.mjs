@@ -10,7 +10,7 @@ import {createRequire} from 'node:module';
 export async function prepareOnlineInstall(distribution,out){
  assert.equal(process.platform,'win32');
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-online-install-'));
- const home=path.join(temp,'home'),tools=path.join(temp,'tools'),logs=[];
+ const home=path.join(temp,'home'),tools=path.join(temp,'tools'),bootstrap=path.join(temp,'package-manager'),logs=[];
  const require=createRequire(path.join(distribution,'runtime/package.json'));
  const {chromium}=require('playwright-core');
  let host,browser;
@@ -29,12 +29,13 @@ export async function prepareOnlineInstall(distribution,out){
   const response=await fetch(base+nodeName,{signal:AbortSignal.timeout(120000)});assert.ok(response.ok);const bytes=Buffer.from(await response.arrayBuffer());assert.equal(createHash('sha256').update(bytes).digest('hex'),expected);
   const archive=temp+'/node.zip';fs.writeFileSync(archive,bytes);await(await require('unzipper').Open.file(archive)).extract({path:temp});
   const nodeDir=path.join(temp,`node-v${nodeVersion}-win-x64`),node=path.join(nodeDir,'node.exe');
-  const env={...process.env,DSH_HOME:home,PATH:nodeDir+path.delimiter+path.join(tools,'node_modules/.bin')+path.delimiter+process.env.PATH,CI:'true'};
+  const env={...process.env,DSH_HOME:home,PATH:nodeDir+path.delimiter+path.join(bootstrap,'node_modules/.bin')+path.delimiter+process.env.PATH,CI:'true'};
   delete env.PM_DESIGN_HARNESS_DATA_DIR;
   console.log('Preparing pinned pnpm test tool');
-  await run(node,[path.join(nodeDir,'node_modules/npm/bin/npm-cli.js'),'install','--prefix',tools,'--no-audit','--no-fund','--ignore-scripts','pnpm@10.32.1'],env);
+  await run(node,[path.join(nodeDir,'node_modules/npm/bin/npm-cli.js'),'install','--prefix',bootstrap,'--no-audit','--no-fund','--ignore-scripts','pnpm@10.32.1'],env);
+  fs.mkdirSync(tools,{recursive:true});fs.writeFileSync(tools+'/package.json',JSON.stringify({private:true}));
   console.log('Preparing pinned DSH host with pnpm');
-  await run(node,[path.join(tools,'node_modules/pnpm/bin/pnpm.cjs'),'add','--dir',tools,'--ignore-scripts','--reporter','append-only','@deepseek-ai/dsh@0.2.2-rc.1'],env,480000);
+  await run(node,[path.join(bootstrap,'node_modules/pnpm/bin/pnpm.cjs'),'add','--dir',tools,'--ignore-scripts','--reporter','append-only','@deepseek-ai/dsh@0.2.2-rc.1'],env,480000);
   const cli=path.join(tools,'node_modules/@deepseek-ai/dsh/lib/bin.js');
   const url='https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v0.1.18/pm-design-harness-0.1.18-win32-x64.tgz';
   await run(node,[cli,'plugin','--profile','web','add',url],env);

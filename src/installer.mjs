@@ -42,7 +42,7 @@ export async function installPlugin({source=path.resolve(path.dirname(fileURLToP
   fs.writeFileSync(reportFile,JSON.stringify({...job,status:'failed',error:error.message,diagnostics:error.diagnostics||[],registrationBackup:fs.existsSync(registrationBackup)?registrationBackup:null},null,2));error.reportFile=reportFile;throw error;
  }finally{if(fd!==undefined){fs.closeSync(fd);fs.unlinkSync(lock);}}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(fs.realpathSync(process.argv[1])).href){
+if(process.argv[1]&&fs.existsSync(process.argv[1])&&import.meta.url===pathToFileURL(fs.realpathSync(process.argv[1])).href){
  try{if(process.platform!=='win32')throw Error('此安装入口适用于 Windows');const result=await installPlugin();console.log('安装完成。请重新打开 DSH；本地项目和旧代码备份已保留。\n报告：'+result.reportFile);}
  catch(error){console.error('安装已安全停止：'+error.message+(error.reportFile?'\n报告：'+error.reportFile:''));process.exitCode=1;}
 }

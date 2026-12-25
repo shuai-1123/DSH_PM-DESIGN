@@ -40,4 +40,4 @@ export async function run(file,{platform=process.platform,repair=repairWindowsPr
  }catch(error){job={...job,status:'failed',error:error.message,errorCode:error.code||'SAFE_STOP',repairUsed:error.repairUsed||job.repairUsed||false,diagnostics:error.diagnostics||job.diagnostics||[],finishedAt:new Date().toISOString()};write();}
  finally{fs.closeSync(fd);fs.unlinkSync(lock);}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(fs.realpathSync(process.argv[1])).href)await run(process.argv[2]);
+if(process.argv[1]&&fs.existsSync(process.argv[1])&&import.meta.url===pathToFileURL(fs.realpathSync(process.argv[1])).href)await run(process.argv[2]);

@@ -68,6 +68,7 @@ try {
     Reject {Get-SiteResponse 'https://github.com/example/package.zip'} 'GitHub and arbitrary origins refused before network'
     Reject {Get-SiteResponse 'https://pmhub.fun/dsh/install/0.1.19/wrong.zip'} 'Unexpected download paths refused before network'
     $release=Get-Release; Check ($release.Version -match '^\d+\.\d+\.\d+$') 'Live original-site manifest valid'; $checks.Add('Live HTTPS original-site manifest passes strict Windows asset validation')
+    Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $bad=Join-Path $temp 'bad.zip'; $zip=[IO.Compression.ZipFile]::Open($bad,[IO.Compression.ZipArchiveMode]::Create); $null=$zip.CreateEntry('pm-design-harness-win-x64/../../escaped.txt'); $zip.Dispose()
     Reject {Expand-VerifiedPackage $bad (Join-Path $temp 'bad-stage') '0.1.19'} 'ZIP traversal refused before writing escaped files'

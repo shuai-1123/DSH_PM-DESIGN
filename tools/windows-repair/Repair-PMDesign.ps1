@@ -3,6 +3,11 @@
 param([switch]$DiagnoseOnly, [switch]$NoPause, [string]$Profile = 'desktop')
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# Use the operating system's Windows PowerShell modules even when launched by
+# a host that exports a PowerShell 7 PSModulePath. No user modules are needed.
+foreach ($module in @('Microsoft.PowerShell.Management','Microsoft.PowerShell.Utility','Microsoft.PowerShell.Security','CimCmdlets')) {
+    Import-Module ($env:WINDIR+'\System32\WindowsPowerShell\v1.0\Modules\'+$module+'\'+$module+'.psd1') -ErrorAction Stop
+}
 
 function Assert-SafePath([string]$Path) {
     $p = [IO.Path]::GetFullPath($Path)
@@ -23,7 +28,11 @@ function Get-Layout([string]$HomePath, [string]$ProfileName) {
     Assert-SafePath $target
     return @{ Home=$homeFull; Profile=$profilePath; Root=$target; Scope=[IO.Path]::GetDirectoryName($target); Data=(Join-Path $homeFull 'storages\pm-design-app') }
 }
-function Get-FileDigest([string]$Path) { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+function Get-FileDigest([string]$Path) {
+    $hash=[Security.Cryptography.SHA256]::Create(); $stream=[IO.File]::OpenRead($Path)
+    try {return [BitConverter]::ToString($hash.ComputeHash($stream)).Replace('-','').ToLowerInvariant()}
+    finally {$stream.Dispose();$hash.Dispose()}
+}
 function Assert-Package([string]$Path, [string]$Version = '') {
     Assert-SafePath $Path
     $m = Get-Content -LiteralPath (Join-Path $Path 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -132,6 +141,7 @@ function Save-Release($Release, [string]$Cache) {
     } finally { if ($file) {$file.Dispose()}; if ($response) {$response.Close()}; if (Test-Path -LiteralPath $partial) {Remove-Item -LiteralPath $partial}; Write-Progress -Activity 'Downloading verified Windows plugin from pmhub.fun' -Completed }
 }
 function Expand-VerifiedPackage([string]$Archive, [string]$Stage, [string]$Version) {
+    Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     if (Test-Path -LiteralPath $Stage) { throw 'Staging directory already exists.' }
     [IO.Directory]::CreateDirectory($Stage) | Out-Null

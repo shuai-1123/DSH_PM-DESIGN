@@ -1,28 +1,30 @@
-# PM Design DSH 0.1.19 — Windows x64
+# PM Design DSH 0.1.20 — Windows x64
 
-## 原站点安装与迁移
+## 主安装包：内置诊断修复
 
-在线安装地址：
+1. 在本机打开过一次 DSH，让它建立 desktop 配置；保存工作并完全退出 DSH，包括托盘。
+2. 下载并解压完整 Windows ZIP，双击 `Install-PMDesign.cmd`。首次安装和覆盖已有版本都使用这一入口，不需要另下载修复工具，也不需要 Node/npm。
+3. 安装完成后重新打开 DSH，启用/进入 PM Design。安装器只新增或更新本插件的依赖与 bundle 注册，保留其他插件、项目、登录资料和 pnpm 锁文件；旧代码和原注册文件均保留备份。
+
+主安装包：<https://pmhub.fun/dsh/install/0.1.20/pm-design-harness-0.1.20-win32-x64.zip>
+
+也支持在 DSH 添加插件的“包名或地址”中使用：
 
 ```text
-https://pmhub.fun/dsh/install/0.1.19/pm-design-harness-0.1.19-win32-x64.tgz
+https://pmhub.fun/dsh/install/0.1.20/pm-design-harness-0.1.20-win32-x64.tgz
 ```
 
-在 DSH 添加插件的“包名或地址”中粘贴，安装后点击“立即启用”，重启 DSH。0.1.18 及更早版本的更新器只接受旧下载源，需要先通过此地址安装 0.1.19 一次；如 DSH 提示已安装，先在插件管理中移除旧插件代码，保留 DSH 数据目录，再添加新版。不要删除 storages/pm-design-app。
+DSH 自带的 pnpm 安装发生在插件执行之前，独立插件无法拦截这一阶段的失败。若这个入口仍报 EPERM，直接使用同一个主安装包内的 `Install-PMDesign.cmd`，无需单独找修复工具。DSH 宿主代码和原 PM Design 源码均未改动。
 
-0.1.19 起，检查和下载更新仅连接 pmhub.fun，无 GitHub 回退，拒绝跨站重定向。更新包校验完整 SHA256，退出 DSH 后替换，保留代码备份和外部项目数据库。网络失败或校验失败不替换当前代码。
+## 在线更新自动恢复
 
-# PM Design DSH 插件 · Windows x64 · 0.1.19
+0.1.20 起，在线更新的完整包自带维护组件。保存工作，点击插件“检查更新 → 下载并更新”，下载和 SHA256 校验完成后完全退出 DSH。后台按“备份旧代码 → 替换 → 核对本地文件”完成更新；遇到 EPERM/EACCES/EBUSY 等可恢复错误，自动诊断本插件的进程占用并重试。第二步失败恢复旧代码，无法安全修复则保留候选、备份和本地报告，不改权限、不关闭安全软件、不结束 DSH 或其他 Node 程序。
 
-本版分享已实现登录即用，用户无需创建密钥配置文件。分享仍上传到原 pmhub.fun 服务；发布凭据只在服务器代理配置中保存。
+退出 DSH 仍是必要步骤，工具不会替用户强制关闭宿主。0.1.19 及更早版本首次升级仍由旧更新器执行；新修复能力随 0.1.20 启用。旧更新器受阻时使用主安装包的安装入口即可。
 
-在线更新清单已迁移到 https://pmhub.fun/dsh/updates/stable.json ，Windows 安装包由原站点的 /dsh/downloads/ 目录分发。无需 GitHub 账号，即使源码仓库私有也可以更新。
+Windows 业务服务与 MCP 改在数据目录内的 `managed-runtime` 版本缓存运行，避免占用 `node_modules/@pm-design/harness-app` 中的 exe/DLL。本地业务数据仍保持原位置；旧缓存不会当作项目上传。
 
-## 安装和更新
-
-1. 解压完整 ZIP，保留 package.json、src、dist、runtime 等目录。
-2. 已安装 0.1.17 的用户可直接点击「检查更新」升级到本版。首次安装时，在 DSH 的 Plugins → Add plugin 中选择含 package.json 的文件夹，不删除插件数据目录。
-3. 完全退出并重启 DSH，打开 PM Design，顶部应显示 PM Design 0.1.19。无需安装 Node.js 或另一个 PM Design 应用。
+检查和下载更新只连接 pmhub.fun，无 GitHub 回退，拒绝跨站重定向；网络或校验失败不替换代码。诊断仅保存本机 `storages/pm-design-app/updates` 中的状态、错误与进程数量，不上传项目内容或配置密钥。
 
 ## 安装即用的范围
 

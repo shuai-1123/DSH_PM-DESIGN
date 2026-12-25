@@ -1,6 +1,6 @@
 {
   "name": "@pm-design/harness-app",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "description": "PM Design 原型与 PRD 工作室，使用 DSH 原生对话与模型",
   "type": "module",
   "main": "./src/index.mjs",

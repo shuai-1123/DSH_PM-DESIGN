@@ -1,4 +1,4 @@
-import {GithubUpdater} from './github-updater.mjs';
+import {SiteUpdater} from './github-updater.mjs';
 import {createPreviewOwnership} from './preview-ownership.mjs';
 import {createFocusedEditing} from './focused-edit.mjs';
 import {createTaskMetrics,metricTool} from './task-metrics.mjs';
@@ -9,7 +9,7 @@ import path from 'node:path';
 export const name='pm-design-app';
 export const inject=['tools'];
 export async function apply(ctx){
-  const runtime=new BusinessRuntime();const updater=new GithubUpdater({root:runtime.root,dataDir:runtime.dataDir,version:pluginVersion});const mcp=new McpConnection(runtime);
+  const runtime=new BusinessRuntime();const updater=new SiteUpdater({root:runtime.root,dataDir:runtime.dataDir,version:pluginVersion});const mcp=new McpConnection(runtime);
   const startup={state:'starting',version:pluginVersion,logPath:path.join(runtime.dataDir,'service.log')};
   // Install before starting native services so a cold boot can also report failure.
   ctx.on('webserver/index-inject',table=>table.push({kind:'global',name:'__PM_DESIGN_RUNTIME__',value:{...startup}}));

@@ -39,7 +39,7 @@ export async function prepareOnlineInstall(distribution,out){
   console.log('Preparing pinned DSH host with pnpm');
   await run(node,[path.join(bootstrap,'node_modules/pnpm/bin/pnpm.cjs'),'add','--dir',tools,'--ignore-scripts','--reporter','append-only','@deepseek-ai/dsh@0.2.2-rc.1'],env,480000);
   const cli=path.join(tools,'node_modules/@deepseek-ai/dsh/lib/bin.js');
-  const url=`https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v${version}/pm-design-harness-${version}-win32-x64.tgz`;
+  const url=`https://pmhub.fun/dsh/install/${version}/pm-design-harness-${version}-win32-x64.tgz`;
   await run(node,[cli,'plugin','--profile','web','add',url],env);
   const profile=path.join(home,'profiles/web'),manifest=JSON.parse(fs.readFileSync(profile+'/package.json'));
   assert.equal(manifest.dependencies['@pm-design/harness-app'],url);

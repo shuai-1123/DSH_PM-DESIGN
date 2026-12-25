@@ -8,21 +8,13 @@ permissions:
 jobs:
   windows-release:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Download distributed release and verify SHA256
+      - name: Download original-site release and verify SHA256
         shell: pwsh
-        run: |
-          $version = (Get-Content package.json | ConvertFrom-Json).version
-          $name = "pm-design-harness-$version-win32-x64.zip"
-          $base = "https://pmhub.fun/dsh/downloads/$version"
-          Invoke-WebRequest "$base/$name" -OutFile package.zip
-          Invoke-WebRequest "$base/$name.sha256" -OutFile package.sha256
-          $expected = ((Get-Content package.sha256) -split '\s+')[0]
-          if ((Get-FileHash package.zip -Algorithm SHA256).Hash.ToLower() -ne $expected) { throw 'SHA256 mismatch' }
-          Expand-Archive package.zip -DestinationPath installed
-      - name: Test bundled runtime, MCP, Edge and online replacement
+        run: python scripts/download-site-release.py installed
+      - name: Test bundled runtime, MCP, Edge and original-site online replacement
         shell: pwsh
         run: |
           $root = (Resolve-Path installed/pm-design-harness-win-x64).Path

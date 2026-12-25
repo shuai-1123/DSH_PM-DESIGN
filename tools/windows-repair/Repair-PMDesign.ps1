@@ -69,10 +69,10 @@ function Assert-HostClosed($Layout, $PluginProcesses) {
     $lock = Join-Path $Layout.Data 'runtime.lock'
     if (Test-Path -LiteralPath $lock) {
         $owner = Get-Content -LiteralPath $lock -Raw | ConvertFrom-Json
-        if ($owner.pid -and (Get-Process -Id $owner.pid -ErrorAction SilentlyContinue)) { throw 'The plugin runtime owner is still active. Completely exit DSH before repairing.' }
+        if ($owner.pid -and (Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$owner.pid)")) { throw 'The plugin runtime owner is still active. Completely exit DSH before repairing.' }
     }
     foreach ($p in $PluginProcesses) {
-        if (Get-Process -Id $p.ParentProcessId -ErrorAction SilentlyContinue) { throw "Plugin process $($p.ProcessId) still has a running parent. Exit DSH completely; this tool will not terminate the host." }
+        if (Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$p.ParentProcessId)") { throw "Plugin process $($p.ProcessId) still has a running parent. Exit DSH completely; this tool will not terminate the host." }
     }
 }
 function Stop-OrphanPluginProcesses($Layout, $Processes) {
@@ -84,8 +84,9 @@ function Stop-OrphanPluginProcesses($Layout, $Processes) {
         $owner = Invoke-CimMethod -InputObject $live -MethodName GetOwnerSid
         if ($owner.ReturnValue -ne 0 -or $owner.Sid -ne $sid) { throw 'Plugin process ownership could not be verified. No process terminated.' }
         Assert-HostClosed $Layout @($live)
-        Stop-Process -Id $live.ProcessId -ErrorAction Stop
-        Wait-Process -Id $live.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
+        $process=[Diagnostics.Process]::GetProcessById($live.ProcessId)
+        try { $process.Kill(); if(-not $process.WaitForExit(10000)){throw 'Orphan plugin process did not exit.'} }
+        finally { $process.Dispose() }
     }
 }
 function Get-SiteResponse([string]$Url) {

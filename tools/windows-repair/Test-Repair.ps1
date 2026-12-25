@@ -25,6 +25,23 @@ try {
     [IO.File]::WriteAllText((Join-Path $layout.Profile 'package.json'),'{"dependencies":{"@pm-design/harness-app":"existing-registration"}}')
     [IO.File]::WriteAllText((Join-Path $layout.Profile 'pnpm-lock.yaml'),'UNCHANGED_LOCK')
     $node=Join-Path $Fixture 'runtime\bin\node.exe'
+    Copy-Item -LiteralPath $node -Destination (Join-Path $layout.Root 'runtime\bin\node.exe') -Force
+    $unrelated=Start-Process -FilePath $node -ArgumentList @('-e','"setInterval(()=>{},1000)"') -PassThru -WindowStyle Hidden
+    $child=Start-Process -FilePath (Join-Path $layout.Root 'runtime\bin\node.exe') -ArgumentList @('-e','"setInterval(()=>{},1000)"') -PassThru -WindowStyle Hidden
+    try {
+        $matched=@(Get-PluginProcesses $layout)
+        Check ($matched.Count -eq 1 -and $matched[0].ProcessId -eq $child.Id) 'Only exact plugin executable matched'
+        Reject {Stop-OrphanPluginProcesses $layout $matched} 'Live parent blocks process termination; unrelated Node remains alive'
+        Check (-not $child.HasExited -and -not $unrelated.HasExited) 'No active or unrelated process killed'
+    } finally {if(-not $child.HasExited){$child.Kill();$child.WaitForExit()}; if(-not $unrelated.HasExited){$unrelated.Kill();$unrelated.WaitForExit()}; $child.Dispose();$unrelated.Dispose()}
+    $orphanExe=Join-Path $layout.Root 'runtime\bin\node.exe'
+    $spawnScript='$p=Start-Process -FilePath '''+$orphanExe.Replace("'","''")+''' -ArgumentList @(''-e'',''"setInterval(()=>{},1000)"'') -WindowStyle Hidden -PassThru; $p.Id | Set-Content -LiteralPath '''+(Join-Path $temp 'orphan-pid.txt')+''''
+    $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($spawnScript))
+    $helper=Start-Process powershell.exe -ArgumentList @('-NoLogo','-NoProfile','-EncodedCommand',$encoded) -PassThru -WindowStyle Hidden
+    $helper.WaitForExit(); Check ($helper.ExitCode -eq 0) 'Create real orphan plugin process'; $helper.Dispose()
+    $orphanPid=[int](Get-Content -LiteralPath (Join-Path $temp 'orphan-pid.txt'))
+    try { $matched=@(Get-PluginProcesses $layout); Check ($matched.Count -eq 1) 'Orphan plugin found'; Stop-OrphanPluginProcesses $layout $matched; Check (-not(Get-CimInstance Win32_Process -Filter "ProcessId=$orphanPid")) 'Orphan stopped'; $checks.Add('Real orphan Windows Node process scoped to plugin and current user is stopped after parent exit') }
+    finally { $remaining=Get-CimInstance Win32_Process -Filter "ProcessId=$orphanPid"; if($remaining){Stop-Process -Id $orphanPid} }
     $create=Join-Path $temp 'create.cjs'
     [IO.File]::WriteAllText($create,'const {createRequire}=require("node:module");const r=createRequire(process.argv[2]+"/runtime/package.json");const DB=r("better-sqlite3");const db=new DB(process.argv[3]);db.exec("CREATE TABLE projects(name TEXT); INSERT INTO projects VALUES(''saved local project'')");db.close();')
     & $node $create $Fixture (Join-Path $layout.Data 'pm-design.sqlite'); Check ($LASTEXITCODE -eq 0) 'Create actual SQLite fixture'

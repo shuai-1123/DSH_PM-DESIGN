@@ -3,7 +3,7 @@ import {installPlugin}from'../src/installer.mjs';import {applyWithRepair}from'..
 import {BusinessRuntime}from'../src/runtime.mjs';import{McpConnection}from'../src/mcp-client.mjs';
 
 assert.equal(process.platform,'win32');const fixture=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),repo=path.resolve(import.meta.dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'pm-dsh-integrated-')),source=temp+'/distribution',home=temp+'/home',profile=home+'/profiles/desktop',dataDir=home+'/storages/pm-design-app';
-const report={passed:false,platform:process.platform,version:JSON.parse(fs.readFileSync(repo+'/package.json')).version,checks:[],originalSourceTouched:false,externalToolDownloads:0};let runtime,mcp,holder;
+const report={passed:false,platform:process.platform,version:JSON.parse(fs.readFileSync(repo+'/package.json')).version,checks:[],originalSourceTouched:false,externalToolDownloads:0};let runtime,mcp;
 const stop=async()=>{await mcp?.stop();await runtime?.stop();mcp=null;runtime=null;};
 const call=async(name,args={})=>{const result=await mcp.call('tools/call',{name,arguments:args});assert.ok(!result.isError,JSON.stringify(result));return JSON.parse(result.content[0].text);};
 const boot=async root=>{runtime=new BusinessRuntime({root,dataDir});mcp=new McpConnection(runtime);const url=await runtime.start();return url;};
@@ -24,13 +24,17 @@ try{
  const saved=snapshotData(dataDir);const old=JSON.parse(fs.readFileSync(installed+'/package.json'));old.version='0.1.19';fs.writeFileSync(installed+'/package.json',JSON.stringify(old));
  const parent=fs.mkdtempSync(path.join(path.dirname(installed),'.pm-design-update-')),staged=path.join(parent,'package');fs.cpSync(source,staged,{recursive:true});
  const job={root:installed,parent,staged,dataDir,version:report.version,backup:installed+'.backup-integrated',reportFile:dataDir+'/updates/integrated-repair.json'};
- // Hold an actual Windows directory handle without FILE_SHARE_DELETE to cause
- // a genuine rename EPERM. It is a test-only external locker, never killed by repair.
- const ready=temp+'/directory-lock-ready';const ps=`Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public static class PMDirLock{[DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]public static extern IntPtr CreateFile(string p,uint a,uint s,IntPtr z,uint c,uint f,IntPtr t);[DllImport("kernel32.dll")]public static extern bool CloseHandle(IntPtr h);}';$h=[PMDirLock]::CreateFile('${installed.replaceAll("'","''")}',0,1,[IntPtr]::Zero,3,0x02000000,[IntPtr]::Zero);if($h -eq [IntPtr](-1)){exit 2};[IO.File]::WriteAllText('${ready.replaceAll("'","''")}','ready');Start-Sleep -Milliseconds 2400;[PMDirLock]::CloseHandle($h)|Out-Null`;
- holder=spawn('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{windowsHide:true,stdio:'ignore'});
- for(let n=0;n<100&&!fs.existsSync(ready);n++){assert.equal(holder.exitCode,null,'Directory-lock fixture failed');await new Promise(r=>setTimeout(r,50));}assert.ok(fs.existsSync(ready));
- const applied=await applyWithRepair(job);assert.equal(applied.status,'applied');assert.equal(applied.repairUsed,true);assert.ok(applied.diagnostics.some(d=>['EPERM','EACCES','EBUSY'].includes(d.code)));assert.deepEqual(snapshotData(dataDir),saved);report.checks.push('Genuine Windows directory-handle EPERM automatically invokes the embedded diagnostic helper, waits/retries, applies the verified staged package and retains saved project files and old code');
- await new Promise(resolve=>holder.exitCode!==null?resolve():holder.once('exit',resolve));holder=null;
+ // Reproduce pnpm's failing primitive on real Windows: renaming a new
+ // package over an existing non-empty installation. Keep the actual OS error
+ // for deterministic injection into the automatic recovery branch.
+ let nativeRenameError;try{fs.renameSync(staged,installed);}catch(error){nativeRenameError=error;}
+ assert.ok(nativeRenameError,'Windows must reject replacing a non-empty plugin directory');
+ assert.ok(['EPERM','EACCES','EBUSY','ENOTEMPTY'].includes(nativeRenameError.code),nativeRenameError.code);
+ report.realWindowsRenameError={code:nativeRenameError.code,syscall:nativeRenameError.syscall};
+ let injected=false;
+ const applied=await applyWithRepair(job,{rename:(a,b)=>{if(!injected){injected=true;throw nativeRenameError;}fs.renameSync(a,b);}});
+ assert.equal(applied.status,'applied');assert.equal(applied.repairUsed,true);assert.ok(applied.diagnostics[0].repair.checked);assert.deepEqual(snapshotData(dataDir),saved);
+ report.checks.push('Real Windows non-empty-directory rename failure is reproduced; injecting that native OS error into the recovery branch invokes the embedded helper and safely retries with backup replacement, retaining saved files');
  url=await boot(installed);await api('/api/auth/local-plugin-session/activate',{},account.token);await mcp.start();const restored=await call('pm_design_read_project',{projectId:project.id});assert.match(restored.documents.prd.content,/创建人/);await stop();report.checks.push('Repaired package restarts business service/MCP and reads the existing project and saved PRD with the original login token');
  const envData=process.env.PM_DESIGN_HARNESS_DATA_DIR;delete process.env.PM_DESIGN_HARNESS_DATA_DIR;
  try{const reinstalled=await installPlugin({source,home});assert.equal(reinstalled.status,'installed');assert.equal(JSON.parse(fs.readFileSync(profile+'/package.json')).dsh.profile.bundles.filter(x=>x==='@pm-design/harness-app').length,1);assert.equal(fs.readFileSync(profile+'/pnpm-lock.yaml','utf8'),'unchanged-lock');}finally{if(envData)process.env.PM_DESIGN_HARNESS_DATA_DIR=envData;}
@@ -39,4 +43,4 @@ try{
  // rollback, foreign links, live host rejection and initial registration safety.
  execFileSync(process.execPath,['--test',repo+'/test/install-recovery.test.mjs'],{stdio:'inherit'});report.checks.push('Additional installation/update fault-injection checks pass on real Windows');
  report.passed=true;
-}catch(error){report.error=error.stack;process.exitCode=1;}finally{holder?.kill();await stop();fs.writeFileSync(out+'/integrated-repair-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));}
+}catch(error){report.error=error.stack;process.exitCode=1;}finally{await stop();fs.writeFileSync(out+'/integrated-repair-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));}

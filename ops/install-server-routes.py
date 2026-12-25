@@ -50,7 +50,17 @@ block=r'''(dsh_plugin_routes) {
   route {
    @dsh_binary path_regexp dsh_binary ^/dsh/downloads/([0-9]+\.[0-9]+\.[0-9]+)/([A-Za-z0-9._-]+)$
    handle @dsh_binary {
-    redir https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v{re.dsh_binary.1}/{re.dsh_binary.2} 302
+    route {
+     rewrite * /install/{re.dsh_binary.1}/{re.dsh_binary.2}
+     root * /opt/pm-design-dsh-distribution/public
+     @dsh_cached file
+     handle @dsh_cached {
+      file_server
+     }
+     handle {
+      redir https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v{re.dsh_binary.1}/{re.dsh_binary.2} 302
+     }
+    }
    }
    handle {
     uri strip_prefix /dsh

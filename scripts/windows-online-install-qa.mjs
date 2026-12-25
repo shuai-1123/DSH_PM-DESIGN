@@ -31,7 +31,10 @@ export async function prepareOnlineInstall(distribution,out){
   const nodeDir=path.join(temp,`node-v${nodeVersion}-win-x64`),node=path.join(nodeDir,'node.exe');
   const env={...process.env,DSH_HOME:home,PATH:nodeDir+path.delimiter+path.join(tools,'node_modules/.bin')+path.delimiter+process.env.PATH,CI:'true'};
   delete env.PM_DESIGN_HARNESS_DATA_DIR;
-  await run(node,[path.join(nodeDir,'node_modules/npm/bin/npm-cli.js'),'install','--prefix',tools,'--no-audit','--no-fund','--ignore-scripts','@deepseek-ai/dsh@0.2.2-rc.1','pnpm@10.32.1'],env);
+  console.log('Preparing pinned pnpm test tool');
+  await run(node,[path.join(nodeDir,'node_modules/npm/bin/npm-cli.js'),'install','--prefix',tools,'--no-audit','--no-fund','--ignore-scripts','pnpm@10.32.1'],env);
+  console.log('Preparing pinned DSH host with pnpm');
+  await run(node,[path.join(tools,'node_modules/pnpm/bin/pnpm.cjs'),'add','--dir',tools,'--ignore-scripts','--reporter','append-only','@deepseek-ai/dsh@0.2.2-rc.1'],env,480000);
   const cli=path.join(tools,'node_modules/@deepseek-ai/dsh/lib/bin.js');
   const url='https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v0.1.18/pm-design-harness-0.1.18-win32-x64.tgz';
   await run(node,[cli,'plugin','--profile','web','add',url],env);

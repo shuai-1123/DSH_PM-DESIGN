@@ -70,6 +70,17 @@ try {
         Remove-Item -LiteralPath (Join-Path $layout.Data 'runtime.lock')
         $logs=@(Get-ChildItem -LiteralPath (Join-Path $env:LOCALAPPDATA 'PMDesignDSHRepair') -Filter '*.json')
         foreach($log in $logs) {Check (-not((Get-Content -LiteralPath $log.FullName -Raw).Contains('SECRET_SENTINEL_DO_NOT_LOG'))) 'Report excludes account secret'}
+        $verifiedZip=Join-Path ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($Fixture))) 'verified-package.zip'
+        Check ((Get-FileDigest $verifiedZip) -eq $release.Asset.sha256) 'Original-site full ZIP SHA256 verified'
+        $cache=Join-Path $env:LOCALAPPDATA 'PMDesignDSHRepair\cache'; New-Item -ItemType Directory -Path $cache -Force | Out-Null
+        Copy-Item -LiteralPath $verifiedZip -Destination (Join-Path $cache ($release.Asset.sha256+'.zip'))
+        & (Join-Path $outPath 'repair-tool\PMDesign-DSH-Repair.exe') --no-pause
+        Check ($LASTEXITCODE -eq 0) 'Production executable completes actual official Windows-package repair'
+        Check ((Assert-Package $layout.Root) -eq $release.Version) 'Production repair installs official release'
+        Assert-Snapshot $protected @($layout.Data,$original)
+        Check ((Get-FileDigest (Join-Path $layout.Profile 'package.json')) -eq $registration) 'Production registration unchanged'
+        Check ((Get-FileDigest (Join-Path $layout.Profile 'pnpm-lock.yaml')) -eq $lock) 'Production lockfile unchanged'
+        $checks.Add('Production EXE end-to-end: live manifest, official 100MB Windows ZIP, SHA256/cache, safe extraction, code backup/replacement and all protected file hashes retained')
     } finally {$env:DSH_HOME=$envHome; $env:LOCALAPPDATA=$envLocal; $env:PM_DESIGN_HARNESS_DATA_DIR=$envData}
     Assert-Snapshot $protected @($layout.Data,$original)
     $report.passed=$true

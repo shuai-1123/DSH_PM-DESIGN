@@ -22,6 +22,7 @@ try:
    with (work/str(i)).open('rb') as src:
     while data:=src.read(1024*1024):dest.write(data);h.update(data)
  assert archive.stat().st_size==size and h.hexdigest()==asset['sha256']
+ shutil.copyfile(archive,out/'verified-package.zip')
  with zipfile.ZipFile(archive) as z:
   for e in z.infolist():assert not e.filename.startswith('/') and '..' not in pathlib.PurePosixPath(e.filename).parts
   z.extractall(out)

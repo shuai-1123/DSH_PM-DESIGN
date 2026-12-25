@@ -1,1 +1,36 @@
-
+name: Windows Repair QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build standalone repair EXE before downloading fixture
+        shell: powershell
+        run: tools/windows-repair/Build.ps1
+      - uses: actions/cache/restore@v4
+        id: fixture
+        with:
+          path: installed
+          key: pm-design-original-site-windows-0.1.19-1bda7101-v1
+      - name: Download SHA256-verified original-site fixture
+        if: steps.fixture.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: python scripts/download-site-release.py installed
+      - uses: actions/cache/save@v4
+        if: steps.fixture.outputs.cache-hit != 'true'
+        with:
+          path: installed
+          key: pm-design-original-site-windows-0.1.19-1bda7101-v1
+      - name: Test scope, orphan processes, data, rollback and production EXE repair
+        shell: powershell
+        run: tools/windows-repair/Test-Repair.ps1 -Fixture (Resolve-Path installed/pm-design-harness-win-x64).Path -Out windows-qa-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-repair-qa
+          path: windows-qa-results/

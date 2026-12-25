@@ -68,13 +68,24 @@ function Assert-Snapshot($Before, [string[]]$Paths) {
 function Get-PluginProcesses($Layout) {
     $prefix = $Layout.Scope.TrimEnd('\') + '\'
     $exact = (Join-Path $Layout.Root 'runtime\bin\node.exe')
+    $managedPrefix = (Join-Path $Layout.Data 'managed-runtime').TrimEnd('\') + '\'
     return @(Get-CimInstance Win32_Process | Where-Object {
-        $_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -and
-        ($_.ExecutablePath -eq $exact -or $_.ExecutablePath.Substring($prefix.Length) -match '^harness-app_tmp_[0-9_]+\\runtime\\bin\\node\.exe$')
+        if(-not $_.ExecutablePath){return $false}
+        if($_.ExecutablePath.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) -and ($_.ExecutablePath -eq $exact -or $_.ExecutablePath.Substring($prefix.Length) -match '^harness-app_tmp_[0-9_]+\\runtime\\bin\\node\.exe$')){return $true}
+        if($_.ExecutablePath.StartsWith($managedPrefix,[StringComparison]::OrdinalIgnoreCase) -and $_.ExecutablePath.Substring($managedPrefix.Length) -match '^([0-9]+\.[0-9]+\.[0-9]+)-([0-9a-f]{16})\\runtime\\bin\\node\.exe$'){
+            $cacheRoot=Join-Path $managedPrefix ($Matches[1]+'-'+$Matches[2]); $cacheKey=$Matches[2]
+            try{
+                Assert-SafePath $_.ExecutablePath
+                $identity=Get-Content -LiteralPath (Join-Path $cacheRoot 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+                $marker=Get-Content -LiteralPath (Join-Path $cacheRoot '.runtime-ready.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+                return ($identity.name -eq '@pm-design/harness-app' -and $marker.key -eq $cacheKey)
+            }catch{return $false}
+        }
+        return $false
     })
 }
 function Assert-HostClosed($Layout, $PluginProcesses) {
-    $hosts = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(DeepSeek[ -]?Harness|dsh)(\.exe)?$' })
+    $hosts = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(DeepSeek[ -]?Harness(?:[ -]?Desktop)?|dsh)(\.exe)?$' })
     if ($hosts.Count) { throw 'DSH is still running. Save your work and completely exit DSH, including its tray icon, then run this tool again.' }
     $lock = Join-Path $Layout.Data 'runtime.lock'
     if (Test-Path -LiteralPath $lock) {

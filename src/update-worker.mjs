@@ -18,7 +18,13 @@ export function replacePlugin(job,{rename=fs.renameSync,allowMissing=false}={}){
 export async function applyWithRepair(job,{rename=fs.renameSync,repair=repairWindowsProcesses,platform=process.platform,delay=ms=>new Promise(resolve=>setTimeout(resolve,ms)),allowMissing=false,onProgress=()=>{},helperDirectory}={}){
  validateLocations(job);const before=snapshotData(job.dataDir);let last;const diagnostics=[];let repairUsed=false;
  for(let attempt=0;attempt<5;attempt++){
-  try{verifyData(job.dataDir,before);const result=replacePlugin(job,{rename,allowMissing});verifyData(job.dataDir,before);return {...result,repairUsed,diagnostics,protectedFiles:Object.keys(before).length};}
+  try{verifyData(job.dataDir,before);const result=replacePlugin(job,{rename,allowMissing});
+   try{verifyData(job.dataDir,before);}catch(changed){
+    const retained=job.root+'.backup-incomplete-'+Date.now();
+    try{rename(job.root,retained);if(fs.existsSync(job.backup))rename(job.backup,job.root);}catch(rollback){changed.message+='；代码回退受阻，备份保留于 '+job.backup+'：'+rollback.message;}
+    throw changed;
+   }
+   return {...result,repairUsed,diagnostics,protectedFiles:Object.keys(before).length};}
   catch(error){last=error;if(!permissionFailure(error)||attempt===4)break;
    const record=diagnose(job,error);diagnostics.push(record);onProgress({status:'repairing',attempt:attempt+1,diagnostics});
    if(!record.parentWritable||record.safetyError)break;

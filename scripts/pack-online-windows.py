@@ -24,8 +24,7 @@ with tarfile.open(out) as t:
  assert all(m.name.startswith('package/') and m.isfile() for m in t.getmembers())
  assert json.load(t.extractfile('package/package.json'))['version']==version
  assert t.extractfile('package/runtime/bin/node.exe').read(2)==b'MZ'
- for key in ['src/index.mjs','dist/client.js','runtime/server/index.js','runtime/mcp/pm-design-mcp.mjs']:
-  if key.startswith('runtime/mcp'):continue
+ for key in ['src/index.mjs','dist/client.js','runtime/server/index.js','runtime/mcp/server.mjs']:
   assert t.getmember('package/'+key)
 sha=hashlib.sha256(out.read_bytes()).hexdigest();pathlib.Path(str(out)+'.sha256').write_text(sha+'  '+out.name+'\n')
 print(json.dumps({'file':str(out),'bytes':out.stat().st_size,'sha256':sha,'entries':len(seen),'npmPackageRoot':True,'requiresInstallScripts':False},indent=2))

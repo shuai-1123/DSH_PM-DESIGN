@@ -71,8 +71,8 @@ sealed class RepairRaw : PSHostRawUserInterface {
 static class Launcher {
     static int Main(string[] args){
         Console.OutputEncoding=new UTF8Encoding(false);
-        bool diagnose=false,noPause=false;
-        foreach(string a in args){if(a=="--diagnose")diagnose=true;else if(a=="--no-pause")noPause=true;else{Console.Error.WriteLine("Supported options: --diagnose --no-pause");return 2;}}
+        bool diagnose=false,noPause=false;string updateJob="";
+        for(int i=0;i<args.Length;i++){string a=args[i];if(a=="--diagnose")diagnose=true;else if(a=="--no-pause")noPause=true;else if(a=="--update-job" && i+1<args.Length){updateJob=Path.GetFullPath(args[++i]);noPause=true;}else{Console.Error.WriteLine("Supported options: --diagnose --no-pause --update-job <file>");return 2;}}
         var host=new RepairHost(); int result=1;
         try {
             string script;
@@ -81,12 +81,12 @@ static class Launcher {
             // Load functions without the standalone script's exit/pause wrapper.
             int end=script.LastIndexOf("if ($MyInvocation.InvocationName -ne '.') {",StringComparison.Ordinal);
             if(end<0)throw new InvalidDataException("Embedded implementation invalid.");
-            script=script.Substring(0,end)+"\nInvoke-Repair\n";
+            script=script.Substring(0,end)+"\nif($UpdateJob){Invoke-UpdateRepair $UpdateJob}else{Invoke-Repair}\n";
             using(var runspace=RunspaceFactory.CreateRunspace(host)){
                 runspace.Open();
                 using(var ps=PowerShell.Create()){
                     ps.Runspace=runspace;
-                    ps.AddScript(script).AddParameter("DiagnoseOnly",diagnose).AddParameter("NoPause",true);
+                    ps.AddScript(script).AddParameter("DiagnoseOnly",diagnose).AddParameter("NoPause",true).AddParameter("UpdateJob",updateJob);
                     var output=ps.Invoke(); foreach(var item in output)Console.WriteLine(item);
                     foreach(var error in ps.Streams.Error)Console.Error.WriteLine(error.ToString());
                     result=ps.HadErrors?1:host.ExitCode;

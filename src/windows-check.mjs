@@ -24,7 +24,7 @@ try{
  report.ok=true;
 }catch(error){report.error=error.message;process.exitCode=1;}
 finally{
- mcp.stop();await runtime.stop();
+ await mcp.stop();await runtime.stop();
  // Keep diagnostics, remove temporary account and database.
  const log=path.join(dataDir,'service.log');const logText=fs.existsSync(log)?fs.readFileSync(log,'utf8'):'';
  fs.rmSync(dataDir,{recursive:true,force:true});fs.mkdirSync(dataDir,{recursive:true});

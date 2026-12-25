@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {ensureRuntimeCache} from './runtime-cache.mjs';
 
 export const pluginRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const pluginVersion=JSON.parse(fs.readFileSync(path.join(pluginRoot,'package.json'),'utf8')).version;
@@ -19,7 +20,7 @@ export function childEnvironment({dataDir,port,root=pluginRoot}){
 async function freePort(preferred=0){return new Promise((resolve,reject)=>{const s=createServer();s.on('error',reject);s.listen(preferred,'127.0.0.1',()=>{const port=s.address().port;s.close(error=>error?reject(error):resolve(port));});});}
 export class BusinessRuntime {
   child=null;url=null;log=null;starting=null;lock=null;
-  constructor({dataDir=dataDirectory(),root=pluginRoot}={}){this.dataDir=dataDir;this.root=root;}
+  constructor({dataDir=dataDirectory(),root=pluginRoot}={}){this.dataDir=dataDir;this.root=root;this.executionRoot=root;}
   async start(){
     if(this.child&&this.url)return this.url;
     if(this.starting)return this.starting;
@@ -31,14 +32,15 @@ export class BusinessRuntime {
     const lock=path.join(this.dataDir,'runtime.lock');
     if(fs.existsSync(lock)){let owner;try{owner=JSON.parse(fs.readFileSync(lock,'utf8'));}catch{}let live=false;if(Number.isInteger(owner?.pid)){try{process.kill(owner.pid,0);live=true;}catch(error){live=error.code!=='ESRCH';}}if(live)throw new Error('此 PM Design 插件数据空间已在另一个 Harness 实例中运行，请先关闭该实例。');fs.unlinkSync(lock);}
     const fd=fs.openSync(lock,'wx',0o600);fs.writeFileSync(fd,JSON.stringify({pid:process.pid}));fs.closeSync(fd);this.lock=lock;
-    const entry=path.join(this.root,'runtime/server/index.js');
+    this.executionRoot=ensureRuntimeCache(this.root,this.dataDir);
+    const entry=path.join(this.executionRoot,'runtime/server/index.js');
     if(!fs.existsSync(entry))throw new Error('插件资源尚未构建，请运行 npm run build');
     const portFile=path.join(this.dataDir,'service-port.json');let preferred=0;try{preferred=JSON.parse(fs.readFileSync(portFile,'utf8')).port||0;}catch{}
     const port=await freePort(preferred);fs.writeFileSync(portFile,JSON.stringify({port}),{mode:0o600});
     this.log=fs.openSync(path.join(this.dataDir,'service.log'),'a',0o600);
     const platformFile=path.join(this.root,'runtime/platform.json');
     if(fs.existsSync(platformFile)){const target=JSON.parse(fs.readFileSync(platformFile,'utf8'));if(target.platform!==process.platform||target.arch!==process.arch)throw new Error(`此安装包适用于 ${target.platform} ${target.arch}，当前系统为 ${process.platform} ${process.arch}`);}
-    const child=spawn(runtimeExecutable(this.root),[path.join(this.root,'src/service-entry.mjs')],{cwd:path.join(this.root,'runtime'),env:childEnvironment({dataDir:this.dataDir,port,root:this.root}),stdio:['ignore',this.log,this.log,'ipc'],windowsHide:true});
+    const child=spawn(runtimeExecutable(this.executionRoot),[path.join(this.executionRoot,'src/service-entry.mjs')],{cwd:path.join(this.executionRoot,'runtime'),env:childEnvironment({dataDir:this.dataDir,port,root:this.executionRoot}),stdio:['ignore',this.log,this.log,'ipc'],windowsHide:true});
     this.child=child;
     let startupError;
     child.once('error',error=>{startupError=error;});

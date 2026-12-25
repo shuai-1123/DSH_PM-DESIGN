@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@pm-design/harness-app',factory:(require)=>{
   const React=require('react');const h=React.createElement;
-  const CLIENT_VERSION='0.1.18';
+  const CLIENT_VERSION='0.1.20';
   async function waitForRuntimeInfo({timeoutMs=8000,pollMs=100,signal}={}){
     const deadline=Date.now()+timeoutMs;
     while(true){
@@ -43,7 +43,7 @@ window.__ModuleLoader__.load({id:'@pm-design/harness-app',factory:(require)=>{
         }catch(error){patch({message:'检查失败：'+error.message});}finally{patch({busy:false});}
       },
       install:async()=>{
-        if(state.busy||!state.target)return;const target=state.target,registry=state.registry;patch({busy:true,message:'正在由 DSH 下载并安装更新，请勿关闭 DSH…'});
+        if(state.busy||!state.target)return;const target=state.target,registry=state.registry;patch({busy:true,message:'正在从原站点下载并校验更新，请勿关闭 DSH…'});
         try{if(state.github){const result=await github('stage');patch({target:null,message:result.message});return;}const manager=getManager();if(!manager)throw new Error('DSH 更新服务不可用');const value=unwrap(await manager.updateBundle('@pm-design/harness-app',target,{registry,requestId:crypto.randomUUID()}));const result=value.result;
           if(value.step!=='install'||!result?.changed||!['applied','restart-required','overridden'].includes(result.application)){const restored=value.restore?.changed?'，已恢复原版本':'';throw new Error((result?.error?.diagnostic||result?.error?.code||result?.packageResult?.kind||'更新未完成')+restored);}
           patch({target:null,message:result.application==='applied'?'更新已安装。请完全退出并重新打开 DSH，使界面与后台统一加载新版本。':'更新已下载。请完全退出并重新打开 DSH 后生效。本地项目数据保留。'});
@@ -55,7 +55,7 @@ window.__ModuleLoader__.load({id:'@pm-design/harness-app',factory:(require)=>{
   function apply(ctx){
     const channel=crypto.randomUUID();let frame=null;setVisible(visible,false);
     let manager=null;ctx.inject?.(['remote.pluginManager'],child=>{manager=child.remote.pluginManager;return()=>{manager=null;};});
-    const updater=createUpdateController(()=>manager,async(action)=>{const runtime=await info();if(!runtime.updater)return null;const response=await fetch(runtime.updater.url+'/'+action,{method:'POST',headers:{Authorization:'Bearer '+runtime.updater.token}});const value=await response.json();if(!response.ok)throw new Error(value.error||'更新请求失败');return value;});
+    const updater=createUpdateController(()=>manager,async(action)=>{const runtime=await info();if(!runtime.updater)throw new Error('原站点更新服务尚未就绪，请重新启动 DSH');const response=await fetch(runtime.updater.url+'/'+action,{method:'POST',headers:{Authorization:'Bearer '+runtime.updater.token}});const value=await response.json();if(!response.ok)throw new Error(value.error||'更新请求失败');return value;});
 let restored=[];try{restored=JSON.parse(localStorage.getItem('pm-design-harness-session-bindings')||'[]');}catch{}const sessionsByProject=new Map(Array.isArray(restored)?restored:[]);const deliveries=new Map();
     const stylesheet=document.createElement('style');stylesheet.dataset.plugin='@pm-design/harness-app';
     stylesheet.textContent=`body.pm-design-panel-open #root{width:calc(100vw - var(--pm-design-width,66vw));min-width:0}.pm-harness-panel{visibility:visible;position:fixed;inset:0 0 0 auto;width:var(--pm-design-width,66vw);z-index:90;display:flex;flex-direction:column;background:#fff;color:#172137;border-left:1px solid #dce3ed;pointer-events:auto;box-shadow:-8px 0 28px #1426440a}.pm-harness-panel header{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-bottom:1px solid #e5eaf1;font:14px system-ui}.pm-harness-panel header strong{margin-right:auto}.pm-harness-panel button,.pm-harness-launch{cursor:pointer;border:1px solid #dce3ed;border-radius:7px;padding:7px 12px;background:#fff;color:#24354e;font:13px system-ui}.pm-harness-panel button:focus-visible,.pm-harness-launch:focus-visible{outline:2px solid #2467e9;outline-offset:2px}.pm-harness-panel iframe{border:0;flex:1;width:100%;min-height:0}.pm-harness-error{margin:24px;font:14px/1.7 system-ui}.pm-harness-launch{margin:8px;white-space:nowrap}.pm-harness-panel input{width:70px}.pm-harness-fallback{position:fixed;top:8px;right:16px;z-index:89;pointer-events:auto}body:has(.pm-harness-native-launch) .pm-harness-fallback{display:none}.pm-harness-edge{position:fixed;right:0;top:44%;z-index:89;pointer-events:auto;border:1px solid #cdd9ed;border-right:0;border-radius:10px 0 0 10px;background:#eff5ff;color:#2057a7;padding:16px 8px;writing-mode:vertical-rl;letter-spacing:4px;cursor:pointer}.pm-harness-update{position:fixed;inset:0;z-index:110;background:#15274255;display:grid;place-items:center;pointer-events:auto}.pm-harness-update article{width:min(450px,90vw);padding:24px;border-radius:14px;background:#fff;color:#172137;font:14px/1.8 system-ui;box-shadow:0 16px 64px #14264444}.pm-harness-update button{padding:7px 14px;margin:8px 8px 0 0;cursor:pointer}.pm-harness-launch[aria-expanded=true]{background:#edf4ff;color:#2057a7}`;

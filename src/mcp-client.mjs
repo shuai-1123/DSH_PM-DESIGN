@@ -12,7 +12,8 @@ export class McpConnection {
   async start(){
     if(this.child)return;
     const base=await this.runtime.start();
-    this.child=spawn(runtimeExecutable(this.runtime.root),[path.join(this.runtime.root,'runtime/mcp/server.mjs')],{cwd:path.join(this.runtime.root,'runtime'),env:mcpEnvironment(base),stdio:['pipe','pipe','pipe'],windowsHide:true});
+    const root=this.runtime.executionRoot||this.runtime.root;
+    this.child=spawn(runtimeExecutable(root),[path.join(root,'runtime/mcp/server.mjs')],{cwd:path.join(root,'runtime'),env:mcpEnvironment(base),stdio:['pipe','pipe','pipe'],windowsHide:true});
     readline.createInterface({input:this.child.stdout}).on('line',line=>{let message;try{message=JSON.parse(line);}catch{return;}if(message.method&&message.id){this.child?.stdin.write(JSON.stringify({jsonrpc:'2.0',id:message.id,error:{code:-32601,message:'请在 Harness 对话中明确选择 Skill 后重试'}})+'\n');return;}const pending=this.pending.get(message.id);if(!pending)return;this.pending.delete(message.id);clearTimeout(pending.timer);message.error?pending.reject(new Error(message.error.message)):pending.resolve(message.result);});
     this.child.stderr.on('data',()=>{});
     this.child.on('error',error=>this.#fail(error));
@@ -32,5 +33,5 @@ export class McpConnection {
       this.child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');
     });
   }
-  stop(){this.child?.kill();this.child=null;this.#fail(new Error('PM Design 工具已停止'));}
+  async stop(){const child=this.child;this.child=null;this.#fail(new Error('PM Design 工具已停止'));if(!child||child.exitCode!==null||child.signalCode!==null)return;await new Promise(resolve=>{const timer=setTimeout(()=>child.kill('SIGKILL'),3000);timer.unref();child.once('exit',()=>{clearTimeout(timer);resolve();});child.kill();});}
 }

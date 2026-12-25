@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
-param([switch]$DiagnoseOnly, [switch]$NoPause, [string]$Profile = 'desktop')
+param([switch]$DiagnoseOnly, [switch]$NoPause, [string]$Profile = 'desktop', [string]$UpdateJob = '')
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 # Use the operating system's Windows PowerShell modules even when launched by
@@ -67,9 +67,10 @@ function Assert-Snapshot($Before, [string[]]$Paths) {
 }
 function Get-PluginProcesses($Layout) {
     $prefix = $Layout.Scope.TrimEnd('\') + '\'
+    $exact = (Join-Path $Layout.Root 'runtime\bin\node.exe')
     return @(Get-CimInstance Win32_Process | Where-Object {
         $_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -and
-        ($_.ExecutablePath.Substring($prefix.Length) -match '^harness-app(?:_tmp_[0-9_]+)?\\runtime\\bin\\node\.exe$')
+        ($_.ExecutablePath -eq $exact -or $_.ExecutablePath.Substring($prefix.Length) -match '^harness-app_tmp_[0-9_]+\\runtime\\bin\\node\.exe$')
     })
 }
 function Assert-HostClosed($Layout, $PluginProcesses) {
@@ -178,6 +179,19 @@ function Install-Code([string]$Root, [string]$StagedRoot, [scriptblock]$Move = {
         throw $reason
     }
     return $backup
+}
+function Invoke-UpdateRepair([string]$JobFile) {
+    $job=Get-Content -LiteralPath $JobFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    Assert-SafePath $job.root; Assert-SafePath $job.staged; Assert-SafePath $job.dataDir
+    $null=Assert-Package $job.staged $job.version
+    if(Test-Path -LiteralPath $job.root){$null=Assert-Package $job.root}
+    $rootFull=[IO.Path]::GetFullPath($job.root).TrimEnd('\')+'\'
+    if([IO.Path]::GetFullPath($job.dataDir).StartsWith($rootFull,[StringComparison]::OrdinalIgnoreCase)){throw 'Data path must remain outside plugin code.'}
+    $layout=@{Root=$job.root;Scope=[IO.Path]::GetDirectoryName($job.root);Data=$job.dataDir}
+    $processes=@(Get-PluginProcesses $layout)
+    Assert-HostClosed $layout $processes
+    Stop-OrphanPluginProcesses $layout $processes
+    @{checked=$true;orphanProcessesStopped=$processes.Count;permissionChanges=$false;projectDataWritten=$false} | ConvertTo-Json -Compress
 }
 function Invoke-Repair {
     [Console]::OutputEncoding=New-Object Text.UTF8Encoding($false)

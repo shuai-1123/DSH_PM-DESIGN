@@ -20,3 +20,4 @@ source-baseline.json
 vendor/pm-design/apps/web/share-builtin.json
 
 __pycache__/
+src/repair/PMDesign-DSH-Maintenance.exe

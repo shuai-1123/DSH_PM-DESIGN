@@ -107,6 +107,14 @@ try {
         $checks.Add('Repaired official package restarts business service and MCP, loads native canvas and reads retained SQLite project with its own bundled runtime')
     } finally {$env:DSH_HOME=$envHome; $env:LOCALAPPDATA=$envLocal; $env:PM_DESIGN_HARNESS_DATA_DIR=$envData}
     Assert-Snapshot $protected @($layout.Data,$original)
+    $repo=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+    $integrated=Join-Path $repo 'scripts\windows-integrated-repair-qa.mjs'
+    if(Test-Path -LiteralPath $integrated){
+        Copy-Item -LiteralPath (Join-Path $outPath 'repair-tool\PMDesign-DSH-Repair.exe') -Destination (Join-Path $repo 'src\repair\PMDesign-DSH-Maintenance.exe')
+        Copy-Item -LiteralPath (Join-Path $outPath 'repair-tool\PMDesign-DSH-Repair.exe.config') -Destination (Join-Path $repo 'src\repair\PMDesign-DSH-Maintenance.exe.config')
+        & $node $integrated $Fixture $outPath
+        Check ($LASTEXITCODE -eq 0) 'Integrated installer, update repair and external runtime QA'
+    }
     $report.passed=$true
 } catch { $report.error=$_.Exception.ToString(); throw }
 finally {

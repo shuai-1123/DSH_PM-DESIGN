@@ -13,7 +13,7 @@ export async function apply(ctx){
   const startup={state:'starting',version:pluginVersion,logPath:path.join(runtime.dataDir,'service.log')};
   // Install before starting native services so a cold boot can also report failure.
   ctx.on('webserver/index-inject',table=>table.push({kind:'global',name:'__PM_DESIGN_RUNTIME__',value:{...startup}}));
-  ctx.on('dispose',async()=>{mcp.stop();await updater.stop();await runtime.stop();});
+  ctx.on('dispose',async()=>{await Promise.all([mcp.stop(),runtime.stop(),updater.stop()]);});
   try{
     const url=await runtime.start();await mcp.start();
     const workspacePath=path.join(runtime.dataDir,'agent-workspace');fs.mkdirSync(workspacePath,{recursive:true});
@@ -49,5 +49,5 @@ export async function apply(ctx){
         }finally{const end=performance.now();metrics.record({at:new Date().toISOString(),agentId,tool:tool.name,ok,queueMs:Math.round((started-queuedAt)*100)/100,identityMs:Math.round(((checked===started?end:checked)-started)*100)/100,executeMs:Math.round((checked===started?0:(finished===started?end:finished)-executed)*100)/100,totalMs:Math.round((end-queuedAt)*100)/100,inputBytes:Buffer.byteLength(JSON.stringify(args||{})),outputBytes:result?Buffer.byteLength(JSON.stringify(result)):0});}
       });queue=operation;return operation;
     }}));
-  }catch(error){mcp.stop();await updater.stop();await runtime.stop();Object.assign(startup,{state:'failed',error:error instanceof Error?error.message:String(error)});}
+  }catch(error){await Promise.all([mcp.stop(),updater.stop(),runtime.stop()]);Object.assign(startup,{state:'failed',error:error instanceof Error?error.message:String(error)});}
 }

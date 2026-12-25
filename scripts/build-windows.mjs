@@ -48,6 +48,8 @@ fs.writeFileSync(path.join(plugin,'runtime/dependency-inventory.json'),JSON.stri
 fs.writeFileSync(path.join(plugin,'THIRD-PARTY-NOTICES.md'),'# Windows runtime dependencies\n\nNode.js license: runtime/bin/NODE-LICENSE. Each dependency retains its license files.\n\n'+inventory.map(item=>`- ${item.name} ${item.version}: ${typeof item.license==='string'?item.license:JSON.stringify(item.license)}`).join('\n')+'\n');
 fs.copyFileSync(path.join(root,'docs/WINDOWS.md'),path.join(plugin,'README.md'));
 fs.copyFileSync(path.join(root,'docs/WINDOWS.md'),path.join(plugin,'Windows-installation.md'));
+if(!fs.existsSync(path.join(plugin,'src/repair/PMDesign-DSH-Maintenance.exe')))throw Error('Build and verify the bundled maintenance executable on Windows before packaging');
+fs.writeFileSync(path.join(plugin,'Install-PMDesign.cmd'),'@echo off\r\nsetlocal\r\nchcp 65001 >nul\r\necho Save your work and completely exit DSH, including the tray icon.\r\n"%~dp0runtime\\bin\\node.exe" "%~dp0src\\installer.mjs"\r\nset "PM_DSH_INSTALL_EXIT=%ERRORLEVEL%"\r\necho.\r\npause\r\nexit /b %PM_DSH_INSTALL_EXIT%\r\n');
 fs.writeFileSync(path.join(plugin,'Windows-self-check.cmd'),'@echo off\r\nsetlocal\r\nchcp 65001 >nul\r\n"%~dp0runtime\\bin\\node.exe" "%~dp0src\\windows-check.mjs"\r\nset "PM_DSH_CHECK_EXIT=%ERRORLEVEL%"\r\necho.\r\necho Diagnostic complete. This window can be closed.\r\npause\r\nexit /b %PM_DSH_CHECK_EXIT%\r\n');
 
 const binaries=[],pathErrors=[];let files=0,maxPathLength=0;

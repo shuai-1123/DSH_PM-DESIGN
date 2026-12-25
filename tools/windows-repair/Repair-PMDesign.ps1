@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 [CmdletBinding()]
 param([switch]$DiagnoseOnly, [switch]$NoPause, [string]$Profile = 'desktop')
 Set-StrictMode -Version Latest

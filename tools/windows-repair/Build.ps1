@@ -1,4 +1,4 @@
-param([string]$Out = 'windows-qa-results\repair-tool')
+﻿param([string]$Out = 'windows-qa-results\repair-tool')
 $ErrorActionPreference='Stop'
 New-Item -ItemType Directory -Path $Out -Force | Out-Null
 $outPath=(Resolve-Path $Out).Path

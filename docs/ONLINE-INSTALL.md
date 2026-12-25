@@ -1,33 +1,29 @@
-# PM Design for DSH：在线安装（Windows x64）
+# PM Design DSH 0.1.19：原站点安装和更新
 
-在 DSH「插件 → 添加插件」的「包名或地址」输入框中粘贴：
+Windows x64 在线安装地址：
 
 ```text
-https://pmhub.fun/dsh/install/0.1.18/pm-design-harness-0.1.18-win32-x64.tgz
+https://pmhub.fun/dsh/install/0.1.19/pm-design-harness-0.1.19-win32-x64.tgz
 ```
 
-[GitHub 备用地址](https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v0.1.18/pm-design-harness-0.1.18-win32-x64.tgz)。原站点直连地址直接提供同一份安装包，不跳转 GitHub；SHA256 为 `26336e937919014b0fcb946d5eed5be58d8d457f5acfb6c857e322e1cc060387`。
+在 DSH「插件 → 添加插件 → 包名或地址」粘贴，点击「安装」和「立即启用」，再完全退出并重启 DSH。
 
-选择安装，完成后点击「立即启用」，再重启 DSH。无需提前下载、解压、选择本地路径，也无需 GitHub 登录。此链接是插件包地址，不是 GitHub 仓库首页。
-
-若所用 DSH 版本界面只有本地路径选择器，该选择器不能填写网址。可使用支持在线包的 DSH 插件管理界面，或在当前 DSH 配置对应的终端安装：
+0.1.18 及更早版本内置旧源约束，需要从原站点安装 0.1.19 一次。已有包可在退出 DSH 后使用对应配置的终端替换：
 
 ```sh
-dsh plugin --profile web add "https://pmhub.fun/dsh/install/0.1.18/pm-design-harness-0.1.18-win32-x64.tgz"
+dsh plugin --profile desktop add "https://pmhub.fun/dsh/install/0.1.19/pm-design-harness-0.1.19-win32-x64.tgz"
 ```
 
-上例对应 Web 配置；桌面应用已初始化的配置使用 `--profile desktop`，不要把插件装到与实际使用不同的配置。不要同时启用本地路径版和在线版，否则会重复启动同一数据空间。已有用户继续使用插件内的「检查更新」即可，不需要更换安装方式。
+桌面配置需要已由 DSH 桌面应用初始化。Web 版使用 `--profile web`。CLI 的 add 可替换同名旧包，保留单个组合包入口；插件项目数据位于 DSH_HOME/storages/pm-design-app，不在插件代码目录内。不要删除数据目录。若界面提示已安装，也可仅移除旧插件代码后重新添加，保留数据。
 
-包内含 Windows Node.js、原型/PRD 工作区及 MCP。登录后直接分享；默认项目数据仍保存在 DSH 数据目录，更新和重新安装插件不迁移或删除项目。
+新版本检查使用 https://pmhub.fun/dsh/updates/stable.json，更新包位于 https://pmhub.fun/dsh/install/。更新器不请求 GitHub，不使用外部回退，也不接受跨站重定向。下载后核对大小与完整 SHA256，完全退出 DSH 后备份并替换。网络中断、来源不符或校验失败不替换原代码。
 
-`.tgz` 是首次在线安装包；`.zip` 保留供本地路径安装和插件内整包更新。两者来自同一份 0.1.18 Windows 构建。源码仓库可以私有，公开发行仓库必须保留公开。
+MCP 和业务运行时已内置。登录后分享仍复用原分享服务，无需配置密钥；普通本地编辑不会自动上传。
 
-## 验收
+发布验收记录： https://pmhub.fun/dsh/install/0.1.19/validation.json
 
-已通过 Windows x64、DSH Web 0.2.2-rc.1、Edge 环境的真实公开地址安装和界面“立即启用”，以及该安装目录内的 MCP 项目创建、原型/PRD 回填、新增字段自动刷新、放大预览、在线更新替换、备份与数据库保留。38 项回归通过。分享完整流程在原服务源码的隔离实例验证；本轮未发起真实模型推理或生产账号分享。
+## 已通过的验证
 
-[公开验收记录](https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v0.1.18/online-install-validation-0.1.18.json)
+41 项回归通过。真实 Windows 已验证原站点完整下载、8 段合并、完整 SHA256、进程退出后替换、代码备份、SQLite 字节保留，以及重启后的项目、原型与 PRD；更新器记录的 GitHub 请求为 0。本轮未重复 DSH GUI 首次安装，也未发起真实模型推理。
 
-## 原站点镜像验证
-
-原站点地址返回 HTTP 200，支持 HTTP 206 分段下载，不重定向 GitHub。服务器完整文件 SHA256 与已通过 Windows 验收的 GitHub 包一致。此次仅增加独立插件静态镜像，未修改原 PM Design 源码、原应用服务或插件业务逻辑。
+覆盖旧插件时，如临时目录重命名到 `node_modules/@pm-design/harness-app` 报 EPERM，先保存设计并禁用旧插件，等待后台运行时退出后再安装；或完全退出 DSH 后使用上述 CLI 替换。保留数据目录。

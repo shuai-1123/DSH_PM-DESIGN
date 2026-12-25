@@ -21,7 +21,7 @@ export async function prepareOnlineInstall(distribution,out){
   const timer=setTimeout(()=>{child.kill();reject(Error('Command timed out: '+path.basename(exe)));},timeout);
   child.once('error',error=>{clearTimeout(timer);reject(error);});child.once('exit',code=>{clearTimeout(timer);logs.push(output);code===0?resolve(output):reject(Error(path.basename(exe)+' failed '+code+'\n'+output.slice(-6000)));});
  });
- const report={passed:false,dshVersion:'0.2.2-rc.1',packageVersion:version,sourceRepositoryRequired:false,checks:[]};
+ const report={passed:false,dshVersion:'0.2.2-rc.1',packageVersion:version,sourceRepositoryRequired:false,liveModelGenerationTested:false,hostModelSetup:'synthetic CI credential; no inference requests',checks:[]};
  const close=async()=>{await browser?.close();browser=null;if(host?.pid){await run('taskkill.exe',['/pid',String(host.pid),'/t','/f'],process.env,30000).catch(()=>{});host=null;}};
  try{
   const nodeVersion='24.22.3',nodeName=`node-v${nodeVersion}-win-x64.zip`,base=`https://nodejs.org/dist/v${nodeVersion}/`;
@@ -30,7 +30,8 @@ export async function prepareOnlineInstall(distribution,out){
   const response=await fetch(base+nodeName,{signal:AbortSignal.timeout(120000)});assert.ok(response.ok);const bytes=Buffer.from(await response.arrayBuffer());assert.equal(createHash('sha256').update(bytes).digest('hex'),expected);
   const archive=temp+'/node.zip';fs.writeFileSync(archive,bytes);await(await require('unzipper').Open.file(archive)).extract({path:temp});
   const nodeDir=path.join(temp,`node-v${nodeVersion}-win-x64`),node=path.join(nodeDir,'node.exe');
-  const env={...process.env,DSH_HOME:home,PATH:nodeDir+path.delimiter+path.join(bootstrap,'node_modules/.bin')+path.delimiter+process.env.PATH,CI:'true'};
+  // Synthetic host setup credential only; this QA never sends inference requests.
+  const env={...process.env,DEEPSEEK_API_KEY:'isolated-online-install-qa-no-inference',DSH_HOME:home,PATH:nodeDir+path.delimiter+path.join(bootstrap,'node_modules/.bin')+path.delimiter+process.env.PATH,CI:'true'};
   delete env.PM_DESIGN_HARNESS_DATA_DIR;
   console.log('Preparing pinned pnpm test tool');
   await run(node,[path.join(nodeDir,'node_modules/npm/bin/npm-cli.js'),'install','--prefix',bootstrap,'--no-audit','--no-fund','--ignore-scripts','pnpm@10.32.1'],env);

@@ -13,7 +13,7 @@ export async function prepareOnlineInstall(distribution,out){
  const home=path.join(temp,'home'),tools=path.join(temp,'tools'),bootstrap=path.join(temp,'package-manager'),logs=[];
  const require=createRequire(path.join(distribution,'runtime/package.json'));
  const {chromium}=require('playwright-core');
- let host,browser;
+ let host,browser,activePage;
  const run=(exe,args,env,timeout=300000)=>new Promise((resolve,reject)=>{
   const child=spawn(exe,args,{env,windowsHide:true,stdio:['ignore','pipe','pipe']});let output='';
   for(const stream of [child.stdout,child.stderr])stream.on('data',data=>{output+=data;process.stdout.write(data);});
@@ -42,21 +42,37 @@ export async function prepareOnlineInstall(distribution,out){
   const profile=path.join(home,'profiles/web'),manifest=JSON.parse(fs.readFileSync(profile+'/package.json'));
   assert.equal(manifest.dependencies['@pm-design/harness-app'],url);
   assert.ok(manifest.dsh.profile.bundles.includes('@pm-design/harness-app'));
-  const installed=fs.realpathSync(profile+'/node_modules/@pm-design/harness-app');
+  let installed=fs.realpathSync(profile+'/node_modules/@pm-design/harness-app');
   assert.equal(JSON.parse(fs.readFileSync(installed+'/package.json')).version,'0.1.18');
   for(const file of ['runtime/bin/node.exe','runtime/node_modules/better-sqlite3/package.json','src/index.mjs','dist/client.js'])assert.ok(fs.existsSync(installed+'/'+file),file);
   report.checks.push('Real dsh plugin --profile web add downloads public HTTPS tgz without GitHub login, source checkout, lifecycle builds or manual path selection; bundle auto-registered');
   const config=await run(node,[cli,'--profile','web','--dump-config'],env);assert.ok(config.includes('pm-design-app'));
   report.checks.push('DSH composes the installed bundle and resolves its entry from the isolated profile');
+  await run(node,[cli,'--profile','online-ui','--from-default-profile','web','--dump-config'],env);
+  const uiProfile=path.join(home,'profiles/online-ui');
+  assert.equal(fs.existsSync(uiProfile+'/node_modules/@pm-design/harness-app'),false);
   const port=await new Promise(resolve=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
   const logPath=out+'/online-harness.log',log=fs.openSync(logPath,'w');
-  host=spawn(node,[cli,'--profile','web','--port',String(port),'--no-open'],{env,windowsHide:true,stdio:['ignore',log,log]});fs.closeSync(log);
+  host=spawn(node,[cli,'--profile','online-ui','--port',String(port),'--no-open'],{env,windowsHide:true,stdio:['ignore',log,log]});fs.closeSync(log);
   let text='',ready=false;for(let n=0;n<120;n++){if(host.exitCode!==null)throw Error('DSH boot failed: '+fs.readFileSync(logPath,'utf8').slice(-8000));text=fs.readFileSync(logPath,'utf8');try{const r=await fetch('http://127.0.0.1:'+port,{signal:AbortSignal.timeout(600)});if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}assert.ok(ready,'DSH web did not start');
   const token=text.match(/\?token=([^\s]+)/)?.[1];
-  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1680,height:1000}});
+  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1680,height:1000}});activePage=page;
   await page.goto('http://127.0.0.1:'+port+'/'+(token?'?token='+token:''),{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'继续',exact:true}).click({timeout:2000}).catch(()=>{});await page.keyboard.press('Escape');
-  const state=await page.evaluate(()=>window.__PM_DESIGN_RUNTIME__);assert.equal(state?.state,'ready',JSON.stringify(state));assert.equal(state.version,'0.1.18');
+  await page.getByRole('button',{name:/^(Plugins|插件)$/}).first().click({timeout:30000});
+  await page.getByRole('button',{name:/^(Add plugin|添加插件)$/}).first().click();
+  await page.getByRole('textbox',{name:/^(Package name or address|包名或地址)$/}).fill(url);
+  await page.getByRole('button',{name:/^(Install|安装)$/}).click();
+  const confirmation=page.getByRole('dialog',{name:/^(Install plugin|安装插件)$/});
+  await confirmation.waitFor({timeout:90000});await page.screenshot({path:out+'/online-url-install-confirmation.png',fullPage:true});
+  await confirmation.getByRole('button',{name:/^(Install|安装)$/}).click();
+  const uiPackage=uiProfile+'/node_modules/@pm-design/harness-app';
+  for(let n=0;n<180&&!fs.existsSync(uiPackage+'/package.json');n++)await new Promise(r=>setTimeout(r,500));
+  assert.ok(fs.existsSync(uiPackage+'/package.json'),'DSH UI did not finish installing the URL package');
+  let state;for(let n=0;n<60;n++){await page.reload({waitUntil:'domcontentloaded'});state=await page.evaluate(()=>window.__PM_DESIGN_RUNTIME__);if(state?.state==='ready')break;await new Promise(r=>setTimeout(r,500));}
+  assert.equal(state?.state,'ready',JSON.stringify(state));assert.equal(state.version,'0.1.18');
+  installed=fs.realpathSync(uiPackage);
+  report.checks.push('Fresh DSH UI profile: Plugins → Add plugin → HTTPS tgz address → metadata confirmation → Install; no local file selection, no prior package installed');
   await page.locator('.pm-harness-launch:visible').waitFor({timeout:30000});await page.locator('.pm-harness-launch:visible').click();
   await page.frameLocator('iframe[title="PM Design"]').locator('body').waitFor({timeout:30000});
   await page.screenshot({path:out+'/online-installed-in-dsh.png',fullPage:true});
@@ -64,5 +80,5 @@ export async function prepareOnlineInstall(distribution,out){
   report.checks.push('Actual DSH Web boots the online-installed plugin; Edge opens the right design workspace, internal MCP is ready, and anonymous update check reports current');
   await close();report.passed=true;fs.writeFileSync(out+'/online-install-report.json',JSON.stringify(report,null,2));
   return{root:installed,report,cleanup:()=>{fs.rmSync(temp,{recursive:true,force:true});}};
- }catch(error){report.error=error.stack;await close();fs.writeFileSync(out+'/online-install-report.json',JSON.stringify(report,null,2));fs.writeFileSync(out+'/online-install-commands.log',logs.join('\n'));throw error;}
+ }catch(error){report.error=error.stack;await activePage?.screenshot({path:out+'/online-install-failure.png',fullPage:true}).catch(()=>{});if(activePage)fs.writeFileSync(out+'/online-install-page.txt',await activePage.locator('body').innerText().catch(()=>''));await close();fs.writeFileSync(out+'/online-install-report.json',JSON.stringify(report,null,2));fs.writeFileSync(out+'/online-install-commands.log',logs.join('\n'));throw error;}
 }

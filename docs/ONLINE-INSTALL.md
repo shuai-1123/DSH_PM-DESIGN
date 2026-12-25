@@ -6,7 +6,7 @@
 https://github.com/shuai-1123/DSH_PM-DESIGN-releases/releases/download/v0.1.18/pm-design-harness-0.1.18-win32-x64.tgz
 ```
 
-选择安装，完成后重启 DSH。无需提前下载、解压、选择本地路径，也无需 GitHub 登录。此链接是插件包地址，不是 GitHub 仓库首页。
+选择安装，完成后点击「立即启用」，再重启 DSH。无需提前下载、解压、选择本地路径，也无需 GitHub 登录。此链接是插件包地址，不是 GitHub 仓库首页。
 
 若所用 DSH 版本界面只有本地路径选择器，该选择器不能填写网址。可使用支持在线包的 DSH 插件管理界面，或在当前 DSH 配置对应的终端安装：
 

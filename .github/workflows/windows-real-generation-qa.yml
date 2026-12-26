@@ -1,5 +1,7 @@
 name: Windows DeepSeek Generation QA
 on:
+  push:
+    branches: ['qa/prototype-low-0.1.22']
   workflow_dispatch:
     inputs:
       model:
@@ -19,7 +21,7 @@ jobs:
     timeout-minutes: 55
     env:
       DSH_TELEMETRY_DISABLED: '1'
-      PM_DSH_QA_MODEL: ${{ inputs.model }}
+      PM_DSH_QA_MODEL: ${{ inputs.model || 'deepseek-flash' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,13 +36,13 @@ jobs:
         shell: pwsh
         run: npm install --prefix test-tools --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.2.2-rc.1
       - name: Default reasoning two-page generation and backfill
-        if: inputs.efforts == 'both' || inputs.efforts == 'default'
+        if: github.event_name == 'push' || inputs.efforts == 'both' || inputs.efforts == 'default'
         shell: pwsh
         env:
           DEEPSEEK_API_KEY: ${{ secrets.PM_DESIGN_DEEPSEEK_QA_KEY }}
         run: node scripts/real-generation-qa.mjs --plugin-root installed/pm-design-harness-win-x64 --dsh-cli test-tools/node_modules/@deepseek-ai/dsh/lib/bin.js --model "$env:PM_DSH_QA_MODEL" --effort default --out windows-generation/default --browser --expect-prototype-low
       - name: High global default switches only the prototype task to low and restores
-        if: always() && steps.host.outcome == 'success' && steps.fixture.outcome == 'success' && (inputs.efforts == 'both' || inputs.efforts == 'high')
+        if: always() && steps.host.outcome == 'success' && steps.fixture.outcome == 'success' && (github.event_name == 'push' || inputs.efforts == 'both' || inputs.efforts == 'high')
         shell: pwsh
         env:
           DEEPSEEK_API_KEY: ${{ secrets.PM_DESIGN_DEEPSEEK_QA_KEY }}

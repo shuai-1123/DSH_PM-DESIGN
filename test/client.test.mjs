@@ -35,6 +35,7 @@ for(const modern of [false,true])test(`Harness ${modern?'retained':'legacy'} han
  await events.get('message')({source:guest,origin:'https://untrusted.test',data:{type:'pm-design:view',channel:'fixture-channel',projectId:'project-a'}});assert.equal(classes.get('pm-design-project-list-open'),true);
  await events.get('message')({source:guest,origin:'http://127.0.0.1:19000',data:{type:'pm-design:view',channel:'fixture-channel',projectId:'project-a'}});assert.equal(classes.get('pm-design-project-list-open'),false);
  await events.get('message')({source:guest,origin:'http://127.0.0.1:19000',data:{type:'pm-design:view',channel:'fixture-channel',projectId:null}});assert.equal(classes.get('pm-design-project-list-open'),true);
+ assert.equal(created.length,0,'viewing projects must not create a Harness conversation');assert.equal(opened.length,0,'viewing projects must not switch the active conversation');assert.equal(prompts.length,0,'viewing projects must not send a task');
  const task={message:'请讨论订单列表，暂不保存',projectId:'project-a',projectName:'订单列表设计',workspaceKey:'personal:user-a',focusScopeId:'scope-a'};
  const event={source:guest,origin:'http://127.0.0.1:19000',data:{type:'pm-design:task',channel:'fixture-channel',id:'task-1',task}};
  await events.get('message')({...event,origin:'https://untrusted.test'});assert.equal(created.length,0);

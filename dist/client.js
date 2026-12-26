@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@pm-design/harness-app',factory:(require)=>{
   const React=require('react');const h=React.createElement;
-  const CLIENT_VERSION='0.1.20';
+  const CLIENT_VERSION='0.1.21';
   async function waitForRuntimeInfo({timeoutMs=8000,pollMs=100,signal}={}){
     const deadline=Date.now()+timeoutMs;
     while(true){

@@ -1,4 +1,4 @@
-# PM Design DSH 0.1.20 — Windows x64
+# PM Design DSH 0.1.21 — Windows x64
 
 ## 主安装包：内置诊断修复
 
@@ -6,12 +6,12 @@
 2. 下载并解压完整 Windows ZIP，双击 `Install-PMDesign.cmd`。首次安装和覆盖已有版本都使用这一入口，不需要另下载修复工具，也不需要 Node/npm。
 3. 安装完成后重新打开 DSH，启用/进入 PM Design。安装器只新增或更新本插件的依赖与 bundle 注册，保留其他插件、项目、登录资料和 pnpm 锁文件；旧代码和原注册文件均保留备份。
 
-主安装包：<https://pmhub.fun/dsh/install/0.1.20/pm-design-harness-0.1.20-win32-x64.zip>
+主安装包：<https://pmhub.fun/dsh/install/0.1.21/pm-design-harness-0.1.21-win32-x64.zip>
 
 也支持在 DSH 添加插件的“包名或地址”中使用：
 
 ```text
-https://pmhub.fun/dsh/install/0.1.20/pm-design-harness-0.1.20-win32-x64.tgz
+https://pmhub.fun/dsh/install/0.1.21/pm-design-harness-0.1.21-win32-x64.tgz
 ```
 
 DSH 自带的 pnpm 安装发生在插件执行之前，独立插件无法拦截这一阶段的失败。若这个入口仍报 EPERM，直接使用同一个主安装包内的 `Install-PMDesign.cmd`，无需单独找修复工具。DSH 宿主代码和原 PM Design 源码均未改动。

@@ -1,7 +1,7 @@
 name: Windows Update and Project List UI QA
 on:
   push:
-    branches: ['qa/update-ui-0.1.23']
+    branches: ['qa/update-ui-0.1.23', 'qa/update-ui-0.1.24']
   workflow_dispatch:
 permissions:
   contents: read

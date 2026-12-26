@@ -1352,7 +1352,7 @@ export function PrototypeStudioPage({
    * 回填并落库，才能右键编辑/删除，体验与手拖组件一致。
    */
   useEffect(() => {
-    if (!canEdit || viewingHistory || bindingBusy) return;
+    if (!builderEditEnabled || !canEdit || viewingHistory || bindingBusy) return;
     if (docsReadyProjectIdRef.current !== projectId) return;
     const scope = scopes.find((s) => s.id === activeScopeId);
     if (!scope) return;
@@ -1495,11 +1495,7 @@ export function PrototypeStudioPage({
   ]);
 
   // 手动拖拽模式下始终展示组件工具栏，包括尚未创建首个组件的空范围。
-  const builderEditEnabled =
-    canEdit &&
-    !viewingHistory &&
-    Boolean(activeScope) &&
-    activePrototypeMode === "manual";
+  const builderEditEnabled = false; // HARNESS_AI_ONLY_STUDIO
 
   function bindingSurfaceFallback(
     scope: ImpactScope,
@@ -5929,47 +5925,6 @@ export function PrototypeStudioPage({
           <section className="prototype-studio-left panel">
             <div className="prototype-pane-head">
               <div className="prototype-pane-head-left">
-                {activeScope ? (
-                  <div
-                    className={`prototype-mode-switch${
-                      activeScopeHasPrototype ? " is-locked" : ""
-                    }`}
-                    aria-label="原型模式"
-                    title={
-                      activeScopeHasPrototype
-                        ? "当前影响范围已有原型，模式已锁定"
-                        : "生成实际原型前可切换模式"
-                    }
-                  >
-                    <span className="prototype-mode-label">模式</span>
-                    {(
-                      [
-                        { value: "ai", label: "AI 绘制" },
-                        { value: "manual", label: "手动拖拽" },
-                      ] as const
-                    ).map((mode) => (
-                      <button
-                        key={mode.value}
-                        type="button"
-                        className={`prototype-mode-option${
-                          activePrototypeMode === mode.value
-                            ? " is-active"
-                            : ""
-                        }`}
-                        aria-pressed={activePrototypeMode === mode.value}
-                        disabled={!canEdit || viewingHistory || bindingBusy}
-                        onClick={() =>
-                          void changePrototypeAuthoringMode(mode.value)
-                        }
-                      >
-                        {mode.label}
-                      </button>
-                    ))}
-                    {activeScopeHasPrototype ? (
-                      <span className="prototype-mode-lock">已锁定</span>
-                    ) : null}
-                  </div>
-                ) : null}
                 {selectMode ? (
                   <span className="meta prototype-select-hint">
                     点击原型上的元素进行选择
@@ -5984,16 +5939,9 @@ export function PrototypeStudioPage({
               {activeScopeHasPrototype ? (
               <div className="toolbar">
                 {canEdit && !viewingHistory && activeScope ? (
-                  <StudioActionTooltip label={visualEditMode ? "退出文字编辑" : "直接编辑文字"}><button
-                    type="button" aria-label={visualEditMode ? "退出文字编辑" : "直接编辑文字"} aria-pressed={visualEditMode}
-                    className={`btn btn-ghost studio-icon-action ${visualEditMode ? "is-active" : ""}`}
-                    disabled={!viewPrototype || bindingBusy || visualSaving || (!visualEditMode && prototypeGenerating)}
-                    onClick={() =>
-                      visualEditMode ? cancelVisualEdit() : beginVisualEdit()
-                    }
-                  ><StudioActionIcon name="edit" /></button></StudioActionTooltip>
+                  null
                 ) : null}
-                {canEdit&&!viewingHistory&&activeScope&&!visualEditMode?<StudioActionTooltip label="编辑源码"><button type="button" aria-label="编辑源码" className="btn btn-ghost studio-icon-action" disabled={bindingBusy||visualSaving||prototypeGenerating} onClick={()=>{const docs=prototypeHtmlDocuments(prototype.content),selected=docs?documentForSurface(docs,scopeHostScreenId||undefined):undefined;setSourceEdit({html:selected?.html??prototype.content,fullHtml:prototype.content,documentId:selected?.id,revision:prototypeRevisionRef.current||prototype.revision,projectId});}}><StudioActionIcon name="code" /></button></StudioActionTooltip>:null}
+                {canEdit&&!viewingHistory&&activeScope&&!visualEditMode?null:null}
                 {visualEditMode ? (
                   <button
                     type="button"
@@ -6035,22 +5983,7 @@ export function PrototypeStudioPage({
                   </button>
                 ) : null}
                 {canEdit && !viewingHistory && activeScope && !visualEditMode ? (
-                  <StudioActionTooltip label={selectMode ? "退出 AI 编辑" : "编辑原型"}><button
-                    type="button" aria-label={selectMode ? "退出 AI 编辑" : "编辑原型"} aria-pressed={selectMode}
-                    className={`btn btn-ghost studio-icon-action ${selectMode ? "is-active" : ""}`}
-                    disabled={!viewPrototype || bindingBusy || visualEditMode || prototypeGenerating}
-                    onClick={() => {
-                      setSelectMode((v) => {
-                        if (v) {
-                          setSelection(null);
-                          setPatchDraft("");
-                        } else {
-                          setMarkMode(false);
-                        }
-                        return !v;
-                      });
-                    }}
-                  ><StudioActionIcon name="select" /></button></StudioActionTooltip>
+                  null
                 ) : null}
                 {canEdit && !viewingHistory && activeScope && !visualEditMode ? (
                   <StudioActionTooltip label={prdFromProtoBusy ? "生成中…" : "根据原型生成PRD"}><button
@@ -6191,7 +6124,7 @@ export function PrototypeStudioPage({
                   : builderEditEnabled
                     ? "还没有原型，可点上方组件添加；已添加的可右键编辑/删除"
                     : activeScope
-                      ? "当前为 AI 自由生成原型，可用「点选修改」调整"
+                      ? "请在 Harness 对话中描述需求，生成或修改原型"
                       : "还没有原型，可点左侧「+ 新增」或对话生成"
               }
               selectMode={selectMode && canEdit && !viewingHistory}
@@ -6480,23 +6413,10 @@ export function PrototypeStudioPage({
                       onClick={() => setProjectFilesOpen(true)}
                     ><StudioActionIcon name="attachment" /></button></StudioActionTooltip>
                     {canEdit && !viewingHistory ? (
-                      <StudioActionTooltip label="先把光标放到插入位置，再检索知识库并插入"><button aria-label="知识库"
-                        type="button"
-                        className="btn btn-ghost studio-icon-action"
-                        disabled={busy}
-                        onMouseDown={(e) => {
-                          if (prdMode === "edit") e.preventDefault();
-                        }}
-                        onClick={openPrdKnowledgeCite}
-                      ><StudioActionIcon name="knowledge" /></button></StudioActionTooltip>
+                      null
                     ) : null}
                     {canEdit && !viewingHistory && prdMode === "edit" ? (
-                      <StudioActionTooltip label="一键删除全文中的知识库引用标签"><button aria-label="清除引用"
-                        type="button"
-                        className="btn btn-ghost studio-icon-action"
-                        disabled={busy}
-                        onClick={clearAllPrdKbCites}
-                      ><StudioActionIcon name="clear-citations" /></button></StudioActionTooltip>
+                      null
                     ) : null}
                     {canEdit && !viewingHistory && prdMode === "edit" ? (
                       <StudioActionTooltip label={prdManualSaving ? "保存中…" : "保存"}><button aria-label={prdManualSaving ? "保存中…" : "保存"}

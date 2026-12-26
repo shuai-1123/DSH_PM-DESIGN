@@ -348,7 +348,7 @@ const tools = [
         projectId: { type: "string" },
         title: { type: "string" },
         platform: { type: "string", enum: ["web", "mobile"] },
-        prototypeMode: { type: "string", enum: ["ai", "manual"] },
+        prototypeMode: { type: "string", enum: ["ai"] },
       },
     },
   },
@@ -449,7 +449,7 @@ async function callTool(name, args = {}) {
       source: "manual",
       parentScreenId: null,
       platform: args.platform === "mobile" ? "mobile" : "web",
-      prototypeMode: args.prototypeMode === "manual" ? "manual" : "ai",
+      prototypeMode: "ai",
     };
     const saved = await request(`/api/projects/${encodeURIComponent(projectId)}/scope-bindings`, {
       method: "PUT",

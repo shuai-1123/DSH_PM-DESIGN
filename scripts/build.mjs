@@ -18,6 +18,7 @@ const {adaptSharePublisher}=await import('./share-publisher-adapt.mjs');adaptSha
 const {adaptDirectShare}=await import('./share-direct-adapt.mjs');adaptDirectShare(root);
 const {adaptHarnessViewport}=await import('./viewport-adapt.mjs');
 adaptHarnessViewport(root);
+const {adaptAiOnlyStudio}=await import('./ai-only-studio-adapt.mjs');adaptAiOnlyStudio(root);
 edit('apps/web/src/App.tsx',text=>text.replace(/^const XiaopPage = .*\n/m,'').replace(/^.*<Route path="\/xiaop".*\n/m,'').replace('<Route path="/agents"','<Route path="/agents"'));
 edit('apps/web/src/components/SettingsDialog.tsx',text=>text.replace(/^  \{id:'(?:agents|usage|channels|plugins)'.*\n/gm,'').replace("initialTab==='styles'?'skills':initialTab","['styles','agents','usage','channels','plugins'].includes(initialTab)?'skills':initialTab"));
 edit('apps/web/src/main.tsx',text=>text.includes('installHarnessBridge')?text:`import {installHarnessBridge} from '../../../../../src/bridge';\ninstallHarnessBridge();\n${text}`);

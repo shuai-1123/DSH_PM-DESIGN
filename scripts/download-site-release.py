@@ -1,10 +1,12 @@
 """Fetch the Windows QA fixture from the same original-site release, without redirects."""
-import pathlib,json,urllib.request,concurrent.futures,tempfile,hashlib,zipfile,shutil,sys
+import pathlib,json,urllib.request,concurrent.futures,tempfile,hashlib,zipfile,shutil,sys,re
 root=pathlib.Path(__file__).resolve().parent.parent;version=json.loads((root/'package.json').read_text(encoding='utf-8'))['version'];out=pathlib.Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):return None
 opener=urllib.request.build_opener(NoRedirect())
-with opener.open('https://pmhub.fun/dsh/updates/stable.json',timeout=45) as response:manifest=json.load(response)
+assert re.fullmatch(r'\d+\.\d+\.\d+',version)
+feed=f'https://pmhub.fun/dsh/install/{version}/site-update.json' if '--candidate' in sys.argv[2:] else 'https://pmhub.fun/dsh/updates/stable.json'
+with opener.open(feed,timeout=45) as response:manifest=json.load(response)
 assert manifest['version']==version
 asset=next(a for a in manifest['assets'] if a['name']==f'pm-design-harness-{version}-win32-x64.zip');url=asset['url'];assert url==f'https://pmhub.fun/dsh/install/{version}/{asset["name"]}'
 size=asset['size'];assert 0<size<350*1024*1024;work=pathlib.Path(tempfile.mkdtemp(prefix='site-download-',dir=out));block=(size+7)//8

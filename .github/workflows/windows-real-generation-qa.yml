@@ -1,0 +1,53 @@
+name: Windows DeepSeek Generation QA
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: DeepSeek official model
+        default: deepseek-flash
+        required: true
+      efforts:
+        description: Run the same isolated two-page scenario
+        type: choice
+        options: [both, default, low]
+        default: both
+permissions:
+  contents: read
+jobs:
+  generation:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    env:
+      DSH_TELEMETRY_DISABLED: '1'
+      PM_DSH_QA_MODEL: ${{ inputs.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Download and verify the production Windows plugin
+        id: fixture
+        shell: pwsh
+        run: python scripts/download-site-release.py installed
+      - name: Install pinned native Harness test host
+        id: host
+        shell: pwsh
+        run: npm install --prefix test-tools --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.2.2-rc.1
+      - name: Default reasoning two-page generation and backfill
+        if: inputs.efforts == 'both' || inputs.efforts == 'default'
+        shell: pwsh
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.PM_DESIGN_DEEPSEEK_QA_KEY }}
+        run: node scripts/real-generation-qa.mjs --plugin-root installed/pm-design-harness-win-x64 --dsh-cli test-tools/node_modules/@deepseek-ai/dsh/lib/bin.js --model "$env:PM_DSH_QA_MODEL" --effort default --out windows-generation/default --browser
+      - name: Low reasoning two-page generation and backfill
+        if: always() && steps.host.outcome == 'success' && steps.fixture.outcome == 'success' && (inputs.efforts == 'both' || inputs.efforts == 'low')
+        shell: pwsh
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.PM_DESIGN_DEEPSEEK_QA_KEY }}
+        run: node scripts/real-generation-qa.mjs --plugin-root installed/pm-design-harness-win-x64 --dsh-cli test-tools/node_modules/@deepseek-ai/dsh/lib/bin.js --model "$env:PM_DSH_QA_MODEL" --effort low --out windows-generation/low --browser
+      - name: Upload timings and generated artifacts without credentials or raw session logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-deepseek-generation
+          path: windows-generation/

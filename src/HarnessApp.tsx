@@ -43,7 +43,8 @@ function Workspace(){
  const moreRef=useRef<HTMLDetailsElement|null>(null);
  useEffect(()=>{const close=(event:Event)=>{if(event.type==='keydown'&&(event as KeyboardEvent).key!=='Escape')return;if(moreRef.current&&(event.type==='keydown'||!moreRef.current.contains(event.target as Node)))moreRef.current.open=false;};document.addEventListener('pointerdown',close);document.addEventListener('keydown',close);return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',close);};},[]);
  const [headerActions,setHeaderActions]=useState<HTMLElement|null>(null);
- const loadProjects=useCallback(()=>{setProjectsLoading(true);return api<{projects:Project[]}>('/api/projects').then(result=>setProjects(result.projects||[])).finally(()=>setProjectsLoading(false));},[]);
+ const projectListReady=useRef(false),projectListRequest=useRef<Promise<void>|null>(null);
+ const loadProjects=useCallback(()=>{if(projectListRequest.current)return projectListRequest.current;if(!projectListReady.current)setProjectsLoading(true);const request=api<{projects:Project[]}>('/api/projects').then(result=>{const next=result.projects||[];setProjects(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);projectListReady.current=true;}).finally(()=>{setProjectsLoading(false);projectListRequest.current=null;});projectListRequest.current=request;return request;},[]);
  useEffect(()=>{void loadProjects().catch(error=>setError(error.message));},[loadProjects,projectId]);
  useEffect(()=>{const receive=(event:Event)=>{const detail=(event as CustomEvent).detail;if(typeof detail==='string')setNotice(detail);else if(detail?.error)setError(detail.error);};window.addEventListener('pm-harness-notice',receive);return()=>window.removeEventListener('pm-harness-notice',receive);},[]);
  useEffect(()=>notifyHarnessView(projectId||null),[projectId]);

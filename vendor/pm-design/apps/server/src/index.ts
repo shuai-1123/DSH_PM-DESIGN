@@ -1,3 +1,4 @@
+import {registerUpdateRelay} from '../../../../../src/update-relay.mjs';
 import {migrateLegacyPrototypeProjects} from './prototypeLegacyMigration';
 import {prototypeCanvasRouter} from './routes/prototypeCanvas.js';
 import {requirementCollectionRouter} from './routes/requirementCollection.js';
@@ -85,6 +86,8 @@ initDb();
 startupPhase('database-ready');
 
 const app = express();
+// HARNESS_UPDATE_RELAY
+registerUpdateRelay(app);
 // HARNESS_ONLY_RUNTIME: plugin owns all model execution.
 app.use(cors());
 // HARNESS_LOCAL_STORAGE_GUARD: reject remote data routing before any project middleware.

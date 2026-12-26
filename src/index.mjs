@@ -6,6 +6,7 @@ import {BusinessRuntime,pluginVersion} from './runtime.mjs';
 import {McpConnection} from './mcp-client.mjs';
 import {createToolQueue} from './tool-queue.mjs';
 import {createPrototypeReasoning} from './prototype-reasoning.mjs';
+import {configureUpdateRelay} from './update-relay.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 export const name='pm-design-app';
@@ -25,7 +26,8 @@ export async function apply(ctx){
     const workspacePath=path.join(runtime.dataDir,'agent-workspace');fs.mkdirSync(workspacePath,{recursive:true});
     // The structured boot table is shared by Web HTML and the Desktop carrier.
     // Avoid requiring a Web-profile-only HTTP service or fetching relative file:// URLs.
-    Object.assign(startup,{state:'ready',url,workspacePath,updater:await updater.start()});
+    const updateInfo=await updater.start();await configureUpdateRelay(runtime,updateInfo);
+    Object.assign(startup,{state:'ready',url,workspacePath,updater:updateInfo});
     const {tools}=await mcp.call('tools/list',{});
     const contextFile=path.join(runtime.dataDir,'session-contexts.json');let storedContexts=[];try{storedContexts=JSON.parse(fs.readFileSync(contextFile,'utf8'));}catch{}const contexts=new Map(Array.isArray(storedContexts)?storedContexts:[]);const queue=createToolQueue();
     const metrics=createTaskMetrics(runtime.dataDir);const previewOwners=createPreviewOwnership();

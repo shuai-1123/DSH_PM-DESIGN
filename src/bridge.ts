@@ -10,6 +10,11 @@ export function installHarnessBridge(){
  if(channel&&parentOrigin){sessionStorage.setItem('pm-harness-channel',channel);sessionStorage.setItem('pm-harness-parent',parentOrigin);}
  window.addEventListener('message',event=>{
   if(event.source!==window.parent||event.origin!==parentOrigin||event.data?.channel!==channel)return;
+  if(event.data.type==='pm-design:update-request'){
+   const {id,action,capability}=event.data;if(typeof id!=='string'||id.length>100||!['check','stage','status'].includes(action)||!/^[a-f0-9]{64}$/.test(capability||''))return;
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),action==='stage'?1240000:31000);
+   void fetch('/api/harness-updates/'+action,{method:'POST',headers:{Authorization:'Bearer '+capability},redirect:'error',signal:controller.signal}).then(async response=>{const value=await response.json();if(!response.ok)throw Error(value.error||'更新服务请求失败');window.parent.postMessage({type:'pm-design:update-result',channel,id,result:value},parentOrigin==='null'?'*':parentOrigin);}).catch(error=>{window.parent.postMessage({type:'pm-design:update-result',channel,id,error:error instanceof Error?error.message:'更新请求失败'},parentOrigin==='null'?'*':parentOrigin);}).finally(()=>clearTimeout(timer));return;
+  }
   if(event.data.type==='pm-design:refresh'){void import('../vendor/pm-design/apps/web/src/projectNavigationGuard').then(async({allowProjectNavigation})=>{if(await allowProjectNavigation(null))location.reload();});return;}
   if(event.data.type!=='pm-design:task-result')return;
   const request=pending.get(event.data.id);if(!request)return;pending.delete(event.data.id);clearTimeout(request.timer);

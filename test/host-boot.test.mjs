@@ -22,10 +22,11 @@ test('DSH plugin boots without a Web-profile HTTP service and publishes desktop 
  try{
   await apply(ctx);const injections=[];events.get('webserver/index-inject')(injections);
   const row=injections.find(item=>item.name==='__PM_DESIGN_RUNTIME__');assert.ok(row);assert.equal(row.kind,'global');assert.ok(row.value.workspacePath.startsWith(directory));
+  const relay=row.value.url+'/api/harness-updates/status';assert.equal((await fetch(relay,{method:'POST'})).status,401);const relayStatus=await fetch(relay,{method:'POST',headers:{Authorization:'Bearer '+row.value.updater.token}});assert.equal(relayStatus.status,200);assert.equal(await relayStatus.json(),null);
   const health=await(await fetch(row.value.url+'/api/health')).json();assert.equal(health.ok,true);assert.ok(tools.has('pm_design_import_documents'));assert.ok(tools.has('pm_design_workflow'));
   const account=await(await fetch(row.value.url+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'19990000003',password:'fixture-password',displayName:'原生工具验证'})})).json();assert.ok(account.token);
   await fetch(row.value.url+'/api/auth/local-plugin-session/activate',{method:'POST',headers:{Authorization:'Bearer '+account.token,'Content-Type':'application/json'},body:'{}'});
-  const exposed=await tools.get('pm_design_health').execute({}, {agent:{sessionId:'fixture-session'}});const identity=JSON.parse(exposed.content[0].text);assert.equal(identity.dshPlugin.managedService,true);assert.equal(identity.dshPlugin.version,'0.1.22');assert.equal(identity.baseUrl,row.value.url);
+  const exposed=await tools.get('pm_design_health').execute({}, {agent:{sessionId:'fixture-session'}});const identity=JSON.parse(exposed.content[0].text);assert.equal(identity.dshPlugin.managedService,true);assert.equal(identity.dshPlugin.version,'0.1.23');assert.equal(identity.baseUrl,row.value.url);
   const remote=await fetch(row.value.url+'/api/auth/local-plugin-session/activate',{method:'POST',headers:{Authorization:'Bearer '+account.token,'Content-Type':'application/json'},body:JSON.stringify({dataBaseUrl:'https://work.pmhub.fun'})});assert.equal(remote.status,409);assert.equal((await remote.json()).code,'HARNESS_LOCAL_STORAGE_ONLY');
   const bridged=await fetch(row.value.url+'/api/projects',{headers:{Authorization:'Bearer '+account.token,'X-PM-Cloud-Data-Base':'https://work.pmhub.fun'}});assert.equal(bridged.status,409);
 
@@ -50,6 +51,6 @@ test('DSH plugin boots without a Web-profile HTTP service and publishes desktop 
 test('native startup failure remains visible to the DSH client instead of losing boot metadata',async()=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'pm-dsh-failed-start-'));const previous=process.env.PM_DESIGN_HARNESS_DATA_DIR;process.env.PM_DESIGN_HARNESS_DATA_DIR=directory;
  fs.writeFileSync(path.join(directory,'runtime.lock'),JSON.stringify({pid:process.pid}));const events=new Map();
- try{await apply({on:(name,listener)=>events.set(name,listener),effect:callback=>callback(),tools:{register(){throw new Error('Tools must not register after native startup failure');}}});const rows=[];events.get('webserver/index-inject')(rows);assert.equal(rows[0].value.state,'failed');assert.match(rows[0].value.error,/另一个 Harness/);assert.equal(rows[0].value.version,'0.1.22');}
+ try{await apply({on:(name,listener)=>events.set(name,listener),effect:callback=>callback(),tools:{register(){throw new Error('Tools must not register after native startup failure');}}});const rows=[];events.get('webserver/index-inject')(rows);assert.equal(rows[0].value.state,'failed');assert.match(rows[0].value.error,/另一个 Harness/);assert.equal(rows[0].value.version,'0.1.23');}
  finally{await events.get('dispose')?.();if(previous===undefined)delete process.env.PM_DESIGN_HARNESS_DATA_DIR;else process.env.PM_DESIGN_HARNESS_DATA_DIR=previous;fs.rmSync(directory,{recursive:true,force:true});}
 });

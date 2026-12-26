@@ -1,0 +1,30 @@
+name: Windows Update and Project List UI QA
+on:
+  push:
+    branches: ['qa/update-ui-0.1.23']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Download and SHA256 verify the standalone candidate
+        shell: pwsh
+        run: python scripts/download-site-release.py installed --candidate
+      - name: Install isolated browser fixture dependencies without lifecycle scripts
+        shell: pwsh
+        run: npm install --prefix qa-tools --ignore-scripts --no-audit --no-fund esbuild@0.25.0 react@19.1.0 react-dom@19.1.0
+      - name: Test real Edge, native services and restricted host connection policy
+        shell: pwsh
+        run: node scripts/update-ui-regression-qa.mjs --plugin-root installed/pm-design-harness-win-x64 --tool-root qa-tools --out windows-ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-update-ui
+          path: windows-ui/

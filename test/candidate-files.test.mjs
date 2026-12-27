@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import{createHash}from'node:crypto';
+import{candidateWorkspace,materializeCandidateFiles}from'../src/candidate-files.mjs';
+test('large HTML and PRD materialize once from session files with exact bytes/revisions; source is unchanged',t=>{
+ const workspace=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-files-'));t.after(()=>fs.rmSync(workspace,{recursive:true,force:true}));const agentId='s',dir=candidateWorkspace(workspace,agentId);fs.mkdirSync(dir,{recursive:true});const prototype='<!DOCTYPE html><main>订单</main>'+ ' '.repeat(146000),prd='# PRD\n订单';const sha=text=>createHash('sha256').update(text).digest('hex');fs.writeFileSync(dir+'/prototype.html',prototype);fs.writeFileSync(dir+'/prd.md',prd);
+ const args={projectId:'p',baseRevisions:{prototype:2,prd:2},prototypeScope:{scopes:['订单']},documentFiles:{prototype:{path:'prototype.html',sha256:sha(prototype)},prd:{path:dir+'/prd.md',sha256:sha(prd)}}};const result=materializeCandidateFiles(args,{workspace,agentId});assert.deepEqual(result.documents,{prototype,prd});assert.deepEqual(result.baseRevisions,args.baseRevisions);assert.equal(result.documentFiles,undefined);assert.equal(fs.readFileSync(dir+'/prototype.html','utf8'),prototype);
+ assert.throws(()=>materializeCandidateFiles({...args,documents:{}},{workspace,agentId}),/只能选择/);assert.throws(()=>materializeCandidateFiles(args,{workspace,agentId,maxBytes:1000}),/过大/);
+ fs.appendFileSync(dir+'/prd.md','x');assert.throws(()=>materializeCandidateFiles(args,{workspace,agentId}),/发生变化/);
+});
+test('files cannot escape the session, follow links, or decode malformed UTF-8',t=>{
+ const workspace=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-files-'));t.after(()=>fs.rmSync(workspace,{recursive:true,force:true}));const dir=candidateWorkspace(workspace,'s');fs.mkdirSync(dir,{recursive:true});const data=Buffer.from([255]),sha=createHash('sha256').update(data).digest('hex');fs.writeFileSync(dir+'/bad',data);const run=entry=>materializeCandidateFiles({documentFiles:{prototype:entry}},{workspace,agentId:'s'});
+ assert.throws(()=>run({path:'../../outside',sha256:sha}),/当前.*会话/);assert.throws(()=>run({path:candidateWorkspace(workspace,'other')+'/x',sha256:sha}),/当前.*会话/);assert.throws(()=>run({path:'bad',sha256:sha}),/encoded|encoding|UTF/i);fs.symlinkSync(dir+'/bad',dir+'/link');assert.throws(()=>run({path:'link',sha256:sha}),/符号链接/);
+});

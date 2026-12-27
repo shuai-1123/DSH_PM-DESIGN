@@ -103,15 +103,9 @@ fs.cpSync(path.join(vendor,'skills'),path.join(root,'runtime/skills'),{recursive
 fs.cpSync(path.join(vendor,'plugins/pm-design-codex/mcp'),path.join(root,'runtime/mcp'),{recursive:true});
 await build({entryPoints:[path.join(vendor,'apps/shared/prototypeHtmlDocuments.ts')],outfile:path.join(root,'runtime/mcp/prototype-documents.mjs'),bundle:true,packages:'external',platform:'node',target:'node22',format:'esm',logLevel:'warning'});
 fs.cpSync(path.join(vendor,'plugins/pm-design-codex/skills'),path.join(root,'skills'),{recursive:true});
-const workflow=path.join(root,'skills/pm-design-workflow/SKILL.md');
-if(fs.existsSync(workflow)){const text=fs.readFileSync(workflow,'utf8');fs.writeFileSync(workflow,text.split('## Connection')[0]+'## Connection\n\nUse only the tools exposed by this DSH application plugin. Its background PM Design service starts automatically; never ask the user to open a standalone PM Design app or configure another MCP connection. The embedded workspace must be signed in. Before a task, call pm_design_health and verify dshPlugin.managedService is true. If login handoff fails, ask the user to return to the plugin workspace and reconnect there. Preserve account, workspace, revision and preview checks.\n');}
-fs.copyFileSync(path.join(root,'docs/LOCAL-EDIT-WORKFLOW.md'),path.join(root,'skills/pm-design-workflow/references/local-edit.md'));
-const harnessWorkflow=path.join(root,'skills/pm-design-workflow/SKILL.md');fs.appendFileSync(harnessWorkflow,'\n## Small existing-page changes\n\nFor a localized field or text change, read pm_design_workflow with mode=local-edit and use read_scope, preview_patch, commit_candidate. Keep complete sources inside the plugin instead of echoing them through the model. New pages, ambiguous scopes and changes to unscoped shared scripts/styles must use the complete-document path.\n');
-const workflowFile=path.join(root,'skills/pm-design-workflow/SKILL.md');fs.writeFileSync(workflowFile,fs.readFileSync(workflowFile,'utf8').replace('call `pm_design_import_documents` with the same complete documents and returned `previewId`.','call `pm_design_import_documents` with only `projectId` and the returned `previewId`. The plugin commits the exact cached candidate; do not regenerate or retransmit `documents`.')) ;
-fs.appendFileSync(workflowFile,'\nFor Studio multi-document prototypes, edit the authored document, never the outer page index. A commit reporting changed:false or document unchanged:true does not prove the requested field was updated; verify the real target instead of claiming success.\n');
+// Independent Harness instructions are authoritative and survive every rebuild.
+for(const [source,target]of [['docs/HARNESS-WORKFLOW.md','skills/pm-design-workflow/SKILL.md'],['docs/LOCAL-EDIT-WORKFLOW.md','skills/pm-design-workflow/references/local-edit.md'],['docs/WORKFLOW-ROUTING.md','skills/pm-design-workflow/references/route.md']])fs.copyFileSync(path.join(root,source),path.join(root,target));
 fs.writeFileSync(path.join(root,'runtime/package.json'),JSON.stringify({type:'module',private:true}));
-const structureContract=fs.readFileSync(path.join(root,'docs/STRUCTURE-CONFIRMATION.md'),'utf8');
-fs.appendFileSync(path.join(root,'skills/pm-design-workflow/SKILL.md'),'\n'+structureContract.trimEnd()+'\n');
 console.log('Application built. Collecting portable runtime…');
 await import('./collect-dependencies.mjs');
 fs.mkdirSync(path.join(root,'runtime/bin'),{recursive:true});

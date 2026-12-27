@@ -1,7 +1,7 @@
 name: Windows Update and Project List UI QA
 on:
   push:
-    branches: ['qa/update-ui-0.1.23', 'qa/update-ui-0.1.24', 'qa/structure-confirmation-0.1.25', 'qa/web-viewport-0.1.26', 'qa/flat-pages-update-progress-0.1.27', 'qa/update-copy-0.1.28']
+    branches: ['qa/update-ui-0.1.23', 'qa/update-ui-0.1.24', 'qa/structure-confirmation-0.1.25', 'qa/web-viewport-0.1.26', 'qa/flat-pages-update-progress-0.1.27', 'qa/update-copy-0.1.28', 'qa/workflow-convergence-0.1.29']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,14 @@ jobs:
       - name: Test real Edge, native services and restricted host connection policy
         shell: pwsh
         run: node scripts/update-ui-regression-qa.mjs --plugin-root installed/pm-design-harness-win-x64 --tool-root qa-tools --out windows-ui
+      - name: Test convergence and file candidates on native Windows runtime
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installed/pm-design-harness-win-x64/test | Out-Null
+          Copy-Item test/convergence-host.test.mjs installed/pm-design-harness-win-x64/test/
+          Copy-Item test/structure-host.test.mjs installed/pm-design-harness-win-x64/test/
+          node --test installed/pm-design-harness-win-x64/test/convergence-host.test.mjs installed/pm-design-harness-win-x64/test/structure-host.test.mjs 2>&1 | Tee-Object -FilePath windows-ui/convergence-host.tap
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

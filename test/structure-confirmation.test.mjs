@@ -14,3 +14,16 @@ test('renaming and reordering PRD chapters keeps links; markers in code examples
 test('superseding a pending native draft prevents an old answer from approving the wrong structure',async t=>{let firstResolve,number=0;const x=fixture(t,request=>{if(++number===1)return new Promise(resolve=>{firstResolve=()=>resolve({answers:[{id:request.questions[0].id,selected:['确认并生成']}]});});return{answers:[{id:request.questions[0].id,selected:['确认并生成']}]};});const first=x.engine.execute({projectId:'p',pages},exec);for(let i=0;i<50&&!firstResolve;i++)await new Promise(r=>setTimeout(r,1));assert.ok(firstResolve);const replacement=unpack(await x.engine.execute({projectId:'p',scopes:[{title:'合并后的范围',pages}]},exec));firstResolve();await assert.rejects(first,/草案已更新/);assert.equal(recordFor(x.dataDir,'u','p').approved.id,replacement.structure.id);});
 
 test('flat first-generation page names disambiguate repeated names without visible system groups',async t=>{const x=fixture(t,'确认并生成'),r=unpack(await x.engine.execute({projectId:'p',pages:[{title:'订单列表',system:'商家后台'},{title:'订单列表',system:'仓库系统'}]},exec));assert.deepEqual(r.structure.scopes.map(p=>p.title),['订单列表 1','订单列表 2']);assert.deepEqual(r.structure.pages.map(p=>p.title),['订单列表 1','订单列表 2']);assert.doesNotMatch(x.questions[0].questions[0].detail,/商家后台|仓库系统/);});
+
+test('add-only proposal preserves existing IDs and reviews only additions; exact natural generation replies approve without dropping old pages',async t=>{
+ for(const reply of ['直接生成出库单','只要出库单']){
+  const x=fixture(t),plan=normalizeStructure({scopes:[{title:'订单列表',pages:[pages[0]]}]}),docs=bodies(plan);x.source.documents.prototype.content=docs.prototype;x.source.documents.prd.content=docs.prd;writeStructureRecord(x.dataDir,'u','p',{approved:plan,active:plan});
+  const draft=unpack(await x.engine.execute({projectId:'p',mode:'add',pages:[{title:'出库单',surfaceId:'outbound'}]},exec));assert.equal(draft.structure.pages.length,2);assert.deepEqual(draft.structure.pages[0],plan.pages[0]);assert.match(draft.detail,/本次新增页面：[\s\S]*出库单/);assert.doesNotMatch(draft.detail,/订单列表/);
+  x.engine.event({id:'s'},{type:'user/message',data:{source:{kind:'user'},content:[{type:'text',text:reply}]}});const confirmed=unpack(await x.engine.execute({projectId:'p',action:'confirm',proposalId:draft.proposalId},exec));assert.equal(confirmed.status,'confirmed');assert.deepEqual(confirmed.structure.pages[0],plan.pages[0]);
+ }
+});
+test('natural replies cannot approve changed, negated, ambiguous or model-invented page instructions',async t=>{
+ for(const reply of ['不要生成出库单','直接生成客户列表','直接生成出库单？','只保留出库单','直接生成出库单，但是合并页面']){
+  const x=fixture(t),draft=unpack(await x.engine.execute({projectId:'p',pages:[{title:'出库单'}]},exec));x.engine.event({id:'s'},{type:'user/message',data:{source:{kind:'user'},content:reply}});assert.equal(unpack(await x.engine.execute({projectId:'p',action:'confirm',proposalId:draft.proposalId},exec)).status,'needs-revision');
+ }
+});

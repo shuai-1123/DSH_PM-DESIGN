@@ -41,9 +41,9 @@ export async function run(file,{platform=process.platform,repair=repairWindowsPr
  try{
   const deadline=Date.now()+24*60*60*1000;
   while(true){let alive=true;try{process.kill(job.pid,0);}catch(error){if(error.code==='ESRCH')alive=false;else throw error;}if(!alive)break;if(Date.now()>deadline)throw Error('等待 DSH 退出超时，更新包已保留');await new Promise(resolve=>setTimeout(resolve,500));}
-  job={...job,status:'applying',dataDir:job.dataDir||path.dirname(path.dirname(file)),stateFile:file,reportFile:file};write();
-  job=await applyWithRepair(job,{platform,repair,helperDirectory:path.dirname(fileURLToPath(import.meta.url)),onProgress:progress=>{job={...job,...progress};write();}});write();
- }catch(error){job={...job,status:'failed',error:error.message,errorCode:error.code||'SAFE_STOP',repairUsed:error.repairUsed||job.repairUsed||false,diagnostics:error.diagnostics||job.diagnostics||[],finishedAt:new Date().toISOString()};write();}
+  job={...job,status:'applying',progress:{phase:'applying',version:job.version,percent:null,updatedAt:new Date().toISOString()},dataDir:job.dataDir||path.dirname(path.dirname(file)),stateFile:file,reportFile:file};write();
+  job=await applyWithRepair(job,{platform,repair,helperDirectory:path.dirname(fileURLToPath(import.meta.url)),onProgress:progress=>{job={...job,...progress,progress:{phase:progress.status,version:job.version,percent:null,updatedAt:new Date().toISOString()}};write();}});job={...job,progress:{phase:'applied',version:job.version,percent:100,updatedAt:new Date().toISOString()}};write();
+ }catch(error){job={...job,status:'failed',progress:{phase:'failed',version:job.version,percent:null,error:error.message,updatedAt:new Date().toISOString()},error:error.message,errorCode:error.code||'SAFE_STOP',repairUsed:error.repairUsed||job.repairUsed||false,diagnostics:error.diagnostics||job.diagnostics||[],finishedAt:new Date().toISOString()};write();}
  finally{fs.closeSync(fd);fs.unlinkSync(lock);}
 }
 if(process.argv[1]&&fs.existsSync(process.argv[1])&&import.meta.url===pathToFileURL(fs.realpathSync(process.argv[1])).href)await run(process.argv[2]);

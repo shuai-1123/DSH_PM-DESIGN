@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {flatPageTitles} from '../src/page-labels.mjs';
+test('flat page labels disambiguate duplicates without systems and leave all saved identities untouched',()=>{const pages=[{id:'a',title:'订单列表',systemId:'shop',scopeId:'group'},{id:'b',title:'订单列表',systemId:'warehouse',scopeId:'other'},{id:'c',title:'订单列表 1'}],before=JSON.stringify(pages),labels=flatPageTitles(pages);assert.deepEqual([...labels.values()],['订单列表 2','订单列表 3','订单列表 1']);assert.equal(JSON.stringify(pages),before);});

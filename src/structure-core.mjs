@@ -1,3 +1,4 @@
+import {flatPageTitles} from './page-labels.mjs';
 import {randomUUID} from 'node:crypto';
 import {prototypeHtmlDocuments} from '../runtime/mcp/prototype-documents.mjs';
 import {sectionForPage} from './structure-markdown.mjs';
@@ -38,7 +39,8 @@ export function normalizeStructure(input,{previous,bindings=[]}={}){
  for(const key of [p=>p.id,p=>p.surfaceId,p=>JSON.stringify([p.documentId,p.surfaceId]),p=>JSON.stringify([p.scopeId,p.systemId,p.title])])if(new Set(pages.map(key)).size!==pages.length)throw Error('页面身份、地址或同一系统下的页面名称重复');
  return {id:'structure-'+randomUUID(),scopes,systems,pages};
 }
-export function structureDetail(plan){return plan.scopes.map(s=>'### '+s.title+'\n'+plan.systems.map(sys=>{const rows=plan.pages.filter(p=>p.scopeId===s.id&&p.systemId===sys.id);return rows.length?'- '+sys.title+'\n'+rows.map(p=>'  - '+p.title+(p.kind==='page'?'':'（'+(p.kind==='modal'?'弹窗':'抽屉')+'）')).join('\n'):'';}).filter(Boolean).join('\n')).join('\n\n')+'\n\n确认后才生成原型与对应 PRD；普通字段修改沿用该关系，不重复确认。';}
+export function structureDetail(plan){return plan.pages.map(p=>'- '+flatPageTitles(plan.pages).get(p.id)+(p.kind==='page'?'':'（'+(p.kind==='modal'?'弹窗':'抽屉')+'）')).join('\n')+'\n\n以上页面将直接列在影响范围中，不按系统或端口分组。确认后生成原型与对应 PRD；普通字段修改不重复确认。';}
+
 export function validateStructure(plan,prototype,prd,{requirePrd=true}={}){
  const actual=prototypePages(prototype);if(!actual.length||actual.length!==plan.pages.length)throw Error('实际原型页面数量与已确认结构不一致，请先修改并重新确认关系，不能漏页或多生成页面');
  for(const page of plan.pages){const found=actual.filter(p=>p.surfaceId===page.surfaceId&&p.documentId===(page.documentId||''));if(found.length!==1)throw Error('未找到已确认页面「'+page.title+'」，请沿用确认返回的 surfaceId / documentId');const node=found[0],scope=plan.scopes.find(s=>s.id===page.scopeId);

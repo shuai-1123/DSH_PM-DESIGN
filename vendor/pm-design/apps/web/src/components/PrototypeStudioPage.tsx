@@ -1,5 +1,5 @@
 // HARNESS_STRUCTURE_PAGE_LINKS
-import {useHarnessStructure,StructurePages,sectionForPage,type StructurePage} from '../../../../../../src/StructurePages';
+import {useHarnessStructure,StructurePages,flatPageTitle,sectionForPage,type StructurePage} from '../../../../../../src/StructurePages';
 import {useHarnessDocumentRefresh} from '../../../../../../src/useDocumentRefresh';
 import {DocumentAutosaveIndicator,DocumentAutosaveNotice} from './DocumentAutosaveIndicator';
 import {keepManualPrdDraft,wouldErasePrdBody} from "../../../shared/prdDraftSafety.js";
@@ -5692,9 +5692,11 @@ export function PrototypeStudioPage({
 
   // HARNESS_SCOPE_DIRECTORY: one scope is implicit; multiple scopes stay in the left rail.
   const showScopeSidebar=studioPages.length>1||canEdit||Boolean(harnessStructure&&harnessStructure.pages.length>1);
+  // HARNESS_FLAT_PAGE_DIRECTORY
+  const harnessNavCount=studioPages.reduce((count,page)=>count+(!viewingHistory&&harnessStructure?.pages.filter(target=>target.scopeId===page.id).length||1),0);
   const pageNav = (
     <nav className="prototype-scope-nav is-expanded pm-harness-scope-nav" aria-label="影响范围">
-      <div className="pm-harness-scope-heading"><strong>{studioPages.some(page=>page.kind!=='scope')?'资料与影响范围':'影响范围'}</strong><span>{studioPages.length}</span>{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost pm-harness-add-icon" aria-label="新增影响范围" title="新增影响范围" onClick={async()=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setAddPageOpen(true);}}>＋</button>:null}</div>
+      <div className="pm-harness-scope-heading"><strong>{studioPages.some(page=>page.kind!=='scope')?'资料与影响范围':'影响范围'}</strong><span>{harnessNavCount}</span>{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost pm-harness-add-icon" aria-label="新增影响范围" title="新增影响范围" onClick={async()=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setAddPageOpen(true);}}>＋</button>:null}</div>
       <div className="prototype-scope-list">
         {!studioPages.length ? (
           <p className="meta prototype-scope-empty">
@@ -5702,6 +5704,11 @@ export function PrototypeStudioPage({
           </p>
         ) : null}
         {studioPages.map((page, index) => {
+          if(!viewingHistory&&harnessStructure&&harnessStructure.pages.filter(target=>target.scopeId===page.id).length>1)return <StructurePages key={page.id} structure={harnessStructure} scopeId={page.id} surfaceId={harnessPage?.surfaceId||''} onChoose={async target=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setActiveScopeId(target.scopeId);setHarnessSurface(target.surfaceId);updatePreviewScreenId(target.kind==='page'?target.surfaceId:target.parentSurfaceId||'');setPrdShowFull(false);setPrdMode('preview');setRightPanelTab('prd');}}/>;
+          // HARNESS_DIRECT_PAGE_LABEL
+          const linkedNavPage=!viewingHistory?harnessStructure?.pages.find(target=>target.scopeId===page.id):null;
+          const storedScope=harnessStructure?.scopes.find(target=>target.id===page.id);
+          const directPageTitle=linkedNavPage&&storedScope?.title===page.title?flatPageTitle(harnessStructure,linkedNavPage.id):page.title;
           const s = page.scope;
           const needsBind = Boolean(
             s &&
@@ -5816,19 +5823,13 @@ export function PrototypeStudioPage({
                 }}
               >
                 <span className="prototype-scope-item-label">
-                  {page.title}
+                  {directPageTitle}
                   {page.kind === "background" ? (
                     <span className="prototype-scope-platform-tag">背景</span>
                   ) : page.kind === "flowchart" ? (
                     <span className="prototype-scope-platform-tag">流程</span>
                   ) : page.kind === "mindmap" ? (
                     <span className="prototype-scope-platform-tag">导图</span>
-                  ) : s?.platform === "mobile" ? (
-                    <span className="prototype-scope-platform-tag is-mobile">
-                      移动
-                    </span>
-                  ) : s?.platform === "web" || s?.isManualScope ? (
-                    <span className="prototype-scope-platform-tag">Web</span>
                   ) : null}
                 </span>
               </button>

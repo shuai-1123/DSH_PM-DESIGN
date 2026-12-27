@@ -267,18 +267,6 @@ export function AddPageDialog({ open, busy, prototypeHtml, onClose, onCreate, on
           {kind === "scope" ? (
             <>
               <label className="scope-binding-field">
-                <span>端口</span>
-                <select
-                  className="add-page-select"
-                  value={platform}
-                  disabled={busy}
-                  onChange={(event) => setPlatform(event.target.value === "mobile" ? "mobile" : "web")}
-                >
-                  <option value="web">Web端</option>
-                  <option value="mobile">移动端</option>
-                </select>
-              </label>
-              <label className="scope-binding-field">
                 <span>交互类型</span>
                 <select
                   className="add-page-select"

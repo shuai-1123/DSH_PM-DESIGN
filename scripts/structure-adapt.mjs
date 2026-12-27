@@ -46,7 +46,6 @@ export function adaptStructure(root){
   if(!text.includes(flag))text=text.replace('extractScreenSectionHtml(preparedPreviewPrototype, rememberedScreenId).trim(),',flag+'extractScreenSectionHtml(preparedPreviewPrototype, rememberedScreenId).trim(),');
   text=text.replace('[preparedPreviewPrototype, scopeHostScreenId, activeScopeId,previewScreenId]','[preparedPreviewPrototype, scopeHostScreenId, activeScopeId,previewScreenId,harnessStructure]');
   text=text.replace("onNavigatePage={id=>{const scope=scopes.find(scope=>scope.screenId===id||scope.overlayId===id);if(scope)setActiveScopeId(scope.id);}}", "onNavigatePage={id=>{const page=harnessStructure?.pages.find(page=>page.surfaceId===id);if(page){setActiveScopeId(page.scopeId);setHarnessSurface(page.surfaceId);updatePreviewScreenId(page.kind==='page'?page.surfaceId:page.parentSurfaceId||'');setPrdShowFull(false);setPrdMode('preview');setRightPanelTab('prd');return;}const scope=scopes.find(scope=>scope.screenId===id||scope.overlayId===id);if(scope)setActiveScopeId(scope.id);}}");
-  if(!text.includes('HARNESS_DOCUMENT_ADD_ENTRY'))text=text.replace('<StudioDocumentPage',`<><div className="pm-harness-document-add">{/* HARNESS_DOCUMENT_ADD_ENTRY */}{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost" aria-label="新增影响范围" onClick={()=>setAddPageOpen(true)}>＋ 新增影响范围</button>:null}</div><StudioDocumentPage`).replace('                onSaveDiagram={(scopeId, content) => enqueueDiagramSave(scopeId, content)}\n              />','                onSaveDiagram={(scopeId, content) => enqueueDiagramSave(scopeId, content)}\n              /></>');
   return text;
  });
 
@@ -65,6 +64,41 @@ export function adaptStructure(root){
   text=text.replace(/<div className="pm-harness-document-add">\{\/\* HARNESS_DOCUMENT_ADD_ENTRY \*\/\}<\/div>/g,'');
   if(!text.includes('pm-harness-add-icon'))text=text.replace('<span>{studioPages.length}</span>', `<span>{studioPages.length}</span>{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost pm-harness-add-icon" aria-label="新增影响范围" title="新增影响范围" onClick={async()=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setAddPageOpen(true);}}>＋</button>:null}`);
   return text.replace('                {/* HARNESS_ADD_AT_MODE_POSITION */}\n                \n','                {/* HARNESS_ADD_AT_MODE_POSITION */}\n');
+ });
+
+ // HARNESS_FLAT_PAGE_DIRECTORY: render legacy multi-page scopes as sibling page rows without rewriting saved documents.
+ edit('apps/web/src/components/PrototypeStudioPage.tsx',text=>{
+  if(!text.includes('HARNESS_FLAT_PAGE_DIRECTORY')){
+   const choose=`<StructurePages key={page.id} structure={harnessStructure} scopeId={page.id} surfaceId={harnessPage?.surfaceId||''} onChoose={async target=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setActiveScopeId(target.scopeId);setHarnessSurface(target.surfaceId);updatePreviewScreenId(target.kind==='page'?target.surfaceId:target.parentSurfaceId||'');setPrdShowFull(false);setPrdMode('preview');setRightPanelTab('prd');}}/>`;
+   text=text.replace('  const pageNav = (', `  // HARNESS_FLAT_PAGE_DIRECTORY
+  const harnessNavCount=studioPages.reduce((count,page)=>count+(!viewingHistory&&harnessStructure?.pages.filter(target=>target.scopeId===page.id).length||1),0);
+  const pageNav = (`);
+   text=text.replace('<span>{studioPages.length}</span>','<span>{harnessNavCount}</span>');
+   text=text.replace('        {studioPages.map((page, index) => {', `        {studioPages.map((page, index) => {
+          if(!viewingHistory&&harnessStructure&&harnessStructure.pages.filter(target=>target.scopeId===page.id).length>1)return ${choose};`);
+   const portStart=text.indexOf('                  ) : s?.platform === "mobile" ? (');
+   if(portStart<0)throw Error('Missing prototype platform badge boundary');
+   const portEnd=text.indexOf('                  ) : null}',portStart);
+   if(portEnd<0)throw Error('Missing prototype platform badge end');
+   text=text.slice(0,portStart)+'                  ) : null}'+text.slice(portEnd+'                  ) : null}'.length);
+  }
+  return text;
+ });
+ edit('apps/web/src/components/AddScopeDialog.tsx',text=>text.replace(/\s*<label className="scope-binding-field">\s*<span>端口<\/span>[\s\S]*?<\/label>/g,''));
+
+ edit('apps/web/src/components/PrototypeStudioPage.tsx',text=>{
+  text=text.replace('useHarnessStructure,StructurePages,sectionForPage,type StructurePage','useHarnessStructure,StructurePages,flatPageTitle,sectionForPage,type StructurePage');
+  if(!text.includes('HARNESS_DIRECT_PAGE_LABEL')){
+   text=text.replace('          const s = page.scope;',`          // HARNESS_DIRECT_PAGE_LABEL
+          const linkedNavPage=!viewingHistory?harnessStructure?.pages.find(target=>target.scopeId===page.id):null;
+          const storedScope=harnessStructure?.scopes.find(target=>target.id===page.id);
+          const directPageTitle=linkedNavPage&&storedScope?.title===page.title?flatPageTitle(harnessStructure,linkedNavPage.id):page.title;
+          const s = page.scope;`);
+   text=text.replace(`                  {page.title}
+                  {page.kind`, `                  {directPageTitle}
+                  {page.kind`);
+  }
+  return text;
  });
 
 }

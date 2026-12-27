@@ -107,3 +107,7 @@
 /* Keep the preview surface at full panel height; only the inner Web viewport scrolls. */
 .pm-design-focused-app .is-workbench-overview .prototype-fit-stage{flex:1;min-height:0;}
 .pm-design-focused-app .pm-harness-scope-heading>.pm-harness-add-icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;flex:none;font-size:20px;line-height:1;}
+
+/* Page names are direct siblings, including pages from legacy merged scopes. */
+.pm-design-focused-app .pm-harness-flat-page-row{display:flex;min-width:0;}
+.pm-design-focused-app .pm-harness-flat-page-row .prototype-scope-item{flex:1;min-width:0;padding:10px 8px;text-align:left;}

@@ -58,4 +58,13 @@ export function adaptStructure(root){
 
  edit('apps/web/src/components/PrototypeStudioPage.tsx',text=>text.replace('onChoose={target=>{setActiveScopeId(target.scopeId);','onChoose={async target=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setActiveScopeId(target.scopeId);').replace('onNavigatePage={id=>{const page=harnessStructure','onNavigatePage={async id=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;const page=harnessStructure').replace('onClick={()=>setAddPageOpen(true)}>＋ 新增影响范围</button>','onClick={async()=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setAddPageOpen(true);}}>＋ 新增影响范围</button>'));
 
+ // HARNESS_ADD_IN_SCOPE_HEADING: one visible add icon, including document pages.
+ edit('apps/web/src/components/PrototypeStudioPage.tsx',text=>{
+  text=text.replace(/const showScopeSidebar=[^;]+;/, 'const showScopeSidebar=studioPages.length>1||canEdit||Boolean(harnessStructure&&harnessStructure.pages.length>1);');
+  for(const click of ['()=>setAddPageOpen(true)','async()=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setAddPageOpen(true);}'])text=text.replaceAll('{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost" aria-label="新增影响范围" onClick={'+click+'}>＋ 新增影响范围</button>:null}','');
+  text=text.replace(/<div className="pm-harness-document-add">\{\/\* HARNESS_DOCUMENT_ADD_ENTRY \*\/\}<\/div>/g,'');
+  if(!text.includes('pm-harness-add-icon'))text=text.replace('<span>{studioPages.length}</span>', `<span>{studioPages.length}</span>{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost pm-harness-add-icon" aria-label="新增影响范围" title="新增影响范围" onClick={async()=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setAddPageOpen(true);}}>＋</button>:null}`);
+  return text.replace('                {/* HARNESS_ADD_AT_MODE_POSITION */}\n                \n','                {/* HARNESS_ADD_AT_MODE_POSITION */}\n');
+ });
+
 }

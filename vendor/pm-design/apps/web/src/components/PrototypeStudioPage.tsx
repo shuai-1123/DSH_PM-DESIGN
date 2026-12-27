@@ -209,7 +209,7 @@ type Props = {
 };
 
 const PROTO_RATIO_KEY = "pm-design-harness-proto-ratio-v2";
-const DEFAULT_PROTO_RATIO = 0.62;
+const DEFAULT_PROTO_RATIO = 0.70;
 const PROTO_RATIO_MIN = 0.25;
 const PROTO_RATIO_MAX = 0.75;
 
@@ -5691,10 +5691,10 @@ export function PrototypeStudioPage({
   );
 
   // HARNESS_SCOPE_DIRECTORY: one scope is implicit; multiple scopes stay in the left rail.
-  const showScopeSidebar=studioPages.length>1||Boolean(harnessStructure&&harnessStructure.pages.length>1);
+  const showScopeSidebar=studioPages.length>1||canEdit||Boolean(harnessStructure&&harnessStructure.pages.length>1);
   const pageNav = (
     <nav className="prototype-scope-nav is-expanded pm-harness-scope-nav" aria-label="影响范围">
-      <div className="pm-harness-scope-heading"><strong>{studioPages.some(page=>page.kind!=='scope')?'资料与影响范围':'影响范围'}</strong><span>{studioPages.length}</span></div>
+      <div className="pm-harness-scope-heading"><strong>{studioPages.some(page=>page.kind!=='scope')?'资料与影响范围':'影响范围'}</strong><span>{studioPages.length}</span>{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost pm-harness-add-icon" aria-label="新增影响范围" title="新增影响范围" onClick={async()=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setAddPageOpen(true);}}>＋</button>:null}</div>
       <div className="prototype-scope-list">
         {!studioPages.length ? (
           <p className="meta prototype-scope-empty">
@@ -5934,7 +5934,6 @@ export function PrototypeStudioPage({
             <div className="prototype-pane-head">
               <div className="prototype-pane-head-left">
                 {/* HARNESS_ADD_AT_MODE_POSITION */}
-                {canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost" aria-label="新增影响范围" onClick={async()=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setAddPageOpen(true);}}>＋ 新增影响范围</button>:null}
                 {selectMode ? (
                   <span className="meta prototype-select-hint">
                     点击原型上的元素进行选择
@@ -6333,7 +6332,7 @@ export function PrototypeStudioPage({
             }${chatOpen ? " is-chat-overlay-open" : ""}`}
           >
             {activeDocumentPage ? (
-              <><div className="pm-harness-document-add">{/* HARNESS_DOCUMENT_ADD_ENTRY */}{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost" aria-label="新增影响范围" onClick={()=>setAddPageOpen(true)}>＋ 新增影响范围</button>:null}</div><StudioDocumentPage
+              <><><><><><StudioDocumentPage
                 page={activeDocumentPage}
                 requirements={viewRequirements}
                 canEdit={canEdit && !viewingHistory}
@@ -6344,7 +6343,7 @@ export function PrototypeStudioPage({
                   else void saveDocumentPageContent(content);
                 }}
                 onSaveDiagram={(scopeId, content) => enqueueDiagramSave(scopeId, content)}
-              /></>
+              /></></></></></>
             ) : (
             <>
             <div className="side-preview-toolbar">{detailActions?<div className="pm-harness-detail-actions">{detailActions}</div>:null}

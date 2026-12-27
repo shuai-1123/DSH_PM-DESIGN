@@ -90,7 +90,7 @@ type Props = {
   designHeight?: number;
   /** 手机分享按宽度等比缩放，保留设计稿高度，不反向拉长 iframe。 */
   fitWidth?: boolean;
-  /** Harness: preserve design viewport, fit the complete page and dock it to the top. */
+  /** Harness: preserve the authored Web viewport ratio and fit its width. */
   fitAvailable?: boolean;
   title?: string;
   emptyText?: string;
@@ -1351,10 +1351,9 @@ export function ScaledPrototypeFrame({
   navigationPageIds,
   align = "center",
 }: Props) {
-  // HARNESS_WEB_OVERVIEW: sizing never changes the authored Web viewport.
+  // HARNESS_WEB_OVERVIEW: sizing preserves both authored Web viewport dimensions.
   const stageRef = useRef<HTMLDivElement>(null);
   const fitContainerRef=useRef<HTMLDivElement>(null);
-  const [availableHeight,setAvailableHeight]=useState(designHeight);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [inlineRect,setInlineRect]=useState<InlineEditRect|null>(null);
   const hasInlineEdit=Boolean(inlineEdit);
@@ -1494,16 +1493,16 @@ export function ScaledPrototypeFrame({
     if (!el) return;
 
     const update = () => {
-      const w = Math.max(el.clientWidth - (fitAvailable?20:24), 120);
+      const w = Math.max((fitAvailable?(stageRef.current?.clientWidth??el.clientWidth):el.clientWidth) - (fitAvailable?20:24), 120);
       const h = Math.max(el.clientHeight - (fitAvailable?58:24), 120);
-      if(fitAvailable)setAvailableHeight(el.clientHeight);
-      const s = Math.min(w / designWidth, fitWidth ? 1 : h / designHeight, 1);
+      const s = Math.min(w / designWidth, (fitWidth||(fitAvailable&&designWidth>420)) ? 1 : h / designHeight, 1);
       setFitScale(s > 0 ? s : 1);
     };
 
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
+    if(fitAvailable&&stageRef.current&&stageRef.current!==el)ro.observe(stageRef.current);
     return () => ro.disconnect();
   }, [designWidth, designHeight, html, fitWidth, fitAvailable]);
 
@@ -1718,7 +1717,7 @@ export function ScaledPrototypeFrame({
     >
       {selectMode&&inlineEdit&&inlineRect&&iframeRef.current&&!navigationPending&&!loading?<PrototypeInlineEditor frame={iframeRef.current} rect={inlineRect} designWidth={designWidth} zoomScale={scale} request={inlineEdit}/>:null}
       {!navigationPending&&navigationNotice&&<div role="status" className="prototype-navigation-notice">{navigationNotice}</div>}
-      <div className="prototype-fit-stage" ref={stageRef} style={fitAvailable?{height:Math.max(80,Math.min(availableHeight,Math.ceil(scaledH)+58)),flex:"0 0 auto"}:fitWidth ? { maxHeight: scaledH + 26 } : undefined}>
+      <div className="prototype-fit-stage" ref={stageRef} style={fitAvailable?{height:"100%",flex:"1 1 0",minHeight:0}:fitWidth ? { maxHeight: scaledH + 26 } : undefined}>
         <div
           className="prototype-fit-canvas"
           style={{
@@ -1768,7 +1767,7 @@ export function ScaledPrototypeFrame({
       </div>
 
       {interactionHint && <div role="status" style={{position:"absolute",bottom:52,right:16,padding:"6px 10px",background:"#eff6ff",color:"#1e40af",borderRadius:6,fontSize:12,pointerEvents:"none",zIndex:20}}>{interactionHint}</div>}
-      <div className="prototype-fit-zoom-bar" role="toolbar" aria-label="原型缩放" style={fitAvailable?{top:Math.max(0,Math.min(availableHeight,Math.ceil(scaledH)+58)-44),bottom:"auto"}:undefined}>
+      <div className="prototype-fit-zoom-bar" role="toolbar" aria-label="原型缩放" style={fitAvailable?{bottom:8,top:"auto"}:undefined}>
         <button type="button" className="btn btn-ghost prototype-fit-hints" aria-label="交互标记" aria-pressed={showInteractionHints}
           disabled={selectMode || visualEditMode || markMode}
           title="蓝色虚线表示有明确目标的交互入口，悬停查看目标"
@@ -1810,7 +1809,7 @@ export function ScaledPrototypeFrame({
           onClick={resetZoom}
           title="适应窗口"
         >
-          {fitAvailable?"适应整页":"适应"}
+          {fitAvailable?(designWidth>420?"适应宽度":"适应整页"):"适应"}
         </button>
       </div>
     </div>

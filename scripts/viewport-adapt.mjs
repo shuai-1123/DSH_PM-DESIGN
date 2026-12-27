@@ -4,21 +4,23 @@ export function adaptHarnessViewport(root){
  // A pinned, read-only source copy replaces the previous responsive-viewport experiment.
  let text=fs.readFileSync(path.join(root,'scripts/templates/ScaledPrototypeFrame.base.tsx'),'utf8');
  const replace=(before,after)=>{if(!text.includes(before))throw new Error('Overview adaptation marker missing: '+before.slice(0,70));text=text.replace(before,after);};
- replace('  fitWidth?: boolean;','  fitWidth?: boolean;\n  /** Harness: preserve design viewport, fit the complete page and dock it to the top. */\n  fitAvailable?: boolean;');
+ replace('  fitWidth?: boolean;','  fitWidth?: boolean;\n  /** Harness: preserve the authored Web viewport ratio and fit its width. */\n  fitAvailable?: boolean;');
  replace('  fitWidth = false,','  fitWidth = false,\n  fitAvailable = false,');
- replace('  const stageRef = useRef<HTMLDivElement>(null);','  // HARNESS_WEB_OVERVIEW: sizing never changes the authored Web viewport.\n  const stageRef = useRef<HTMLDivElement>(null);\n  const fitContainerRef=useRef<HTMLDivElement>(null);\n  const [availableHeight,setAvailableHeight]=useState(designHeight);');
+ replace('  const stageRef = useRef<HTMLDivElement>(null);','  // HARNESS_WEB_OVERVIEW: sizing preserves both authored Web viewport dimensions.\n  const stageRef = useRef<HTMLDivElement>(null);\n  const fitContainerRef=useRef<HTMLDivElement>(null);');
  replace('    const el = stageRef.current;','    const el = fitAvailable?fitContainerRef.current:stageRef.current;');
- replace('      const pad = 24;\n      const w = Math.max(el.clientWidth - pad, 120);\n      const h = Math.max(el.clientHeight - pad, 120);','      const w = Math.max(el.clientWidth - (fitAvailable?20:24), 120);\n      const h = Math.max(el.clientHeight - (fitAvailable?58:24), 120);\n      if(fitAvailable)setAvailableHeight(el.clientHeight);');
+ replace('      const pad = 24;\n      const w = Math.max(el.clientWidth - pad, 120);\n      const h = Math.max(el.clientHeight - pad, 120);','      const w = Math.max((fitAvailable?(stageRef.current?.clientWidth??el.clientWidth):el.clientWidth) - (fitAvailable?20:24), 120);\n      const h = Math.max(el.clientHeight - (fitAvailable?58:24), 120);');
+ replace('      const s = Math.min(w / designWidth, fitWidth ? 1 : h / designHeight, 1);','      const s = Math.min(w / designWidth, (fitWidth||(fitAvailable&&designWidth>420)) ? 1 : h / designHeight, 1);');
+ replace('    ro.observe(el);','    ro.observe(el);\n    if(fitAvailable&&stageRef.current&&stageRef.current!==el)ro.observe(stageRef.current);');
  replace('  }, [designWidth, designHeight, html, fitWidth]);','  }, [designWidth, designHeight, html, fitWidth, fitAvailable]);');
  replace('      className={`prototype-fit-wrap ${selectMode', '      ref={fitContainerRef}\n      className={`prototype-fit-wrap ${fitAvailable?"is-workbench-overview is-align-top":""} ${selectMode');
- replace('style={fitWidth ? { maxHeight: scaledH + 26 } : undefined}', 'style={fitAvailable?{height:Math.max(80,Math.min(availableHeight,Math.ceil(scaledH)+58)),flex:"0 0 auto"}:fitWidth ? { maxHeight: scaledH + 26 } : undefined}');
- replace('<div className="prototype-fit-zoom-bar" role="toolbar" aria-label="原型缩放">','<div className="prototype-fit-zoom-bar" role="toolbar" aria-label="原型缩放" style={fitAvailable?{top:Math.max(0,Math.min(availableHeight,Math.ceil(scaledH)+58)-44),bottom:"auto"}:undefined}>');
+ replace('style={fitWidth ? { maxHeight: scaledH + 26 } : undefined}', 'style={fitAvailable?{height:"100%",flex:"1 1 0",minHeight:0}:fitWidth ? { maxHeight: scaledH + 26 } : undefined}');
+ replace('<div className="prototype-fit-zoom-bar" role="toolbar" aria-label="原型缩放">','<div className="prototype-fit-zoom-bar" role="toolbar" aria-label="原型缩放" style={fitAvailable?{bottom:8,top:"auto"}:undefined}>');
  replace('          {Math.round(zoom * 100)}%','          {Math.round((fitAvailable?scale:zoom) * 100)}%');
  replace('          className="btn btn-ghost prototype-fit-zoom-label"\n          onClick={resetZoom}\n          title="适应窗口"','          className="btn btn-ghost prototype-fit-zoom-label"\n          onClick={fitAvailable?()=>setZoom(clampZoom(1/fitScale)):resetZoom}\n          aria-label={fitAvailable?"原始大小 100%":undefined}\n          title={fitAvailable?"以原始大小查看":"适应窗口"}');
- replace('          适应\n        </button>','          {fitAvailable?"适应整页":"适应"}\n        </button>');
+ replace('          适应\n        </button>','          {fitAvailable?(designWidth>420?"适应宽度":"适应整页"):"适应"}\n        </button>');
  fs.writeFileSync(file,text);
  const studio=path.join(directory,'PrototypeStudioPage.tsx');let source=fs.readFileSync(studio,'utf8');if(!source.includes('              fitAvailable\n')){source=source.replace('              designWidth={previewIsMobile ? 375 : 1280}','              fitAvailable\n              designWidth={previewIsMobile ? 375 : 1280}');}
- source=source.replace('const DEFAULT_PROTO_RATIO = 0.5;','const DEFAULT_PROTO_RATIO = 0.62;').replace('const PROTO_RATIO_KEY = "pm-design-proto-ratio";','const PROTO_RATIO_KEY = "pm-design-harness-proto-ratio-v2";');
+ source=source.replace(/const DEFAULT_PROTO_RATIO = (?:0\.5|0\.62);/,'const DEFAULT_PROTO_RATIO = 0.70;').replace('const PROTO_RATIO_KEY = "pm-design-proto-ratio";','const PROTO_RATIO_KEY = "pm-design-harness-proto-ratio-v2";');
  if(!source.includes('HARNESS_SCOPE_DIRECTORY')){
   source=source.replace('  const [addPageOpen, setAddPageOpen] = useState(false);',`  const [addPageOpen, setAddPageOpen] = useState(false);\n  useEffect(()=>{const add=()=>{if(canEdit)setAddPageOpen(true);};window.addEventListener('pm-harness-add-scope',add);return()=>window.removeEventListener('pm-harness-add-scope',add);},[canEdit]);`);
   const start=source.indexOf('  const pageNav = (');const titleEnd=source.indexOf('      <div className="prototype-scope-list">',start);if(start<0||titleEnd<0)throw new Error('Scope nav integration boundary missing');

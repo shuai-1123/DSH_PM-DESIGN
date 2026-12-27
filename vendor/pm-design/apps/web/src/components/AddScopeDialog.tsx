@@ -197,6 +197,9 @@ type AddPageProps = {
 };
 
 const PAGE_TYPES: Array<{ id: StudioAddPageKind; label: string }> = [
+  { id: "background", label: "需求背景" },
+  { id: "mindmap", label: "思维导图" },
+  { id: "flowchart", label: "流程图" },
   { id: "scope", label: "影响范围" },
 ];
 
@@ -249,9 +252,9 @@ export function AddPageDialog({ open, busy, prototypeHtml, onClose, onCreate, on
           </button>
         </div>
         <div className="share-dialog-body">
-          
+          <label className="scope-binding-field"><span>内容类型</span><select aria-label="内容类型" value={kind} disabled={busy} onChange={event=>{const value=event.target.value as StudioAddPageKind;setKind(value);setTitle(value==='scope'?'':PAGE_TYPES.find(item=>item.id===value)?.label||'');}}>{PAGE_TYPES.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
           <label className="scope-binding-field">
-            <span>影响范围名称</span>
+            <span>名称</span>
             <input
               type="text"
               value={title}

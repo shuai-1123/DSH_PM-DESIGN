@@ -1,3 +1,5 @@
+// HARNESS_STRUCTURE_CONFIRMATION
+import {registerStructureRoutes} from '../../../../../../src/structure-server.mjs';
 import {registerDocumentVersionsRoute} from '../../../../../../src/document-versions-server.mjs';
 import {deliverXiaopPrototype,xiaopConversationProject} from '../xiaopPrototypeDelivery.js';
 import {wouldErasePrdBody} from "../../../shared/prdDraftSafety.js";
@@ -67,6 +69,7 @@ import {
 
 export const projectsRouter = Router();
 projectsRouter.use(authMiddleware);
+registerStructureRoutes(projectsRouter,{requireProjectRole,getDb});
 projectsRouter.get('/xiaop-conversations/:conversationId',(req,res)=>{try{res.json({project:xiaopConversationProject(req.user!.id,req.params.conversationId)});}catch(error:any){res.status(error.status||400).json({error:error.message});}});
 projectsRouter.post('/xiaop-prototype-delivery',(req,res)=>{try{res.json(deliverXiaopPrototype(req.user!.id,req.body));}catch(error:any){res.status(error.status||400).json({error:error.message});}});
 

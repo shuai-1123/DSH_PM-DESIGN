@@ -1,4 +1,5 @@
 import {prototypeHtmlDocuments,replaceHtmlDocument} from '../runtime/mcp/prototype-documents.mjs';
+import {sectionForPage} from './structure-markdown.mjs';
 import {randomUUID,createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
@@ -9,7 +10,7 @@ const unpack=value=>{if(value.isError)throw new Error(value.content?.map(x=>x.te
 const result=value=>({content:[{type:'text',text:JSON.stringify(value)}]});
 const schema=(properties,required)=>({type:'object',properties,required,additionalProperties:false});
 export const focusedTools=[
- {name:'pm_design_read_scope',description:'Preferred for a small edit to an EXISTING saved prototype/PRD, such as adding a field. Supports native Studio independent HTML documents and reads the authored page, never the outer transport index. Reads one exact impact scope/PRD section into model context; keeps complete originals and revisions inside the plugin. Returns snapshotId and exact patchable excerpts. Does not save. If scope cannot be located unambiguously, use the complete-document workflow without widening scope.',inputSchema:schema({projectId:{type:'string'},scopeTitle:{type:'string'},types:{type:'array',items:{type:'string',enum:['prototype','prd']},uniqueItems:true},queries:{type:'array',items:{type:'string'},maxItems:8},maxCharacters:{type:'integer',minimum:1000,maximum:24000}},['projectId','scopeTitle'])},
+ {name:'pm_design_read_scope',description:'Preferred for a small edit to an EXISTING saved prototype/PRD, such as adding a field. Supports native Studio independent HTML documents and reads the authored page, never the outer transport index. Reads one exact impact scope/PRD section into model context; keeps complete originals and revisions inside the plugin. Returns snapshotId and exact patchable excerpts. Does not save. If scope cannot be located unambiguously, use the complete-document workflow without widening scope.',inputSchema:schema({projectId:{type:'string'},scopeTitle:{type:'string'},pageId:{type:'string',description:'Use the confirmed page ID to target one exact page and its PRD chapter inside a multi-page impact scope.'},types:{type:'array',items:{type:'string',enum:['prototype','prd']},uniqueItems:true},queries:{type:'array',items:{type:'string'},maxItems:8},maxCharacters:{type:'integer',minimum:1000,maximum:24000}},['projectId','scopeTitle'])},
  {name:'pm_design_preview_patch',description:'Preview exact local replacements against a read_scope snapshot. Send ONLY small before/after patches, never full documents. Each before must match exactly once within the selected scope; overlapping, ambiguous or out-of-scope patches fail. The plugin builds the complete candidate and runs existing revision/scope/browser preflight. Returns candidateId and validation without saving.',inputSchema:schema({snapshotId:{type:'string'},patches:{type:'array',minItems:1,maxItems:32,items:schema({type:{type:'string',enum:['prototype','prd']},before:{type:'string',minLength:1},after:{type:'string'}},['type','before','after'])}},['snapshotId','patches'])},
  {name:'pm_design_commit_candidate',description:'After user authorization and a successful preview_patch, save that EXACT candidate by candidateId. Do not retransmit document bodies. Preserves the original preview receipt, base revisions, scope and account/session checks. A conflict requires a fresh read and patch; never advance a stale baseline.',inputSchema:schema({candidateId:{type:'string'}},['candidateId'])}
 ];
@@ -23,8 +24,12 @@ export function scopeRanges(type,content,title){
   return found.sort((a,b)=>a.start-b.start);
  }
  const heading=/^(#{1,6})[ \t]+([^\r\n]+).*$/gm;const matches=[...content.matchAll(heading)];const normalize=s=>s.replace(/\*\*/g,'').replace(/^(?:[一二三四五六七八九十百]+[、.．]|\d+(?:\.\d+)*[、.．]?)[ \t]*/,'').trim();
- const selected=matches.filter(m=>normalize(m[2])===title);if(selected.length!==1)throw new Error('无法唯一定位 PRD 页面章节；请使用完整文档流程');
+ let selected=matches.filter(m=>normalize(m[2])===title);if(selected.length>1&&selected.filter(m=>m[1].length>1).length===1)selected=selected.filter(m=>m[1].length>1);if(selected.length!==1)throw new Error('无法唯一定位 PRD 页面章节；请使用完整文档流程');
  const h=selected[0];const next=matches.find(m=>m.index>h.index&&m[1].length<=h[1].length);return [{start:h.index,end:next?.index??content.length}];
+}
+export function pageRanges(type,content,page){
+ if(type==='prd'){const section=sectionForPage(content,page);if(!section)throw Error('当前页面的 PRD 关联标记缺失或重复');const start=content.indexOf(section);return[{start,end:start+section.length}];}
+ const found=[];const visit=node=>{const attrs=Object.fromEntries((node.attrs||[]).map(a=>[a.name,a.value]));if(attrs.id===page.surfaceId&&node.sourceCodeLocation?.endOffset){if(attrs['data-pm-page-id']&&attrs['data-pm-page-id']!==page.id)throw Error('页面身份不一致，请重新读取');found.push({start:node.sourceCodeLocation.startOffset,end:node.sourceCodeLocation.endOffset});return;}for(const child of node.childNodes||[])visit(child);};visit(parse(content,{sourceCodeLocationInfo:true}));if(found.length!==1)throw Error('不能唯一定位已确认的页面，请检查原型正文');return found;
 }
 export function applyExactPatches(content,ranges,patches){
  const replacements=[];
@@ -42,22 +47,23 @@ function excerpts(content,ranges,queries,max){
  if(!merged.length)throw new Error('目标页面较长，请通过 queries 指定字段、表格或函数名后重读，完整文件不会被截断后当作全文');
  const fragments=[];let used=0;for(const r of merged){if(used>=max)break;const end=Math.min(r.end,r.start+max-used);fragments.push({start:r.start,end,text:content.slice(r.start,end)});used+=end-r.start;}return {complete:false,characters:total,fragments,instruction:'这些是精确摘录，完整原文仍保留在插件中；不要把摘录作为完整文档提交。'};
 }
-export function createFocusedEditing({call,now=Date.now,maxEntries=8,maxBytes=16*1024*1024,ttlMs=15*60*1000}){
+export function createFocusedEditing({call,resolveStructure,now=Date.now,maxEntries=8,maxBytes=16*1024*1024,ttlMs=15*60*1000}){
  const snapshots=new Map(),candidates=new Map();const key=context=>JSON.stringify([context.identity,context.agentId]);
  function clean(){for(const map of [snapshots,candidates]){for(const [id,v]of map)if(v.expires<=now())map.delete(id);while(map.size>maxEntries)map.delete(map.keys().next().value);}}
  function get(map,id,context){const value=map.get(id);if(!value||value.expires<=now())throw new Error('局部修改凭据已过期，请重新读取和预览');if(value.context!==key(context))throw new Error('账号、工作空间或 Harness 会话与局部修改凭据不一致');return value;}
  async function execute(name,args,context){clean();if(!context?.agentId||context.agentId==='unscoped')throw new Error('局部修改必须来自已识别的 Harness 会话');
   if(name==='pm_design_read_scope'){
    const projectId=String(args.projectId||'').trim(),scopeTitle=String(args.scopeTitle||'').trim();if(!projectId||!scopeTitle)throw new Error('请指定目标项目和精确影响范围名称');const types=args.types?.length?args.types:['prototype','prd'];if(types.some(t=>!['prototype','prd'].includes(t)))throw new Error('局部修改仅支持原型和 PRD');
+   const plan=args.pageId?resolveStructure?.(projectId,context):undefined,page=args.pageId?plan?.pages.find(p=>p.id===args.pageId):undefined;if(args.pageId&&(!page||!plan.scopes.some(s=>s.id===page.scopeId&&s.title===scopeTitle)))throw Error('页面不属于当前项目和影响范围，请读取已确认关系');
    const source=unpack(await call('pm_design_read_project',{projectId,types,includeStudioPages:false},context.signal));const documents={},views={},ranges={};let bytes=0,transport=null;
    for(const type of types){const doc=source.documents[type];if(!doc||!Number.isInteger(doc.revision))throw new Error('正式文档或版本不可用');bytes+=Buffer.byteLength(doc.content||'');if(bytes>maxBytes)throw new Error('文件超过局部修改缓存上限，请使用完整文档流程');let content=doc.content||'',storage;const authored=type==='prototype'?prototypeHtmlDocuments(content):null;
-    if(authored){const matches=authored.filter(leaf=>leaf.title===scopeTitle||(()=>{try{return scopeRanges('prototype',leaf.html,scopeTitle).length>0;}catch{return false;}})());if(matches.length!==1)throw new Error('影响范围没有对应唯一的工作室原型文档，请核对页面绑定');const leaf=matches[0];transport={source:content,documentId:leaf.id};content=leaf.html;bytes+=Buffer.byteLength(content);if(bytes>maxBytes)throw new Error('工作室文档超过局部缓存上限，请使用完整文档流程');storage={format:'studio-documents',documentId:leaf.id,surfaceId:leaf.surfaceId};
-     const allScopes=new Set();const walk=node=>{for(const a of node.attrs||[])if(a.name==='data-scope'&&a.value)allScopes.add(a.value);for(const child of node.childNodes||[])walk(child);};walk(parse(content));ranges[type]=leaf.title===scopeTitle&&!(leaf.aliases?.length)&&[...allScopes].every(title=>title===scopeTitle)?[{start:0,end:content.length}]:scopeRanges(type,content,scopeTitle);
-    }else ranges[type]=scopeRanges(type,content,scopeTitle);
+    if(authored){const matches=authored.filter(leaf=>page?leaf.id===page.documentId:leaf.title===scopeTitle||(()=>{try{return scopeRanges('prototype',leaf.html,scopeTitle).length>0;}catch{return false;}})());if(matches.length!==1)throw new Error('影响范围没有对应唯一的工作室原型文档，请核对页面绑定');const leaf=matches[0];transport={source:content,documentId:leaf.id};content=leaf.html;bytes+=Buffer.byteLength(content);if(bytes>maxBytes)throw new Error('工作室文档超过局部缓存上限，请使用完整文档流程');storage={format:'studio-documents',documentId:leaf.id,surfaceId:leaf.surfaceId};
+     const allScopes=new Set();const walk=node=>{for(const a of node.attrs||[])if(a.name==='data-scope'&&a.value)allScopes.add(a.value);for(const child of node.childNodes||[])walk(child);};walk(parse(content));ranges[type]=page?pageRanges(type,content,page):leaf.title===scopeTitle&&!(leaf.aliases?.length)&&[...allScopes].every(title=>title===scopeTitle)?[{start:0,end:content.length}]:scopeRanges(type,content,scopeTitle);
+    }else ranges[type]=page?pageRanges(type,content,page):scopeRanges(type,content,scopeTitle);
     documents[type]={content,revision:doc.revision};views[type]={revision:doc.revision,digest:digest(content),...(storage?{storage}:{}),...excerpts(content,ranges[type],args.queries||[],Math.min(24000,Math.max(1000,args.maxCharacters||16000)))};}
    // Bound aggregate resident source size, not just the number of snapshots.
    while([...snapshots.values(),...candidates.values()].reduce((sum,v)=>sum+(v.bytes||0),0)+bytes>maxBytes){if(snapshots.size)snapshots.delete(snapshots.keys().next().value);else if(candidates.size)candidates.delete(candidates.keys().next().value);else break;}
-   while(snapshots.size>=maxEntries)snapshots.delete(snapshots.keys().next().value);const snapshotId=randomUUID();snapshots.set(snapshotId,{context:key(context),projectId,scopeTitle,documents,ranges,transport,expires:now()+ttlMs,bytes});return result({snapshotId,target:{id:projectId,name:source.project.name},scopeTitle,documents:views,fullDocumentBytesKeptLocal:bytes,instruction:'仅提交 before/after 到 pm_design_preview_patch；当前范围外的共享代码必须走完整文档流程，不要扩大授权。'});
+   while(snapshots.size>=maxEntries)snapshots.delete(snapshots.keys().next().value);const snapshotId=randomUUID();snapshots.set(snapshotId,{context:key(context),projectId,scopeTitle,documents,ranges,transport,expires:now()+ttlMs,bytes});return result({snapshotId,target:{id:projectId,name:source.project.name},scopeTitle,...(page?{page}:{}),documents:views,fullDocumentBytesKeptLocal:bytes,instruction:'仅提交 before/after 到 pm_design_preview_patch；当前范围外的共享代码必须走完整文档流程，不要扩大授权。'});
   }
   if(name==='pm_design_preview_patch'){
    const snapshot=get(snapshots,args.snapshotId,context);if(!Array.isArray(args.patches)||!args.patches.length||args.patches.length>32)throw new Error('请提供 1–32 个精确补丁');const documents={},baseRevisions={};

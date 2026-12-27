@@ -11,7 +11,7 @@ const edit=(file,change)=>{const target=path.join(vendor,file);fs.writeFileSync(
 // Only the independent snapshot is adapted. Never write into the source checkout.
 edit('apps/web/src/appNav.ts',text=>text.replace(/^.*to: "\/xiaop".*\n/gm,''));
 edit('apps/web/src/components/PrototypeStudioPage.tsx',text=>text.replace('useState(false);\n  const [scopeDropdown','useState(true);\n  const [scopeDropdown').replace('const [pageListCollapsed, setPageListCollapsed] = useState(false);','const [pageListCollapsed, setPageListCollapsed] = useState(true);').replace('                      { id: "requirements", label: "需求分析" },\n','').replace('                      { id: "review", label: "需求评审" },\n',''));
-edit('apps/web/src/components/AddScopeDialog.tsx',text=>text.replace(/^  \{ id: "(?:background|flowchart|mindmap|board)",.*\n/gm,'').replace('useState<StudioAddPageKind>("background")','useState<StudioAddPageKind>("scope")').replace('const [title, setTitle] = useState("需求背景");','const [title, setTitle] = useState("");').replace('    setKind("background");','    setKind("scope");').replace('    setTitle("需求背景");','    setTitle("");'));
+edit('apps/web/src/components/AddScopeDialog.tsx',text=>text.replace(/^  \{ id: "(?:board)",.*\n/gm,'').replace('useState<StudioAddPageKind>("background")','useState<StudioAddPageKind>("scope")').replace('const [title, setTitle] = useState("需求背景");','const [title, setTitle] = useState("");').replace('    setKind("background");','    setKind("scope");').replace('    setTitle("需求背景");','    setTitle("");'));
 const {adaptLocalShare}=await import('./local-share-adapt.mjs');
 adaptLocalShare(root);
 const {adaptSharePublisher}=await import('./share-publisher-adapt.mjs');adaptSharePublisher(root);
@@ -19,6 +19,8 @@ const {adaptDirectShare}=await import('./share-direct-adapt.mjs');adaptDirectSha
 const {adaptHarnessViewport}=await import('./viewport-adapt.mjs');
 adaptHarnessViewport(root);
 const {adaptAiOnlyStudio}=await import('./ai-only-studio-adapt.mjs');adaptAiOnlyStudio(root);
+const {adaptStructure}=await import('./structure-adapt.mjs');adaptStructure(root);
+const {adaptStudioPages}=await import('./studio-pages-adapt.mjs');adaptStudioPages(root);
 edit('apps/web/src/App.tsx',text=>text.replace(/^const XiaopPage = .*\n/m,'').replace(/^.*<Route path="\/xiaop".*\n/m,'').replace('<Route path="/agents"','<Route path="/agents"'));
 edit('apps/web/src/components/SettingsDialog.tsx',text=>text.replace(/^  \{id:'(?:agents|usage|channels|plugins)'.*\n/gm,'').replace("initialTab==='styles'?'skills':initialTab","['styles','agents','usage','channels','plugins'].includes(initialTab)?'skills':initialTab"));
 edit('apps/web/src/main.tsx',text=>text.includes('installHarnessBridge')?text:`import {installHarnessBridge} from '../../../../../src/bridge';\ninstallHarnessBridge();\n${text}`);
@@ -108,6 +110,8 @@ const harnessWorkflow=path.join(root,'skills/pm-design-workflow/SKILL.md');fs.ap
 const workflowFile=path.join(root,'skills/pm-design-workflow/SKILL.md');fs.writeFileSync(workflowFile,fs.readFileSync(workflowFile,'utf8').replace('call `pm_design_import_documents` with the same complete documents and returned `previewId`.','call `pm_design_import_documents` with only `projectId` and the returned `previewId`. The plugin commits the exact cached candidate; do not regenerate or retransmit `documents`.')) ;
 fs.appendFileSync(workflowFile,'\nFor Studio multi-document prototypes, edit the authored document, never the outer page index. A commit reporting changed:false or document unchanged:true does not prove the requested field was updated; verify the real target instead of claiming success.\n');
 fs.writeFileSync(path.join(root,'runtime/package.json'),JSON.stringify({type:'module',private:true}));
+const structureContract=fs.readFileSync(path.join(root,'docs/STRUCTURE-CONFIRMATION.md'),'utf8');
+fs.appendFileSync(path.join(root,'skills/pm-design-workflow/SKILL.md'),'\n'+structureContract.trimEnd()+'\n');
 console.log('Application built. Collecting portable runtime…');
 await import('./collect-dependencies.mjs');
 fs.mkdirSync(path.join(root,'runtime/bin'),{recursive:true});

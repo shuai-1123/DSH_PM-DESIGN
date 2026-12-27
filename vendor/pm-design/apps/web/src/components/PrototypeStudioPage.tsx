@@ -1,3 +1,5 @@
+// HARNESS_STRUCTURE_PAGE_LINKS
+import {useHarnessStructure,StructurePages,sectionForPage,type StructurePage} from '../../../../../../src/StructurePages';
 import {useHarnessDocumentRefresh} from '../../../../../../src/useDocumentRefresh';
 import {DocumentAutosaveIndicator,DocumentAutosaveNotice} from './DocumentAutosaveIndicator';
 import {keepManualPrdDraft,wouldErasePrdBody} from "../../../shared/prdDraftSafety.js";
@@ -365,6 +367,8 @@ export function PrototypeStudioPage({
   );
   /** 原型 iframe 当前屏（快捷链接内嵌页等） */
   const [previewScreenId, setPreviewScreenId] = useState("");
+  const harnessStructure=useHarnessStructure(projectId,prototype.revision,prd.revision);
+  const [harnessSurface,setHarnessSurface]=useState("");
   /** 弹窗确认时用 ref，避免闭包仍是宿主屏 id */
   const previewScreenIdRef = useRef("");
   const [blockConfigType, setBlockConfigType] =
@@ -951,8 +955,9 @@ export function PrototypeStudioPage({
     parentScreenId: activeScopePreviewBinding?.parentScreenId || activeScope?.parentScreenId,
   }), [viewPrototype,prototype.content,activeScopeSurfaceId,activeScopePreviewBinding?.surfaceKind,
     activeScope?.surfaceKind,activeScopePreviewBinding?.parentScreenId,activeScope?.parentScreenId]);
-  const scopeHostScreenId = activeScopePreviewTargets.screenId;
-  const scopeOverlayId = activeScopePreviewTargets.overlayId;
+  const harnessPage=harnessStructure?.pages.find(p=>p.surfaceId===harnessSurface&&p.scopeId===activeScopeId)||harnessStructure?.pages.find(p=>p.scopeId===activeScopeId);
+  const scopeHostScreenId = harnessPage&&harnessPage.kind!=='page'?harnessPage.parentSurfaceId||activeScopePreviewTargets.screenId:activeScopePreviewTargets.screenId;
+  const scopeOverlayId = harnessPage&&harnessPage.kind!=='page'?harnessPage.surfaceId:activeScopePreviewTargets.overlayId;
   const prevActiveScopeIdForPreviewRef = useRef(activeScopeId);
   if (prevActiveScopeIdForPreviewRef.current !== activeScopeId) {
     prevActiveScopeIdForPreviewRef.current = activeScopeId;
@@ -976,7 +981,7 @@ export function PrototypeStudioPage({
       activeScope?.screenId ||
       bindings.find((b) => b.scopeId === activeScope?.id)?.surfaceId ||
       "";
-    const configured=bindings.find(b=>b.scopeId===activeScope?.id)?.platform||activeScope?.platform;
+    const configured=harnessPage?.platform||bindings.find(b=>b.scopeId===activeScope?.id)?.platform||activeScope?.platform;
     if(configured==='web'||configured==='mobile')return configured==='mobile';
     if (
       bindings.find((b) => b.scopeId === activeScope?.id)?.platform ===
@@ -994,6 +999,7 @@ export function PrototypeStudioPage({
     return false;
   }, [
     previewScreenId,
+    harnessPage?.platform,
     activeScope,
     bindings,
     viewPrototype,
@@ -4290,13 +4296,13 @@ export function PrototypeStudioPage({
     const rememberedScreenId = String(previewScreenIdRef.current || "").trim();
     if (rememberedScreenId && rememberedScreenId !== hostSurfaceId) {
       const rememberedExists = Boolean(
-        extractScreenSectionHtml(preparedPreviewPrototype, rememberedScreenId).trim(),
+        harnessStructure?.pages.some(page=>page.surfaceId===rememberedScreenId)||extractScreenSectionHtml(preparedPreviewPrototype, rememberedScreenId).trim(),
       );
       if (rememberedExists) return rememberedScreenId;
       previewScreenIdRef.current = hostSurfaceId;
     }
     return hostSurfaceId;
-  }, [preparedPreviewPrototype, scopeHostScreenId, activeScopeId]);
+  }, [preparedPreviewPrototype, scopeHostScreenId, activeScopeId,previewScreenId,harnessStructure]);
 
   const displayHtml = useMemo(() => {
     if (!preparedPreviewPrototype) return "";
@@ -4336,6 +4342,7 @@ export function PrototypeStudioPage({
     if (prdMode === "edit" || prdShowFull) {
       return fullPrdText.trim() || "（空）";
     }
+    if(harnessPage&&!viewingHistory){const linked=sectionForPage(fullPrdText,harnessPage);return linked||'当前页面的 PRD 关联标记缺失或重复，请在完整 PRD 中核对章节；不会按同名标题猜测关联。';}
     const sectionRaw = String(activeScope?.prdMarkdown || "").trim();
     const sectionIsPlaceholder =
       !sectionRaw ||
@@ -4352,7 +4359,7 @@ export function PrototypeStudioPage({
       return repairPmKbCiteFences(fullPrdText, fullPrdText) || "（空）";
     }
     return sectionRaw || "（空）";
-  }, [prdMode, prdShowFull, fullPrdText, activeScope?.prdMarkdown, autoSendMessage]);
+  }, [prdMode, prdShowFull, fullPrdText, activeScope?.prdMarkdown, autoSendMessage,harnessPage,viewingHistory]);
   const formattedPrdPreview = useMemo(
     () => formatDocContentForPreview("prd", displayPrd || "（空）"),
     [displayPrd],
@@ -5684,10 +5691,10 @@ export function PrototypeStudioPage({
   );
 
   // HARNESS_SCOPE_DIRECTORY: one scope is implicit; multiple scopes stay in the left rail.
-  const showScopeSidebar=studioPages.length>1;
+  const showScopeSidebar=studioPages.length>1||Boolean(harnessStructure&&harnessStructure.pages.length>1);
   const pageNav = (
     <nav className="prototype-scope-nav is-expanded pm-harness-scope-nav" aria-label="影响范围">
-      <div className="pm-harness-scope-heading"><strong>影响范围</strong><span>{studioPages.length}</span>{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost" aria-label="新增影响范围" title="新增影响范围" onClick={()=>setAddPageOpen(true)}>＋</button>:null}</div>
+      <div className="pm-harness-scope-heading"><strong>{studioPages.some(page=>page.kind!=='scope')?'资料与影响范围':'影响范围'}</strong><span>{studioPages.length}</span></div>
       <div className="prototype-scope-list">
         {!studioPages.length ? (
           <p className="meta prototype-scope-empty">
@@ -5846,6 +5853,7 @@ export function PrototypeStudioPage({
                   <ScopeBindIcon />
                 </button>
               ) : null}
+              <StructurePages structure={harnessStructure} scopeId={page.id} surfaceId={harnessPage?.surfaceId||''} onChoose={async target=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setActiveScopeId(target.scopeId);setHarnessSurface(target.surfaceId);updatePreviewScreenId(target.kind==='page'?target.surfaceId:target.parentSurfaceId||'');setPrdShowFull(false);setPrdMode('preview');setRightPanelTab('prd');}}/>
             </div>
           );
         })}
@@ -5925,6 +5933,8 @@ export function PrototypeStudioPage({
           <section className="prototype-studio-left panel">
             <div className="prototype-pane-head">
               <div className="prototype-pane-head-left">
+                {/* HARNESS_ADD_AT_MODE_POSITION */}
+                {canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost" aria-label="新增影响范围" onClick={async()=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;setAddPageOpen(true);}}>＋ 新增影响范围</button>:null}
                 {selectMode ? (
                   <span className="meta prototype-select-hint">
                     点击原型上的元素进行选择
@@ -6094,7 +6104,7 @@ export function PrototypeStudioPage({
             {inlinePageGeneration&&!viewingHistory&&!visualEditMode?<PrototypeCurrentPageGeneration key={studioCanvasRun!.id+inlinePageGeneration.id} page={inlinePageGeneration}/>:!canvasMode&&progressivePreview&&visibleProgressivePreview(progressivePreview,{scopeId:activeScope?.id||'',surfaceId:activeScopeSurfaceId,revision:Number(prototype.revision||0),viewingHistory,hasExistingPrototype:activeScopeHasPrototype})&&!visualEditMode ? <ProgressivePrototypePreview preview={progressivePreview} surfaceId={activeScopeSurfaceId} scopeId={activeScope?.id||''} scopeTitle={activeScope?.title||''} mobile={activeScope?previewIsMobile:undefined}/> : <ScaledPrototypeFrame
               respectAuthorStyles={activePrototypeMode === 'ai'}
               legacyNavigation={needsLegacyPrototypeNavigation(viewPrototype || prototype.content)}
-              navigationPageIds={[...new Set([...bindings.filter(b=>b.surfaceKind==='screen'||!b.surfaceKind).map(b=>b.surfaceId||''),...scopes.map(scope=>scope.screenId||'')].filter(Boolean))]}
+              navigationPageIds={[...new Set([...bindings.filter(b=>b.surfaceKind==='screen'||!b.surfaceKind).map(b=>b.surfaceId||''),...scopes.map(scope=>scope.screenId||''),...(harnessStructure?.pages.filter(page=>page.kind==='page').map(page=>page.surfaceId)||[])].filter(Boolean))]}
               key={prototypePreviewMountKey(projectId, Number(prototype.revision || 0),
                 viewingHistory ? versionId || "history" : "", visualEditSession,
                 visualEditMode ? Number(visualEditBase?.revision ?? prototype.revision ?? 0) : undefined)}
@@ -6139,8 +6149,9 @@ export function PrototypeStudioPage({
                 !visualEditMode &&
                 builderEditEnabled
               }
-              onNavigatePage={id=>{const scope=scopes.find(scope=>scope.screenId===id||scope.overlayId===id);if(scope)setActiveScopeId(scope.id);}}
+              onNavigatePage={async id=>{if(prdMode==="edit"&&!(await savePrdDraftBeforeLeavingEditor()))return;const page=harnessStructure?.pages.find(page=>page.surfaceId===id);if(page){setActiveScopeId(page.scopeId);setHarnessSurface(page.surfaceId);updatePreviewScreenId(page.kind==='page'?page.surfaceId:page.parentSurfaceId||'');setPrdShowFull(false);setPrdMode('preview');setRightPanelTab('prd');return;}const scope=scopes.find(scope=>scope.screenId===id||scope.overlayId===id);if(scope)setActiveScopeId(scope.id);}}
               onScreenChange={(sid) => {
+                const linked=harnessStructure?.pages.find(p=>p.surfaceId===sid);if(linked){setHarnessSurface(sid);setPreviewScreenId(sid);if(linked.scopeId!==activeScopeId)setActiveScopeId(linked.scopeId);}
                 if (!sid) return;
                 updatePreviewScreenId(sid, { fromIframe: true });
                 // Multiple scopes can describe one screen. Keep the current one
@@ -6322,7 +6333,7 @@ export function PrototypeStudioPage({
             }${chatOpen ? " is-chat-overlay-open" : ""}`}
           >
             {activeDocumentPage ? (
-              <StudioDocumentPage
+              <><div className="pm-harness-document-add">{/* HARNESS_DOCUMENT_ADD_ENTRY */}{canEdit&&!viewingHistory?<button type="button" className="btn btn-ghost" aria-label="新增影响范围" onClick={()=>setAddPageOpen(true)}>＋ 新增影响范围</button>:null}</div><StudioDocumentPage
                 page={activeDocumentPage}
                 requirements={viewRequirements}
                 canEdit={canEdit && !viewingHistory}
@@ -6333,7 +6344,7 @@ export function PrototypeStudioPage({
                   else void saveDocumentPageContent(content);
                 }}
                 onSaveDiagram={(scopeId, content) => enqueueDiagramSave(scopeId, content)}
-              />
+              /></>
             ) : (
             <>
             <div className="side-preview-toolbar">{detailActions?<div className="pm-harness-detail-actions">{detailActions}</div>:null}

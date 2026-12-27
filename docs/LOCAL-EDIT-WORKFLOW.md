@@ -11,3 +11,5 @@ Use this path only for a localized edit to an EXISTING saved page, such as addin
 Unlabelled shared scripts/styles, missing or ambiguous scope markers, structural changes and new generation use the complete-file workflow. Do not widen a scope to force a local patch through. Local snapshot/candidate IDs are short-lived and bound to the account, workspace AND Harness session. Never reuse another session's ID.
 
 For native Studio multi-document storage, the returned prototype excerpt is the real authored document, not the empty outer index. Its own styles and rendering scripts can belong to the selected independent document. Keep other document IDs, surface IDs, scope IDs and document bodies unchanged. Unscoped code shared by several pages in a single HTML file still requires the full-file workflow.
+
+If an impact scope contains several pages, read its saved structure and provide the exact pageId to read_scope. The plugin targets that page and its stable PRD chapter only; preserve all other pages and common chapters. This does not require another structure confirmation.

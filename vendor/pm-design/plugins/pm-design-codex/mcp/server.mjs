@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// HARNESS_STUDIO_PAGE_TOOLS
+import {studioPageTools,saveStudioPage} from './studio-pages.mjs';
 import readline from "node:readline";
 import {prototypeHtmlDocuments} from "./prototype-documents.mjs";
 import { randomUUID, createHash } from "node:crypto";
@@ -245,6 +247,14 @@ function repairExistingBindings(prototype, bindings) {
 }
 
 async function buildImpactScopePlan(projectId, documents) {
+  // HARNESS_CONFIRMED_SCOPE_PLAN: preserve one scope owning many pages.
+  const linked=documents.prototype!==undefined?await request('/api/projects/'+encodeURIComponent(projectId)+'/harness-confirmed-structure',{method:'POST',body:JSON.stringify(documents)}):{structure:null};
+  if(documents.prototype!==undefined&&linked.structure){
+    const current=await request('/api/projects/'+encodeURIComponent(projectId)+'/scope-bindings');
+    const plan=linked.structure,existing=current.bindings||[],created=[],next=[...existing];
+    for(const scope of plan.scopes){const own=plan.pages.find(p=>p.scopeId===scope.id);const page=plan.pages.find(p=>p.scopeId===scope.id&&p.kind==='page')||plan.pages.find(p=>p.surfaceId===own.parentSurfaceId);const index=next.findIndex(b=>b.scopeId===scope.id);const binding={...(index>=0?next[index]:{}),scopeId:scope.id,title:scope.title,prdTitle:scope.title,surfaceKind:'screen',surfaceId:page.surfaceId,manual:true,source:'manual',parentScreenId:null,platform:page.platform,prototypeMode:'ai',directoryConfirmed:true};if(index<0){created.push(binding);next.push(binding);}else next[index]=binding;}
+    const changed=JSON.stringify(next)!==JSON.stringify(existing);return{created,repaired:[],binding:changed?{revision:current.revision||0,bindings:next,navOrder:[...(current.navOrder||existing.map(b=>b.scopeId)),...created.map(b=>b.scopeId)]}:null};
+  }
   const current = await request(`/api/projects/${encodeURIComponent(projectId)}/scope-bindings`);
   const bindings = Array.isArray(current.bindings) ? current.bindings : [];
   const repairedExisting = repairExistingBindings(documents.prototype || "", bindings);
@@ -303,6 +313,7 @@ async function selectWorkflowSkill(args){
 
 // HARNESS_APP_TOOLS
 const tools = [
+  ...studioPageTools,
 {"name":"pm_design_search_knowledge","description":"Search authorized PM Design knowledge before generating. Optionally restrict to a project.","inputSchema":{"type":"object","required":["query"],"properties":{"query":{"type":"string"},"projectId":{"type":"string"}},"additionalProperties":false}},
 {"name":"pm_design_read_knowledge","description":"Read one authorized knowledge document returned by search.","inputSchema":{"type":"object","required":["documentId"],"properties":{"documentId":{"type":"string"},"projectId":{"type":"string"}},"additionalProperties":false}},
 {"name":"pm_design_list_drawings","description":"List the current PM Design workspace drawings.","inputSchema":{"type":"object","properties":{"page":{"type":"integer","minimum":1},"query":{"type":"string"}},"additionalProperties":false}},
@@ -382,6 +393,7 @@ const tools = [
 ];
 
 async function callTool(name, args = {}) {
+  if(studioPageTools.some(tool=>tool.name===name)){await discoverConnection(!useConfiguredToken);return result(await saveStudioPage(name,args,{request,uuid:randomUUID}));}
   if(name==='pm_design_select_skill')return selectWorkflowSkill(args);
   // Refresh once per operation so a workspace switch cannot leave a cached destination.
   await discoverConnection(!useConfiguredToken);
@@ -419,6 +431,7 @@ async function callTool(name, args = {}) {
       updatedAt: bindings.updatedAt || null,
       navOrder: bindings.navOrder || [],
       pages,
+      impactScopes: (bindings.bindings||[]).filter(binding=>!kinds.has(binding.pageKind)),
       requirementsSource: requirements,
       sourceNote: "pageContent contains saved page source. For assetKey references or empty generated pageContent, resolve against requirementsSource.content. It also contains embedded diagrams without separate page bindings. Empty saved pages are empty; never invent content."
     } });

@@ -1,6 +1,6 @@
 """Fetch the Windows QA fixture from the same original-site release, without redirects."""
 import pathlib,json,urllib.request,concurrent.futures,tempfile,hashlib,zipfile,shutil,sys,re,time
-root=pathlib.Path(__file__).resolve().parent.parent;version=json.loads((root/'package.json').read_text(encoding='utf-8'))['version'];out=pathlib.Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
+root=pathlib.Path(__file__).resolve().parent.parent;version=json.loads((root/'package.json').read_text(encoding='utf-8'))['version'];version=sys.argv[sys.argv.index('--version')+1] if '--version' in sys.argv else version;out=pathlib.Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):return None
 opener=urllib.request.build_opener(NoRedirect())

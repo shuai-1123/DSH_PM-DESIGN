@@ -1,12 +1,16 @@
 name: Windows Update and Project List UI QA
 on:
   push:
-    branches: ['qa/update-ui-0.1.23', 'qa/update-ui-0.1.24', 'qa/structure-confirmation-0.1.25', 'qa/web-viewport-0.1.26', 'qa/flat-pages-update-progress-0.1.27', 'qa/update-copy-0.1.28', 'qa/workflow-convergence-0.1.29', 'qa/release-notes-title-actions-0.1.30']
+    branches: ['qa/update-ui-0.1.23', 'qa/update-ui-0.1.24', 'qa/structure-confirmation-0.1.25', 'qa/web-viewport-0.1.26', 'qa/flat-pages-update-progress-0.1.27', 'qa/update-copy-0.1.28', 'qa/workflow-convergence-0.1.29', 'qa/release-notes-title-actions-0.1.30', 'qa/incremental-updates-0.1.32']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   ui:
+    strategy:
+      fail-fast: false
+      matrix:
+        packageVersion: ['0.1.31', '0.1.32']
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -16,7 +20,7 @@ jobs:
           node-version: '24.22.3'
       - name: Download and SHA256 verify the standalone candidate
         shell: pwsh
-        run: python scripts/download-site-release.py installed --candidate
+        run: python scripts/download-site-release.py installed --candidate --version ${{ matrix.packageVersion }}
       - name: Install isolated browser fixture dependencies without lifecycle scripts
         shell: pwsh
         run: npm install --prefix qa-tools --ignore-scripts --no-audit --no-fund esbuild@0.25.0 react@19.1.0 react-dom@19.1.0
@@ -29,10 +33,22 @@ jobs:
           New-Item -ItemType Directory -Force installed/pm-design-harness-win-x64/test | Out-Null
           Copy-Item test/convergence-host.test.mjs installed/pm-design-harness-win-x64/test/
           Copy-Item test/structure-host.test.mjs installed/pm-design-harness-win-x64/test/
-          node --test installed/pm-design-harness-win-x64/test/convergence-host.test.mjs installed/pm-design-harness-win-x64/test/structure-host.test.mjs 2>&1 | Tee-Object -FilePath windows-ui/convergence-host.tap
+          New-Item -ItemType Directory -Force installed/pm-design-harness-win-x64/scripts | Out-Null
+          Copy-Item scripts/create-incremental-package.py installed/pm-design-harness-win-x64/scripts/
+          Copy-Item test/incremental-update.test.mjs installed/pm-design-harness-win-x64/test/
+          Copy-Item test/incremental-fixture.mjs installed/pm-design-harness-win-x64/test/
+          node --test installed/pm-design-harness-win-x64/test/convergence-host.test.mjs installed/pm-design-harness-win-x64/test/structure-host.test.mjs installed/pm-design-harness-win-x64/test/incremental-update.test.mjs 2>&1 | Tee-Object -FilePath windows-ui/convergence-host.tap
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Apply the actual 31-to-32 delta on native Windows
+        if: matrix.packageVersion == '0.1.31'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force windows-ui/target-release | Out-Null
+          Invoke-WebRequest -Uri https://pmhub.fun/dsh/install/0.1.32/site-update.json -OutFile windows-ui/target-release/site-update.json -MaximumRedirection 0
+          node scripts/benchmark-incremental-package.mjs --base-zip installed/verified-package.zip --release-dir windows-ui/target-release --modes delta --out windows-ui/native-real-delta.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-update-ui
+          name: windows-update-ui-${{ matrix.packageVersion }}
           path: windows-ui/
